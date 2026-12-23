@@ -8,6 +8,13 @@ If (Form.probe=Null)
 	Form.probe:=[]
 End if 
 Case of 
+	: ($action="ready")
+		If (Form.area#Null)
+			Use (Storage)
+				Storage.tutorial:=New shared object("ready"; True)
+			End use 
+		End if 
+		
 	: ($action="step")
 		If (Form.lesson#Form.lessons[$l-1])
 			LISTBOX SELECT ROW(*; "lessons"; $l; lk replace selection)

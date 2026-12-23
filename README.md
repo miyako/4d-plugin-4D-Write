@@ -20,7 +20,7 @@ It has the 109 commands of the 4D Write plug-in that came with 4D 2004, and 49 o
 
 Copy `Write.bundle` to your project's `Plugins` folder, and `WriteKit.4dbase` to `Components` if you want the classes. You need 4D 21 LTS or later.
 
-It is made for macOS 14 or later (Apple silicon and Intel) and Windows x64. The Windows version has not been built yet. [Status](docs/STATUS.md) says what was tested.
+It is made for macOS 14 or later (Apple silicon and Intel) and Windows x64. The Windows version builds and passes its automated tests, but not every check by hand was done. [Status](docs/STATUS.md) says what was tested.
 
 ## Learn
 

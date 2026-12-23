@@ -443,9 +443,11 @@ private:
             for (const char* tail : {"PSMT", "PS", "MT"}) if (std::string t = tail; s.size() > t.size() + 2 && s.compare(s.size() - t.size(), t.size(), t) == 0) { s.resize(s.size() - t.size()); break; }
             static const std::pair<const char*, const char*> names[] = {{"HiraKakuProN", "Hiragino Kaku Gothic ProN"}, {"HiraKakuPro", "Hiragino Kaku Gothic Pro"}, {"HiraMinProN", "Hiragino Mincho ProN"}, {"HiraMinPro", "Hiragino Mincho Pro"}, {"HiraMaruProN", "Hiragino Maru Gothic ProN"}, {"HiraginoSans", "Hiragino Sans"}};
             std::string spaced;
+            bool family = false;                  // surely a PostScript name: the family is right even when it is not installed
+            if (std::size_t cut = f.name.find('-'); cut != std::string::npos) for (const char* style : {"Bold", "Roman", "Regular", "Italic", "Oblique", "Light", "Medium"}) family = family || f.name.compare(cut + 1, std::char_traits<char>::length(style), style) == 0;
             for (std::size_t k = 0; k < s.size(); ++k) { if (k && s[k] >= 'A' && s[k] <= 'Z' && s[k - 1] >= 'a' && s[k - 1] <= 'z') spaced += ' '; spaced += s[k]; }
-            for (auto& [a, z] : names) if (s == a) spaced = z;
-            if (fontInstalled(s)) f.shown = s; else if (fontInstalled(spaced)) f.shown = spaced;
+            for (auto& [a, z] : names) if (s == a) { spaced = z; family = true; }
+            if (fontInstalled(s)) f.shown = s; else if (family || fontInstalled(spaced)) f.shown = spaced;
         }
         return f.shown;
     }

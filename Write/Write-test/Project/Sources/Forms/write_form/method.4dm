@@ -26,7 +26,7 @@ Case of
 				WR GET CURSOR COORDINATES(second; $x; $y; $h)
 				OBJECT GET COORDINATES(*; "second"; $l; $t; $r; $b)
 				Form.caret:=[$x; $y; $h; $l; $t]
-				POST CLICK($l+250; $b-30; Current process)  // into the second area
+				POST CLICK($l+250; $t+140; Current process)  // into the second area, high enough to stay above the taskbar at 200%
 			: (Form.step=8)
 				If (Not(Bool(Form.ime)))
 					gui_type("Two")
@@ -43,7 +43,7 @@ Case of
 				WR EXECUTE COMMAND(second; 1)
 				Form.undone:=WR Get text(second; 0; 100)
 				WR SET SELECTION(second; 0; 3)
-				POST KEY(Character code("b"); Is macOS ? Command key mask : Control key mask; Current process)
+				POST KEY(Character code("b"); Command key mask; Current process)
 			: (Form.step=15)
 				Form.bold:=WR Get text property(second; wr bold; $same)
 				Form.error2:=WR Error number(second)

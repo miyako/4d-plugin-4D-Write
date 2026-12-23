@@ -8,6 +8,9 @@
 #include <cstdlib>
 #if defined(__APPLE__)
 #include <mach/mach.h>
+#elif defined(_WIN32)
+#include <windows.h>
+#include <psapi.h>
 #endif
 using namespace wr;
 int gFailures = 0;
@@ -25,6 +28,9 @@ double memory() {                                 // MB in use by the process, 0
     task_vm_info_data_t i;
     mach_msg_type_number_t n = TASK_VM_INFO_COUNT;
     if (task_info(mach_task_self(), TASK_VM_INFO, reinterpret_cast<task_info_t>(&i), &n) == KERN_SUCCESS) return double(i.phys_footprint) / 1048576;
+#elif defined(_WIN32)
+    PROCESS_MEMORY_COUNTERS_EX c{};
+    if (K32GetProcessMemoryInfo(GetCurrentProcess(), reinterpret_cast<PROCESS_MEMORY_COUNTERS*>(&c), sizeof c)) return double(c.PrivateUsage) / 1048576;
 #endif
     return 0;
 }

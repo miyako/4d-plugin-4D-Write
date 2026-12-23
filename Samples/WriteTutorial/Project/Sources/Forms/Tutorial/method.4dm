@@ -7,6 +7,9 @@ Case of
 		Form.lessons:=tutorial_lessons()
 		Form.code:=""
 		Form.status:=""
+		If (Is Windows)  // the form names Menlo, which only macOS has
+			OBJECT SET FONT(*; "code"; "Consolas")
+		End if 
 		SET TIMER(1)  // the plugin area is ready once the form is shown
 		
 	: ($event.code=On Timer)

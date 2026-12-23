@@ -2,6 +2,7 @@
 // Presentation, printing and the window subclass come from 4D Chart, Copyright (c) 2026 Keisuke Miyako (MIT);
 // see THIRD-PARTY-NOTICES/4D-Chart.txt. The clipboard comes from 4D Draw.
 #include "Adapter.h"
+#include "AccessWin.h"
 #if defined(_WIN32)
 #include "Net.h"
 #include "core/Text.h"
@@ -482,7 +483,7 @@ void learn(const std::string& word) { runOnMainThread([&] { if (ISpellChecker* c
 // window follows the caret. Other keys keep arriving through 4D's area events.
 
 namespace {
-struct Hook { TextInputClient* client = nullptr; HWND window = nullptr; WNDPROC previous = nullptr; Rect area; } hook;
+struct Hook { TextInputClient* client = nullptr; HWND window = nullptr; WNDPROC previous = nullptr; Rect area; bool resting = false; } hook;
 struct Script { bool on = false; std::wstring composition, result; } script;     // WR_IME_TEST
 
 double scaleOf(HWND w) { UINT d = GetDpiForWindow(w); return d ? d / 96.0 : 1; }
@@ -516,7 +517,8 @@ void invalidate(HWND w) {
     InvalidateRect(w, &r, FALSE);
 }
 LRESULT CALLBACK inputProc(HWND w, UINT m, WPARAM a, LPARAM b) {
-    if (TextInputClient* client = hook.client; client && w == hook.window) switch (m) {
+    if (LRESULT r = 0; m == WM_GETOBJECT && accessAnswer(w, a, b, r)) return r;
+    if (TextInputClient* client = hook.client; client && w == hook.window && !hook.resting) switch (m) {
         case WM_IME_SETCONTEXT: b &= ~LPARAM(ISC_SHOWUICOMPOSITIONWINDOW); break;
         case WM_IME_STARTCOMPOSITION: place(w); return 0;
         case WM_IME_COMPOSITION: {
@@ -561,30 +563,21 @@ class WinTextInput final : public TextInput {
 public:
     ~WinTextInput() override { end(); }
     bool begin(TextInputClient& client, const Rect& area) override {
-        if (hook.client == &client) { hook.area = area; return true; }
-        if (hook.client) return false;            // another area is still typing
-        HWND w = GetFocus();
-        if (!w) return false;
-        client_ = &client;
-        if (w == hook.window && hook.previous) {  // still in the chain from an earlier session
-            hook.client = &client;
-            hook.area = area;
-            return true;
-        }
-        hook = {&client, w, nullptr, area};
-        hook.previous = reinterpret_cast<WNDPROC>(SetWindowLongPtrW(w, GWLP_WNDPROC, reinterpret_cast<LONG_PTR>(inputProc)));
-        if (!hook.previous) { hook = {}; client_ = nullptr; return false; }
-        if (tracing()) std::fprintf(stderr, "WR text input begins %p\n", static_cast<void*>(w));
-        static bool tested = false;
-        if (std::getenv("WR_IME_TEST") && !std::exchange(tested, true)) SetTimer(nullptr, 0, 50, testTick);
+        if (!attach(client, area)) return false;
+        hook.resting = false;
         return true;
+    }
+    void rest(TextInputClient& client, const Rect& area) override {               // a screen reader still reads the menu or the document
+        if (!attach(client, area) || std::exchange(hook.resting, true)) return;
+        cancel();
     }
     void end() override {
         if (!active()) return;
+        accessEnd();
         client_ = nullptr;
         hook.client = nullptr;
         if (!IsWindow(hook.window)) { hook = {}; return; }
-        if (HIMC c = ImmGetContext(hook.window)) { ImmNotifyIME(c, NI_COMPOSITIONSTR, CPS_CANCEL, 0); ImmReleaseContext(hook.window, c); }
+        cancel();
         // When someone subclassed after us, stay in the chain and pass everything through.
         if (GetWindowLongPtrW(hook.window, GWLP_WNDPROC) == reinterpret_cast<LONG_PTR>(inputProc)) {
             SetWindowLongPtrW(hook.window, GWLP_WNDPROC, reinterpret_cast<LONG_PTR>(hook.previous));
@@ -595,6 +588,28 @@ public:
     bool active() const override { return client_ && hook.client == client_; }
     bool ownsFocus() const override { return false; }
 private:
+    static void cancel() { if (HIMC c = ImmGetContext(hook.window)) { ImmNotifyIME(c, NI_COMPOSITIONSTR, CPS_CANCEL, 0); ImmReleaseContext(hook.window, c); } }
+    bool attach(TextInputClient& client, const Rect& area) {
+        if (hook.client == &client) { hook.area = area; accessBegin(client, hook.window, area); accessChanged(); return true; }
+        if (hook.client) return false;            // another area is still typing
+        HWND w = GetFocus();
+        if (!w) return false;
+        client_ = &client;
+        if (w == hook.window && hook.previous) {  // still in the chain from an earlier session
+            hook.client = &client;
+            hook.area = area;
+            accessBegin(client, w, area);
+            return true;
+        }
+        hook = {&client, w, nullptr, area};
+        hook.previous = reinterpret_cast<WNDPROC>(SetWindowLongPtrW(w, GWLP_WNDPROC, reinterpret_cast<LONG_PTR>(inputProc)));
+        if (!hook.previous) { hook = {}; client_ = nullptr; return false; }
+        accessBegin(client, w, area);
+        if (tracing()) std::fprintf(stderr, "WR text input begins %p\n", static_cast<void*>(w));
+        static bool tested = false;
+        if (std::getenv("WR_IME_TEST") && !std::exchange(tested, true)) SetTimer(nullptr, 0, 50, testTick);
+        return true;
+    }
     TextInputClient* client_ = nullptr;
 };
 }  // namespace

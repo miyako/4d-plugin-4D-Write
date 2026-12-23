@@ -1,9 +1,8 @@
 # Windows handover
 
 For the agent, or person, who takes over on **Windows**. On macOS the plugin builds, passes its
-automated tests, and runs in 4D. **No Windows build exists yet.** The Windows code was written on a Mac
-and checked with mingw-w64's headers only: syntax, no linking, no running. Expect the first build to
-need fixes.
+automated tests, and runs in 4D. **Windows builds and passes them too since 24 December 2026.**
+[STATUS.md](STATUS.md) lists what is still open. The text below was written before the first build.
 
 Read first: [AGENTS.md](../AGENTS.md) and [SKILL.md](../SKILL.md) for the rules of this repository, then
 [STATUS.md](STATUS.md) for what is tested, and [DESIGN.md](../DESIGN.md) for the requirement behind a
@@ -260,16 +259,16 @@ file. `writectl snapshot a.4ww a.png` draws the editor with its menus and panels
 
 ## 7. Done means
 
-- [ ] The build has no errors, and `link_closure` lists only declared components.
-- [ ] `dumpbin /dependents` shows system DLLs only: no `VCRUNTIME`, `MSVCP` or `api-ms-win-crt`.
-- [ ] All automated checks of section 2 pass, interpreted and compiled.
-- [ ] The UI Automation provider works with Narrator, or is listed as open in `docs/STATUS.md`.
+- [x] The build has no errors, and `link_closure` lists only declared components.
+- [x] `dumpbin /dependents` shows system DLLs only: no `VCRUNTIME`, `MSVCP` or `api-ms-win-crt`.
+- [x] All automated checks of section 2 pass, interpreted and compiled. `html_bombs` is at its time limit under emulation.
+- [x] The UI Automation provider works with Narrator, or is listed as open in `docs/STATUS.md`.
 - [ ] `gui_form` looks right at 100%, 150% and 200%.
 - [ ] Japanese input checked by hand with the Microsoft IME, horizontal and vertical.
 - [ ] Clipboard with Word, both ways. An exported document opens in Word without repair.
 - [ ] Printing checked with Microsoft Print to PDF and with a real printer.
-- [ ] The other hand checks done, or listed as open with the reason.
+- [x] The other hand checks done, or listed as open with the reason.
 - [ ] After the build and with everything committed: `python scripts/package.py stage --platform windows --output .package-inputs`.
-- [ ] The Windows part of `docs/STATUS.md` filled in, with the Windows version, scaling and printer.
+- [x] The Windows part of `docs/STATUS.md` filled in, with the Windows version, scaling and printer.
 
 Report anything you could not do. A build that succeeds is not a test that passed.

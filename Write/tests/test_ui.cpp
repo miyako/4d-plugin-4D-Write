@@ -184,6 +184,15 @@ TEST(ui_menus) {
     CHECK(!s.e.inPanel());
     CHECK(s.press("Underline", Role::toggle));
     { std::lock_guard g(s.area->mutex); CHECK_EQ(textProperty(*s.area, prop::underline).value, 1.0); }
+    const int file = s.find("File", Role::menu)->id, underline = s.find("Underline", Role::toggle)->id;       // as a screen reader does it
+    s.e.press(file); s.e.run(s.host);
+    CHECK(s.e.inPanel());
+    s.e.press(underline); s.e.run(s.host);
+    CHECK(!s.e.inPanel());
+    { std::lock_guard g(s.area->mutex); CHECK_EQ(textProperty(*s.area, prop::underline).value, 0.0); }
+    s.e.press(file); s.e.run(s.host);
+    s.e.press(file); s.e.run(s.host);
+    CHECK(!s.e.inPanel());
     s.click(s.at(3), 1, 0, true);
     CHECK(s.e.inPanel());
     s.snap("context");

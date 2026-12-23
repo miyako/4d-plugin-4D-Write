@@ -20,7 +20,7 @@ $doc.close()
 
 `Write.bundle`をプロジェクトの`Plugins`フォルダにコピーします。クラスを使う場合は`WriteKit.4dbase`を`Components`にコピーします。4D 21 LTS以降が必要です。
 
-macOS 14以降（AppleシリコンとIntel）とWindows x64向けです。Windows版はまだビルドしていません。テスト済みの範囲は[現在の状況](docs/STATUS.md)（英語）をご覧ください。
+macOS 14以降（AppleシリコンとIntel）とWindows x64向けです。Windows版はビルドと自動テストが済んでいますが、手作業の確認は一部残っています。テスト済みの範囲は[現在の状況](docs/STATUS.md)（英語）をご覧ください。
 
 ## 使い方を学ぶ
 

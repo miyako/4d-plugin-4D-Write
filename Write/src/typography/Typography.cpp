@@ -500,9 +500,17 @@ double hyphenWidth(const Shaped& s, std::int32_t look, ShapedPtr* glyphs) {
     if (glyphs) *glyphs = std::move(h);
     return w;
 }
+#if defined(_WIN32)
+void loadIcu();                                   // Icu_win.cpp
+#endif
 void installTypography() {
     static std::once_flag once;
-    std::call_once(once, [] { setTextBreaks(new ICU); });
+    std::call_once(once, [] {
+#if defined(_WIN32)
+        loadIcu();                                // RTF's code pages and case folding may come before any shaped text
+#endif
+        setTextBreaks(new ICU);
+    });
 }
 
 }  // namespace wr

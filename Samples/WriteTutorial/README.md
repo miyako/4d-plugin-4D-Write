@@ -372,12 +372,12 @@ Lines can run from top to bottom and from right to left. Readings, emphasis mark
 
 ### Readings
 
-Readings (ruby) above the characters, and marks for emphasis. Method: [`lesson6_horizontal`](Project/Sources/Methods/lesson6_horizontal.4dm).
+Readings (ruby) above the characters, and marks for emphasis. Method: [`lesson6_horizontal`](Project/Sources/Methods/lesson6_horizontal.4dm). [`tutorial_mincho`](Project/Sources/Methods/tutorial_mincho.4dm) gives the name of a Japanese book font that this computer has.
 
 ```4d
 $doc.clear()
-$doc.paragraph("港の図書館").font("Hiragino Mincho ProN"; 24).align("center").space(0; 16)
-$p:=$doc.paragraph("").font("Hiragino Mincho ProN"; 14)
+$doc.paragraph("港の図書館").font(tutorial_mincho; 24).align("center").space(0; 16)
+$p:=$doc.paragraph("").font(tutorial_mincho; 14)
 $p.run("港").ruby("みなと")
 $p.text("の").run("図書館").ruby("としょかん")
 $p.text("は、").run("火曜日").set(wr emphasis mark; 1)
@@ -393,13 +393,13 @@ Lines run from right to left. Short numbers stand upright. Method: [`lesson6_ver
 ```4d
 $doc.clear()
 $doc.section.paper(420; 595).margins(60).writingMode("vertical-rl")
-$doc.paragraph("ご案内").font("Hiragino Mincho ProN"; 22).space(0; 16)
-$p:=$doc.paragraph("読書会を").font("Hiragino Mincho ProN"; 14)
+$doc.paragraph("ご案内").font(tutorial_mincho; 22).space(0; 16)
+$p:=$doc.paragraph("読書会を").font(tutorial_mincho; 14)
 $p.run("12").set(wr tate chu yoko; 1)
 $p.text("月")
 $p.run("15").set(wr tate chu yoko; 1)
 $p.text("日に開きます。「海」の本を一冊お持ちください。")
-$doc.paragraph("港の図書館").font("Hiragino Mincho ProN"; 14).align("right").space(20; 0)
+$doc.paragraph("港の図書館").font(tutorial_mincho; 14).align("right").space(20; 0)
 ```
 
 ![Vertical](../../docs/manual/images/lesson6_vertical.png)

@@ -150,7 +150,7 @@ if(WRITE_BUILD_PLUGIN)
     file(TO_NATIVE_PATH "${CMAKE_BINARY_DIR}/Write.map" map)
     file(WRITE "${CMAKE_BINARY_DIR}/linkmap.rsp" "/MAP:\"${map}\"\n")
     target_link_options(Write PRIVATE "/DEF:${SDK}/4DPluginAPI.def" /OPT:REF /OPT:ICF "@${CMAKE_BINARY_DIR}/linkmap.rsp")
-    target_link_libraries(Write PRIVATE user32 gdi32 advapi32 comdlg32 imm32 shell32 ole32 runtimeobject shcore windowscodecs ws2_32 winhttp)
+    target_link_libraries(Write PRIVATE user32 gdi32 advapi32 comdlg32 imm32 shell32 ole32 runtimeobject shcore windowscodecs ws2_32 winhttp oleaut32)
     add_custom_command(TARGET Write POST_BUILD
       COMMAND ${CMAKE_COMMAND} "-DCANDIDATES=${contents}/Windows64/Write.map;$<TARGET_FILE_DIR:Write>/Write.map"
               "-DDESTINATION=${CMAKE_BINARY_DIR}/Write.map" -P "${CMAKE_CURRENT_SOURCE_DIR}/cmake/CollectMap.cmake"

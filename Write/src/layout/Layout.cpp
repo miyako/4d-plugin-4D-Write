@@ -2,6 +2,7 @@
 #include "core/Text.h"
 #include <algorithm>
 #include <cmath>
+#include <iterator>
 #include <set>
 
 namespace wr {
