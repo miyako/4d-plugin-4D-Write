@@ -63,7 +63,8 @@ cleanup() {
         fi
     fi
     if ! rm -f "$CERT_PATH" "$SIGNING_TEMP/identities" "$SIGNING_TEMP/identity" \
-        "$SIGNING_TEMP/bundle-signature" "$SIGNING_TEMP/dmg-signature" "$SIGNING_TEMP/search-list"; then
+        "$SIGNING_TEMP/bundle-signature" "$SIGNING_TEMP/dmg-signature" "$SIGNING_TEMP/search-list" \
+        "$SIGNING_TEMP/library-signature" "$SIGNING_TEMP/libraries"; then
         status=1
     fi
     if ! rmdir "$SIGNING_TEMP"; then
@@ -121,6 +122,15 @@ notarize() {
     python3 scripts/release_checks.py notarization --report "$report"
 }
 
+# Libraries in the bundle and in components, signed like the plugin (the ZIP and DMG notarize them).
+python3 scripts/package.py signable-libraries --payload "$PAYLOAD" > "$SIGNING_TEMP/libraries"
+while IFS= read -r -d '' LIBRARY; do
+    codesign --force --timestamp --options runtime --keychain "$KEYCHAIN_PATH" --sign "$IDENTITY" "$LIBRARY"
+    codesign --verify --strict "$LIBRARY"
+    codesign --display --verbose=4 "$LIBRARY" 2> "$SIGNING_TEMP/library-signature"
+    python3 scripts/release_checks.py signature --details "$SIGNING_TEMP/library-signature" \
+        --team "$NOTARYTOOL_TEAM_ID" --runtime
+done < "$SIGNING_TEMP/libraries"
 codesign --force --timestamp --options runtime --keychain "$KEYCHAIN_PATH" --sign "$IDENTITY" "$BUNDLE"
 codesign --verify --strict "$BUNDLE"
 codesign --verify --strict "$BUNDLE/Contents/MacOS/$PRODUCT"

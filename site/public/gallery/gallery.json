@@ -1,0 +1,114 @@
+[
+ {
+  "name": "en-editor",
+  "group": "screen",
+  "title": "The editor",
+  "caption": "Menus, tools, a ruler and the pages, in a 4D form.",
+  "width": 2000,
+  "height": 1520
+ },
+ {
+  "name": "en-dark",
+  "group": "screen",
+  "title": "Dark appearance",
+  "caption": "The bars follow the system. The paper stays white.",
+  "width": 2000,
+  "height": 1520
+ },
+ {
+  "name": "en-character",
+  "group": "screen",
+  "title": "Panels",
+  "caption": "Fonts, sizes, colors and spacing, inside the area.",
+  "width": 2000,
+  "height": 1520
+ },
+ {
+  "name": "ja-editor",
+  "group": "screen",
+  "title": "Japanese",
+  "caption": "Menus and messages in five languages.",
+  "width": 2000,
+  "height": 1520
+ },
+ {
+  "name": "ja-vertical",
+  "group": "screen",
+  "title": "Vertical writing",
+  "caption": "Edit from top to bottom, with readings beside the characters.",
+  "width": 2000,
+  "height": 1520
+ },
+ {
+  "name": "en-menu",
+  "group": "screen",
+  "title": "Insert",
+  "caption": "Fields, expressions, tables, footnotes, page numbers.",
+  "width": 2000,
+  "height": 1520
+ },
+ {
+  "name": "offer",
+  "group": "sheet",
+  "title": "An offer",
+  "caption": "Headings, a list and a table.",
+  "width": 1191,
+  "height": 1684
+ },
+ {
+  "name": "news",
+  "group": "sheet",
+  "title": "A newsletter",
+  "caption": "A title across the page, and two columns below it.",
+  "width": 1191,
+  "height": 940
+ },
+ {
+  "name": "vertical",
+  "group": "sheet",
+  "title": "A page of prose",
+  "caption": "Vertical text with ruby.",
+  "width": 1190,
+  "height": 840
+ },
+ {
+  "name": "offer-ja",
+  "group": "sheet",
+  "title": "御見積書",
+  "caption": "The same offer in Japanese.",
+  "width": 1191,
+  "height": 1684
+ },
+ {
+  "name": "lesson4_picture",
+  "group": "sheet",
+  "title": "Pictures",
+  "caption": "In the text, or anywhere on the page. From the tutorial.",
+  "width": 1191,
+  "height": 780
+ },
+ {
+  "name": "lesson4_table",
+  "group": "sheet",
+  "title": "A table from data",
+  "caption": "Filled from a collection. From the tutorial.",
+  "width": 1191,
+  "height": 380
+ },
+ {
+  "name": "lesson3_columns",
+  "group": "sheet",
+  "title": "Columns",
+  "caption": "A title above two columns with a line between them. From the tutorial.",
+  "width": 1190,
+  "height": 1684
+ },
+ {
+  "name": "lesson3_headers",
+  "group": "sheet",
+  "title": "Header and footer",
+  "caption": "The footer has the page number. From the tutorial.",
+  "width": 840,
+  "height": 1190
+ }
+]

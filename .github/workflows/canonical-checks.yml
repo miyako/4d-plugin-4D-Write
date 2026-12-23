@@ -32,7 +32,17 @@ jobs:
           python-version: '3.11'
       - run: python3 -m pip install -r requirements-dev.txt
       - name: Hermetic canonical regressions
-        run: python3 -m unittest discover -s scripts/tests -p 'test_*.py' -v
+        run: python3 tools/run_pipeline_tests.py
+      - name: Generated pipeline, tests and tables are current
+        run: |
+          set -euo pipefail
+          python3 scripts/generate_plugin_pipeline.py --config .github/plugin-pipeline.json --output . --check
+          python3 scripts/check_pipeline.py
+          python3 tools/build_dialogs.py --check
+          python3 tools/gen_contract.py --check
+          python3 tools/gen_test_methods.py --check
+          python3 tools/gen_manual.py --check
+          python3 tools/check_sources.py
       - uses: actions/setup-go@v5
         with:
           go-version: '1.25'

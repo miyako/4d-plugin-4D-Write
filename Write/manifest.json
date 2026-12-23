@@ -1,0 +1,876 @@
+{
+  "name": "4D Write",
+  "id": 28430,
+  "commands": [
+    {
+      "theme": "",
+      "syntax": "%4D Write",
+      "threadSafe": false
+    },
+    {
+      "theme": "WR Area Control",
+      "syntax": "WR SCROLL TO SELECTION(&L)",
+      "threadSafe": true
+    },
+    {
+      "theme": "WR Area Control",
+      "syntax": "WR EXECUTE COMMAND(&L;&L)",
+      "threadSafe": false
+    },
+    {
+      "theme": "WR Area Control",
+      "syntax": "WR GET COMMAND INFO(&L;&L;&L;&T;&T;&L)",
+      "threadSafe": true
+    },
+    {
+      "theme": "WR Area Control",
+      "syntax": "WR Get doc property(&L;&L):8",
+      "threadSafe": true
+    },
+    {
+      "theme": "WR Area Control",
+      "syntax": "WR LOCK COMMAND(&L;&L;&L)",
+      "threadSafe": true
+    },
+    {
+      "theme": "WR Area Control",
+      "syntax": "WR ON COMMAND(&L;&T)",
+      "threadSafe": false
+    },
+    {
+      "theme": "WR Area Control",
+      "syntax": "WR Get on command method(&L):T",
+      "threadSafe": true
+    },
+    {
+      "theme": "WR Area Control",
+      "syntax": "WR REDRAW(&L)",
+      "threadSafe": false
+    },
+    {
+      "theme": "WR Area Control",
+      "syntax": "WR SET DOC PROPERTY(&L;&L;&8)",
+      "threadSafe": true
+    },
+    {
+      "theme": "WR Area Control",
+      "syntax": "WR UPDATE MODE(&L;&L)",
+      "threadSafe": true
+    },
+    {
+      "theme": "WR Area Options",
+      "syntax": "WR Build preview(&L;&L):P",
+      "threadSafe": true
+    },
+    {
+      "theme": "WR Area Options",
+      "syntax": "WR GET AREA PROPERTY(&L;&L;&L;&T)",
+      "threadSafe": true
+    },
+    {
+      "theme": "WR Area Options",
+      "syntax": "WR GET CURSOR COORDINATES(&L;&8;&8;&8)",
+      "threadSafe": true
+    },
+    {
+      "theme": "WR Area Options",
+      "syntax": "WR GET CURSOR POSITION(&L;&L;&L;&L;&L)",
+      "threadSafe": true
+    },
+    {
+      "theme": "WR Area Options",
+      "syntax": "WR Get frame(&L):L",
+      "threadSafe": true
+    },
+    {
+      "theme": "WR Area Options",
+      "syntax": "WR SET AREA PROPERTY(&L;&L;&L;&T)",
+      "threadSafe": true
+    },
+    {
+      "theme": "WR Area Options",
+      "syntax": "WR SET CURSOR POSITION(&L;&L;&L;&L;&L)",
+      "threadSafe": true
+    },
+    {
+      "theme": "WR Area Options",
+      "syntax": "WR SET FRAME(&L;&L)",
+      "threadSafe": true
+    },
+    {
+      "theme": "WR Area Options",
+      "syntax": "WR TEXT ACCESS(&L;&L)",
+      "threadSafe": true
+    },
+    {
+      "theme": "WR Areas",
+      "syntax": "WR Area to blob(&L;&L):O",
+      "threadSafe": true
+    },
+    {
+      "theme": "WR Areas",
+      "syntax": "WR Area to picture(&L;&L;&L):P",
+      "threadSafe": true
+    },
+    {
+      "theme": "WR Areas",
+      "syntax": "WR BLOB TO AREA(&L;&O)",
+      "threadSafe": true
+    },
+    {
+      "theme": "WR Areas",
+      "syntax": "WR DELETE OFFSCREEN AREA(&L)",
+      "threadSafe": true
+    },
+    {
+      "theme": "WR Areas",
+      "syntax": "WR New offscreen area:L",
+      "threadSafe": true
+    },
+    {
+      "theme": "WR Areas",
+      "syntax": "WR PICTURE TO AREA(&L;&P)",
+      "threadSafe": true
+    },
+    {
+      "theme": "WR Database Objects",
+      "syntax": "WR GET REFERENCE(&L;&L;&L;&T;&L;&T;&L;&L)",
+      "threadSafe": true
+    },
+    {
+      "theme": "WR Database Objects",
+      "syntax": "WR INSERT EXPRESSION(&L;&T;&T;&L;&L)",
+      "threadSafe": false
+    },
+    {
+      "theme": "WR Database Objects",
+      "syntax": "WR INSERT FIELD(&L;&L;&L;&T;&L;&L)",
+      "threadSafe": false
+    },
+    {
+      "theme": "WR Database Objects",
+      "syntax": "WR Insert picture area(&L;&P;&L):L",
+      "threadSafe": true
+    },
+    {
+      "theme": "WR Database Objects",
+      "syntax": "WR INSERT PAGE NUMBER(&L;&L;&L)",
+      "threadSafe": true
+    },
+    {
+      "theme": "WR Database Objects",
+      "syntax": "WR GET PAGE NUMBER FORMAT(&L;&L;&L)",
+      "threadSafe": true
+    },
+    {
+      "theme": "WR Database Objects",
+      "syntax": "WR INSERT DATE AND TIME(&L;&L;&L)",
+      "threadSafe": true
+    },
+    {
+      "theme": "WR Database Objects",
+      "syntax": "WR GET DATE AND TIME FORMAT(&L;&L;&L)",
+      "threadSafe": true
+    },
+    {
+      "theme": "WR Database Objects",
+      "syntax": "WR INSERT HTML EXPRESSION(&L;&T)",
+      "threadSafe": true
+    },
+    {
+      "theme": "WR Database Objects",
+      "syntax": "WR Get HTML expression(&L):T",
+      "threadSafe": true
+    },
+    {
+      "theme": "WR Database Objects",
+      "syntax": "WR INSERT RTF EXPRESSION(&L;&T)",
+      "threadSafe": true
+    },
+    {
+      "theme": "WR Database Objects",
+      "syntax": "WR Get RTF expression(&L):T",
+      "threadSafe": true
+    },
+    {
+      "theme": "WR Database Objects",
+      "syntax": "WR INSERT HYPERLINK(&L;&L;&L;&T;&T;&L)",
+      "threadSafe": false
+    },
+    {
+      "theme": "WR Database Objects",
+      "syntax": "WR GET HYPERLINK(&L;&L;&L;&T;&T;&L)",
+      "threadSafe": true
+    },
+    {
+      "theme": "WR Documents",
+      "syntax": "WR GET DOCUMENT INFO(&L;&T;&T;&T;&T;&T;&D;&H;&D;&H;&L)",
+      "threadSafe": true
+    },
+    {
+      "theme": "WR Documents",
+      "syntax": "WR LOCK DOCUMENT(&L;&L)",
+      "threadSafe": true
+    },
+    {
+      "theme": "WR Documents",
+      "syntax": "WR OPEN DOCUMENT(&L;&T;&T)",
+      "threadSafe": true
+    },
+    {
+      "theme": "WR Documents",
+      "syntax": "WR SAVE DOCUMENT(&L;&T;&T)",
+      "threadSafe": true
+    },
+    {
+      "theme": "WR Documents",
+      "syntax": "WR SET DOCUMENT INFO(&L;&T;&T;&T;&T;&T)",
+      "threadSafe": true
+    },
+    {
+      "theme": "WR Drag and Drop",
+      "syntax": "WR GET DRAG SOURCE(&L;&Z)",
+      "threadSafe": false
+    },
+    {
+      "theme": "WR Drag and Drop",
+      "syntax": "WR GET DROP TARGET(&L;&Z)",
+      "threadSafe": false
+    },
+    {
+      "theme": "WR Drag and Drop",
+      "syntax": "WR GET DROP INFO(&L;&L;&L)",
+      "threadSafe": false
+    },
+    {
+      "theme": "WR Picture Control",
+      "syntax": "WR DELETE PICTURE IN PAGE(&L;&L)",
+      "threadSafe": true
+    },
+    {
+      "theme": "WR Picture Control",
+      "syntax": "WR GET PICTURE IN PAGE INFO(&L;&L;&L;&L;&L;&8;&8;&8;&8;&8;&8)",
+      "threadSafe": true
+    },
+    {
+      "theme": "WR Picture Control",
+      "syntax": "WR GET PICTURE SIZE(&L;&8;&8;&8;&8)",
+      "threadSafe": true
+    },
+    {
+      "theme": "WR Picture Control",
+      "syntax": "WR Get selected picture(&L;&L):P",
+      "threadSafe": true
+    },
+    {
+      "theme": "WR Picture Control",
+      "syntax": "WR INSERT PICTURE(&L;&P;&L;&8;&8;&L;&L)",
+      "threadSafe": true
+    },
+    {
+      "theme": "WR Picture Control",
+      "syntax": "WR SELECT PICTURE IN PAGE(&L;&L)",
+      "threadSafe": true
+    },
+    {
+      "theme": "WR Picture Control",
+      "syntax": "WR SET PICTURE IN PAGE INFO(&L;&L;&L;&L;&L;&8;&8;&8;&8)",
+      "threadSafe": true
+    },
+    {
+      "theme": "WR Picture Control",
+      "syntax": "WR SET PICTURE SIZE(&L;&8;&8)",
+      "threadSafe": true
+    },
+    {
+      "theme": "WR Printing",
+      "syntax": "WR PRINT(&L;&L;&L)",
+      "threadSafe": false
+    },
+    {
+      "theme": "WR Printing",
+      "syntax": "WR PRINT MERGE(&L;&L;&L)",
+      "threadSafe": false
+    },
+    {
+      "theme": "WR Printing",
+      "syntax": "WR SET PRINT OPTION(&L;&L;&8;&8;&T)",
+      "threadSafe": false
+    },
+    {
+      "theme": "WR Printing",
+      "syntax": "WR GET PRINT OPTION(&L;&L;&8;&8;&T)",
+      "threadSafe": false
+    },
+    {
+      "theme": "WR Printing",
+      "syntax": "WR Print settings to BLOB(&L):O",
+      "threadSafe": false
+    },
+    {
+      "theme": "WR Printing",
+      "syntax": "WR BLOB TO PRINT SETTINGS(&L;&O;&L)",
+      "threadSafe": false
+    },
+    {
+      "theme": "WR Tabs",
+      "syntax": "WR ADD TAB(&L;&8;&L;&T)",
+      "threadSafe": true
+    },
+    {
+      "theme": "WR Tabs",
+      "syntax": "WR DELETE TAB(&L;&L)",
+      "threadSafe": true
+    },
+    {
+      "theme": "WR Tabs",
+      "syntax": "WR GET TAB(&L;&L;&8;&L;&T)",
+      "threadSafe": true
+    },
+    {
+      "theme": "WR Tabs",
+      "syntax": "WR SET TAB(&L;&L;&8;&L;&T)",
+      "threadSafe": true
+    },
+    {
+      "theme": "WR Style Sheet",
+      "syntax": "WR ADD STYLESHEET TAB(&L;&L;&8;&L;&T)",
+      "threadSafe": true
+    },
+    {
+      "theme": "WR Style Sheet",
+      "syntax": "WR APPLY STYLESHEET(&L;&L)",
+      "threadSafe": true
+    },
+    {
+      "theme": "WR Style Sheet",
+      "syntax": "WR Create stylesheet(&L;&T;&L;&T):L",
+      "threadSafe": true
+    },
+    {
+      "theme": "WR Style Sheet",
+      "syntax": "WR DELETE STYLESHEET(&L;&L)",
+      "threadSafe": true
+    },
+    {
+      "theme": "WR Style Sheet",
+      "syntax": "WR DELETE STYLESHEET TAB(&L;&L;&L)",
+      "threadSafe": true
+    },
+    {
+      "theme": "WR Style Sheet",
+      "syntax": "WR Get stylesheet font(&L;&L):T",
+      "threadSafe": true
+    },
+    {
+      "theme": "WR Style Sheet",
+      "syntax": "WR GET STYLESHEET INFO(&L;&L;&T;&L;&L;&T)",
+      "threadSafe": true
+    },
+    {
+      "theme": "WR Style Sheet",
+      "syntax": "WR GET STYLESHEET TAB(&L;&L;&L;&8;&L;&T)",
+      "threadSafe": true
+    },
+    {
+      "theme": "WR Style Sheet",
+      "syntax": "WR Get stylesheet text prop(&L;&L;&L;&L):8",
+      "threadSafe": true
+    },
+    {
+      "theme": "WR Style Sheet",
+      "syntax": "WR SET STYLESHEET FONT(&L;&L;&T)",
+      "threadSafe": true
+    },
+    {
+      "theme": "WR Style Sheet",
+      "syntax": "WR SET STYLESHEET INFO(&L;&L;&T;&L;&T)",
+      "threadSafe": true
+    },
+    {
+      "theme": "WR Style Sheet",
+      "syntax": "WR SET STYLESHEET TAB(&L;&L;&L;&8;&L;&T)",
+      "threadSafe": true
+    },
+    {
+      "theme": "WR Style Sheet",
+      "syntax": "WR SET STYLESHEET TEXT PROP(&L;&L;&L;&8;&L)",
+      "threadSafe": true
+    },
+    {
+      "theme": "WR Style Sheet",
+      "syntax": "WR UPDATE STYLESHEET(&L;&L)",
+      "threadSafe": true
+    },
+    {
+      "theme": "WR Text Manipulation",
+      "syntax": "WR BACKSPACE(&L)",
+      "threadSafe": true
+    },
+    {
+      "theme": "WR Text Manipulation",
+      "syntax": "WR DELETE SELECTION(&L)",
+      "threadSafe": true
+    },
+    {
+      "theme": "WR Text Manipulation",
+      "syntax": "WR Direct find(&O;&T;&L;&L):L",
+      "threadSafe": true
+    },
+    {
+      "theme": "WR Text Manipulation",
+      "syntax": "WR Find(&L;&T;&L;&L;&L):L",
+      "threadSafe": true
+    },
+    {
+      "theme": "WR Text Manipulation",
+      "syntax": "WR Get font(&L;&L):T",
+      "threadSafe": true
+    },
+    {
+      "theme": "WR Text Manipulation",
+      "syntax": "WR GET PARAGRAPHS(&L;&L;&L)",
+      "threadSafe": true
+    },
+    {
+      "theme": "WR Text Manipulation",
+      "syntax": "WR Get selected text(&L):T",
+      "threadSafe": true
+    },
+    {
+      "theme": "WR Text Manipulation",
+      "syntax": "WR GET SELECTION(&L;&L;&L)",
+      "threadSafe": true
+    },
+    {
+      "theme": "WR Text Manipulation",
+      "syntax": "WR Get styled text(&L):O",
+      "threadSafe": true
+    },
+    {
+      "theme": "WR Text Manipulation",
+      "syntax": "WR Get text(&L;&L;&L):T",
+      "threadSafe": true
+    },
+    {
+      "theme": "WR Text Manipulation",
+      "syntax": "WR Get text property(&L;&L;&L):8",
+      "threadSafe": true
+    },
+    {
+      "theme": "WR Text Manipulation",
+      "syntax": "WR GET WORDS(&L;&L;&L;&L)",
+      "threadSafe": true
+    },
+    {
+      "theme": "WR Text Manipulation",
+      "syntax": "WR INSERT STYLED TEXT(&L;&O)",
+      "threadSafe": true
+    },
+    {
+      "theme": "WR Text Manipulation",
+      "syntax": "WR INSERT TEXT(&L;&T)",
+      "threadSafe": true
+    },
+    {
+      "theme": "WR Text Manipulation",
+      "syntax": "WR Mouse to selection(&L;&L;&L;&L;&L):L",
+      "threadSafe": true
+    },
+    {
+      "theme": "WR Text Manipulation",
+      "syntax": "WR Replace(&L;&T;&T;&L;&L;&L;&L):L",
+      "threadSafe": true
+    },
+    {
+      "theme": "WR Text Manipulation",
+      "syntax": "WR SELECT(&L;&L;&L;&L)",
+      "threadSafe": true
+    },
+    {
+      "theme": "WR Text Manipulation",
+      "syntax": "WR SET FONT(&L;&T)",
+      "threadSafe": true
+    },
+    {
+      "theme": "WR Text Manipulation",
+      "syntax": "WR SET SELECTION(&L;&L;&L)",
+      "threadSafe": true
+    },
+    {
+      "theme": "WR Text Manipulation",
+      "syntax": "WR SET TEXT PROPERTY(&L;&L;&8)",
+      "threadSafe": true
+    },
+    {
+      "theme": "WR Utilities",
+      "syntax": "WR COLOR TO RGB(&L;&L;&L;&L)",
+      "threadSafe": true
+    },
+    {
+      "theme": "WR Utilities",
+      "syntax": "WR Count(&L;&L):L",
+      "threadSafe": true
+    },
+    {
+      "theme": "WR Utilities",
+      "syntax": "WR Error number(&L):L",
+      "threadSafe": true
+    },
+    {
+      "theme": "WR Utilities",
+      "syntax": "WR Error text(&L):T",
+      "threadSafe": true
+    },
+    {
+      "theme": "WR Utilities",
+      "syntax": "WR FONTS TO ARRAY(&Y)",
+      "threadSafe": true
+    },
+    {
+      "theme": "WR Utilities",
+      "syntax": "WR ON ERROR(&T)",
+      "threadSafe": true
+    },
+    {
+      "theme": "WR Utilities",
+      "syntax": "WR Get on error method:T",
+      "threadSafe": true
+    },
+    {
+      "theme": "WR Utilities",
+      "syntax": "WR ON EVENT(&L;&L;&T)",
+      "threadSafe": true
+    },
+    {
+      "theme": "WR Utilities",
+      "syntax": "WR Get on event method(&L;&L):T",
+      "threadSafe": true
+    },
+    {
+      "theme": "WR Utilities",
+      "syntax": "WR RGB to color(&L;&L;&L):L",
+      "threadSafe": true
+    },
+    {
+      "theme": "WR Obsolete Commands",
+      "syntax": "WR O Area to picture(&L):P",
+      "threadSafe": true
+    },
+    {
+      "theme": "WR Obsolete Commands",
+      "syntax": "WR O AUTO SAVE(&L)",
+      "threadSafe": false
+    },
+    {
+      "theme": "WR Obsolete Commands",
+      "syntax": "WR O CHANGE STYLE(&L;&L;&L)",
+      "threadSafe": true
+    },
+    {
+      "theme": "WR Obsolete Commands",
+      "syntax": "WR O COMPUTE NOW(&L)",
+      "threadSafe": false
+    },
+    {
+      "theme": "WR Obsolete Commands",
+      "syntax": "WR O Count Stylesheet(&L):L",
+      "threadSafe": true
+    },
+    {
+      "theme": "WR Obsolete Commands",
+      "syntax": "WR O CREATE STYLESHEET(&L;&L;&T;&L;&L;&L;&L)",
+      "threadSafe": true
+    },
+    {
+      "theme": "WR Obsolete Commands",
+      "syntax": "WR O DELETE STYLESHEET(&L;&L)",
+      "threadSafe": true
+    },
+    {
+      "theme": "WR Obsolete Commands",
+      "syntax": "WR O DISPLAY MENUBAR(&L;&L)",
+      "threadSafe": true
+    },
+    {
+      "theme": "WR Obsolete Commands",
+      "syntax": "WR O DISPLAY RULER(&L;&L)",
+      "threadSafe": true
+    },
+    {
+      "theme": "WR Obsolete Commands",
+      "syntax": "WR O DISPLAY SCROLLBARS(&L;&L)",
+      "threadSafe": true
+    },
+    {
+      "theme": "WR Obsolete Commands",
+      "syntax": "WR O DO COMMAND(&L;&L;&L)",
+      "threadSafe": false
+    },
+    {
+      "theme": "WR Obsolete Commands",
+      "syntax": "WR O EXPERT COMMAND(&L;&L;&L)",
+      "threadSafe": true
+    },
+    {
+      "theme": "WR Obsolete Commands",
+      "syntax": "WR O Find(&L;&T;&L;&L):L",
+      "threadSafe": true
+    },
+    {
+      "theme": "WR Obsolete Commands",
+      "syntax": "WR O Font name(&L):T",
+      "threadSafe": true
+    },
+    {
+      "theme": "WR Obsolete Commands",
+      "syntax": "WR O Font number(&T):L",
+      "threadSafe": true
+    },
+    {
+      "theme": "WR Obsolete Commands",
+      "syntax": "WR O GET ATTRIBUTES(&L;&L;&L;&L;&L)",
+      "threadSafe": true
+    },
+    {
+      "theme": "WR Obsolete Commands",
+      "syntax": "WR O GET MARGINS(&L;&L;&L;&L)",
+      "threadSafe": true
+    },
+    {
+      "theme": "WR Obsolete Commands",
+      "syntax": "WR O Get pack options(&L):L",
+      "threadSafe": true
+    },
+    {
+      "theme": "WR Obsolete Commands",
+      "syntax": "WR O Get page(&L;&L):L",
+      "threadSafe": true
+    },
+    {
+      "theme": "WR Obsolete Commands",
+      "syntax": "WR O GET PICTURE(&L;&L;&L;&L)",
+      "threadSafe": true
+    },
+    {
+      "theme": "WR Obsolete Commands",
+      "syntax": "WR O GET PREFERENCES(&L;&L;&L;&L)",
+      "threadSafe": true
+    },
+    {
+      "theme": "WR Obsolete Commands",
+      "syntax": "WR O GET RULER(&L;&L;&L)",
+      "threadSafe": true
+    },
+    {
+      "theme": "WR Obsolete Commands",
+      "syntax": "WR O Get ScrollBars(&L):L",
+      "threadSafe": true
+    },
+    {
+      "theme": "WR Obsolete Commands",
+      "syntax": "WR O GET STYLESHEET(&L;&L;&T;&L;&L;&L;&L)",
+      "threadSafe": true
+    },
+    {
+      "theme": "WR Obsolete Commands",
+      "syntax": "WR O GET TABS(&L;&Y)",
+      "threadSafe": true
+    },
+    {
+      "theme": "WR Obsolete Commands",
+      "syntax": "WR O INSERT HYPHEN(&L)",
+      "threadSafe": true
+    },
+    {
+      "theme": "WR Obsolete Commands",
+      "syntax": "WR O INSERT PICTURE(&L;&P)",
+      "threadSafe": true
+    },
+    {
+      "theme": "WR Obsolete Commands",
+      "syntax": "WR O Is Hyphen(&L):L",
+      "threadSafe": true
+    },
+    {
+      "theme": "WR Obsolete Commands",
+      "syntax": "WR O LINE SPACING(&L;&L)",
+      "threadSafe": true
+    },
+    {
+      "theme": "WR Obsolete Commands",
+      "syntax": "WR O MENU STATUS(&L;&L;&L;&L;&T)",
+      "threadSafe": true
+    },
+    {
+      "theme": "WR Obsolete Commands",
+      "syntax": "WR O MOVE PICTURE(&L;&L)",
+      "threadSafe": true
+    },
+    {
+      "theme": "WR Obsolete Commands",
+      "syntax": "WR O ON MENU(&L;&T)",
+      "threadSafe": false
+    },
+    {
+      "theme": "WR Obsolete Commands",
+      "syntax": "WR O OPTIONS(&L;&T;&L;&L;&L;&L)",
+      "threadSafe": true
+    },
+    {
+      "theme": "WR Obsolete Commands",
+      "syntax": "WR O Page number(&L):L",
+      "threadSafe": true
+    },
+    {
+      "theme": "WR Obsolete Commands",
+      "syntax": "WR O PICTURE TO AREA(&L;&P)",
+      "threadSafe": true
+    },
+    {
+      "theme": "WR Obsolete Commands",
+      "syntax": "WR O Picture to offscreen area(&P):L",
+      "threadSafe": true
+    },
+    {
+      "theme": "WR Obsolete Commands",
+      "syntax": "WR O REMOVE HYPHEN(&L)",
+      "threadSafe": true
+    },
+    {
+      "theme": "WR Obsolete Commands",
+      "syntax": "WR O Replace(&L;&T;&T;&L;&L;&L):L",
+      "threadSafe": true
+    },
+    {
+      "theme": "WR Obsolete Commands",
+      "syntax": "WR O RESIZE PICTURE(&L;&L;&L)",
+      "threadSafe": true
+    },
+    {
+      "theme": "WR Obsolete Commands",
+      "syntax": "WR O Save to picture(&L):P",
+      "threadSafe": true
+    },
+    {
+      "theme": "WR Obsolete Commands",
+      "syntax": "WR O SET ATTRIBUTES(&L;&L;&L;&L;&L)",
+      "threadSafe": true
+    },
+    {
+      "theme": "WR Obsolete Commands",
+      "syntax": "WR O SET MARGINS(&L;&L;&L;&L)",
+      "threadSafe": true
+    },
+    {
+      "theme": "WR Obsolete Commands",
+      "syntax": "WR O SET PACK OPTIONS(&L;&L)",
+      "threadSafe": true
+    },
+    {
+      "theme": "WR Obsolete Commands",
+      "syntax": "WR O SET PREFERENCES(&L;&L;&L;&L)",
+      "threadSafe": true
+    },
+    {
+      "theme": "WR Obsolete Commands",
+      "syntax": "WR O SET STYLESHEET(&L;&L;&T;&L;&L;&L;&L)",
+      "threadSafe": true
+    },
+    {
+      "theme": "WR Obsolete Commands",
+      "syntax": "WR O SET TABS(&L;&L;&L;&L;&L)",
+      "threadSafe": true
+    },
+    {
+      "theme": "WR Obsolete Commands",
+      "syntax": "WR O STATISTICS(&L;&L;&L;&L;&L;&L;&L)",
+      "threadSafe": true
+    },
+    {
+      "theme": "WR Obsolete Commands",
+      "syntax": "WR O STRUCTURE ACCESS(&L;&L)",
+      "threadSafe": true
+    },
+    {
+      "theme": "WR Obsolete Commands",
+      "syntax": "WR O TEXT ALIGNMENT(&L;&L)",
+      "threadSafe": true
+    },
+    {
+      "theme": "WR Extensions",
+      "syntax": "WR INSERT TABLE(&L;&L;&L)",
+      "threadSafe": true
+    },
+    {
+      "theme": "WR Extensions",
+      "syntax": "WR SET TABLE PROPERTY(&L;&L;&8)",
+      "threadSafe": true
+    },
+    {
+      "theme": "WR Extensions",
+      "syntax": "WR Get table property(&L;&L):8",
+      "threadSafe": true
+    },
+    {
+      "theme": "WR Extensions",
+      "syntax": "WR INSERT SECTION BREAK(&L;&L)",
+      "threadSafe": true
+    },
+    {
+      "theme": "WR Extensions",
+      "syntax": "WR SET SECTION PROPERTY(&L;&L;&L;&8)",
+      "threadSafe": true
+    },
+    {
+      "theme": "WR Extensions",
+      "syntax": "WR Get section property(&L;&L;&L):8",
+      "threadSafe": true
+    },
+    {
+      "theme": "WR Extensions",
+      "syntax": "WR SET RUBY(&L;&T;&L)",
+      "threadSafe": true
+    },
+    {
+      "theme": "WR Extensions",
+      "syntax": "WR INSERT FOOTNOTE(&L;&T)",
+      "threadSafe": true
+    },
+    {
+      "theme": "WR Extensions",
+      "syntax": "WR INSERT BOOKMARK(&L;&T)",
+      "threadSafe": true
+    },
+    {
+      "theme": "WR Extensions",
+      "syntax": "WR INSERT TOC(&L)",
+      "threadSafe": true
+    },
+    {
+      "theme": "WR Extensions",
+      "syntax": "WR SET ATTRIBUTE(&L;&T;&T;&T)",
+      "threadSafe": true
+    },
+    {
+      "theme": "WR Extensions",
+      "syntax": "WR Get attribute(&L;&T;&T):T",
+      "threadSafe": true
+    },
+    {
+      "theme": "WR Extensions",
+      "syntax": "WR Get import report(&L):J",
+      "threadSafe": true
+    },
+    {
+      "theme": "WR Extensions",
+      "syntax": "WR Get event info(&L):J",
+      "threadSafe": true
+    },
+    {
+      "theme": "WR Extensions",
+      "syntax": "WR Validate references(&L):J",
+      "threadSafe": false
+    }
+  ]
+}

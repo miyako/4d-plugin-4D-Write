@@ -1,0 +1,1076 @@
+{
+ "_": "What each command and parameter does. tools/gen_manual.py makes the reference pages from this and contracts/commands.json. Edit here, not in the pages. parameters: the usual text for a name; params of a command replaces it.",
+ "parameters": {
+  "alignment": "Kind of tab stop, a constant of the theme [WR Tabs](codes.md#wr-tabs).",
+  "applyTo": "0 for characters, 1 for whole paragraphs.",
+  "area": "Area reference.",
+  "author": "Author.",
+  "beginSel": "Position where it begins.",
+  "behind": "0 in front of the text, 1 behind it.",
+  "blob": "BLOB.",
+  "blue": "Blue, 0 to 65535.",
+  "charString": "Text to look for.",
+  "cmdNumber": "Command number, a constant of the theme [WR Commands](codes.md#wr-commands).",
+  "color": "Color as 0x00RRGGBB.",
+  "column": "Column on the page, from 1.",
+  "commandNumber": "Command number, a constant of the theme [WR Commands](codes.md#wr-commands).",
+  "comment": "Comment.",
+  "company": "Company.",
+  "creationDate": "Date of creation.",
+  "creationTime": "Time of creation.",
+  "dateFormat": "Date format, a number of 4D: 1 `System date short`, 2 `System date abbreviated`, 3 `System date long`, 4 `Internal date short special`, 5 `Internal date long`, 6 `Internal date abbreviated`, 7 `Internal date short`. 0 for none.",
+  "document": "Path of the file. A bare name is looked for beside the structure file. An empty text shows a file dialog.",
+  "endSel": "Position where it ends.",
+  "event": "Event number, a constant of the theme [WR Events](codes.md#wr-events).",
+  "fillChar": "Character that fills the space before the tab stop. Empty for none.",
+  "fillCharacter": "Character that fills the space before the tab stop. Empty for none.",
+  "first": "Position before the first character. 0 is the start of the text.",
+  "firstPage": "Obsolete and ignored.",
+  "font": "Name of the font family.",
+  "green": "Green, 0 to 65535.",
+  "height": "Height, in the unit of the document.",
+  "horizPos": "Distance from the left side of the page, in the unit of the document.",
+  "justification": "Kind of tab stop, a constant of the theme [WR Tabs](codes.md#wr-tabs).",
+  "last": "Position after the last character.",
+  "line": "Line in the column, from 1.",
+  "linkContent": "Name of the method, URL or path.",
+  "linkLabel": "Text of the link.",
+  "linkType": "0 runs a method, 1 opens a URL, 2 opens a document.",
+  "location": "Position from the left margin, in the unit of the document.",
+  "method": "Name of a project method. An empty text removes it.",
+  "methodRef": "Number that the method gets in its third parameter.",
+  "modifDate": "Date of the last save.",
+  "modifTime": "Time of the last save.",
+  "name": "Name.",
+  "notes": "Comment.",
+  "numFormat": "Display format of a number, as in 4D: `###,##0.00`.",
+  "option": "Option number. See [Constants](codes.md).",
+  "origHeight": "Height of the picture before resizing.",
+  "origWidth": "Width of the picture before resizing.",
+  "page": "Page number, as the document counts its pages.",
+  "picture": "Picture.",
+  "pictureNum": "Number of the page picture, from 1.",
+  "pictureNumber": "Number of the page picture, from 1.",
+  "posHoriz": "Horizontal position, in the unit of the document.",
+  "posVert": "Vertical position, in the unit of the document.",
+  "position": "Position.",
+  "property": "Property number. See [Constants](codes.md).",
+  "red": "Red, 0 to 65535.",
+  "savedDoc": "1 marks the document as saved, 0 does not.",
+  "scope": "`text`, `paragraph`, `document`, `table` or `picture`.",
+  "section": "Section number, from 1. 0 is the section with the caret.",
+  "shortCut": "One character. The style sheet is applied with Ctrl+Shift, or Command+Shift, and that key.",
+  "shortcut": "The character of its keyboard shortcut.",
+  "size": "Font size in points.",
+  "string": "Title.",
+  "style": "Sum of 1 bold, 2 italic, 4 underline, 16 shadow, 32 superscript and 64 subscript. 8, outline, has no effect.",
+  "styleNum": "Number of the style sheet, from 1.",
+  "styleSheetNumber": "Number of the style sheet, from 1.",
+  "stylesheetNum": "Number of the style sheet, from 1.",
+  "stylesheetNumber": "Number of the style sheet, from 1.",
+  "subject": "Subject.",
+  "tabNum": "Number of the tab stop, from 1.",
+  "tabNumber": "Number of the tab stop, from 1.",
+  "table": "Table number.",
+  "text": "Text.",
+  "timeFormat": "Time format: 1 HH:MM:SS, 2 HH:MM, 3 hours, minutes and seconds in words, 4 hours and minutes in words, 5 HH:MM with AM or PM. 0 for none.",
+  "title": "Title.",
+  "upperCase": "1 makes capitals and small letters different.",
+  "urlStyle": "1 gives the text the look of a link, 0 leaves it plain.",
+  "value": "Value of the property.",
+  "value1": "First value of the option.",
+  "value2": "Second value of the option.",
+  "value3": "Third value of the option, a text.",
+  "verticalPos": "Distance from the top of the page, in the unit of the document.",
+  "wholeWord": "1 finds whole words only.",
+  "width": "Width, in the unit of the document.",
+  "wrap": "1 goes on from the start of the text when the end is reached."
+ },
+ "commands": {
+  "WR SCROLL TO SELECTION": {
+   "about": "Scrolls so that the selection is visible. Does nothing while `WR UPDATE MODE` has stopped the drawing."
+  },
+  "WR EXECUTE COMMAND": {
+   "about": "Runs a command of the menus and toolbars, even one that `WR LOCK COMMAND` has locked. Commands that open a panel return at once, and give error 1108 for an offscreen area. A command that is not possible now gives error 1107."
+  },
+  "WR GET COMMAND INFO": {
+   "about": "Tells whether a command of the menus is on, and whether it can be used now.",
+   "params": {
+    "applied": "0 off, 1 on, 2 on for a part of the selection.",
+    "stringValue": "Value that the command shows, such as the font or the action that undo takes back.",
+    "name": "Name of the command in the language of the area.",
+    "status": "1 when the command can be used, 0 when not."
+   }
+  },
+  "WR Get doc property": {
+   "about": "Gives a [document property](codes.md#wr-document-properties), such as a margin, the view or the paper size.",
+   "params": {
+    "property": "A constant of the theme [WR Document properties](codes.md#wr-document-properties)."
+   }
+  },
+  "WR LOCK COMMAND": {
+   "about": "Locks or unlocks a command for the people who use this area. Your code can still run it with `WR EXECUTE COMMAND`.",
+   "params": {
+    "locked": "1 locks, 0 unlocks."
+   }
+  },
+  "WR ON COMMAND": {
+   "about": "Runs a method instead of a command that someone chooses in a menu or toolbar. The method gets the area and the command number, and can call `WR EXECUTE COMMAND` to go on. It is not called for commands that your code runs. With area 0 it is the default of areas made later.",
+   "params": {
+    "4DRepMethod": "Name of a project method. An empty text removes it."
+   }
+  },
+  "WR Get on command method": {
+   "about": "Gives the name of the method set with `WR ON COMMAND`."
+  },
+  "WR REDRAW": {
+   "about": "Draws the area once, also while `WR UPDATE MODE` has stopped the drawing."
+  },
+  "WR SET DOC PROPERTY": {
+   "about": "Changes a [document property](codes.md#wr-document-properties). Lengths are in the unit of the document. A few are for reading only.",
+   "params": {
+    "property": "A constant of the theme [WR Document properties](codes.md#wr-document-properties)."
+   }
+  },
+  "WR UPDATE MODE": {
+   "about": "Stops or resumes the drawing of an area, for a long series of changes.",
+   "params": {
+    "mode": "0 stops, 1 resumes."
+   }
+  },
+  "WR Build preview": {
+   "about": "Gives a picture of one page. It is a PNG at 300 dpi unless the area property `wr preview format` asks for JPEG, SVG or PDF.",
+   "status": "adapted"
+  },
+  "WR GET AREA PROPERTY": {
+   "about": "Gives an [area property](codes.md#wr-area-properties), as a number or a text.",
+   "params": {
+    "option": "A constant of the theme [WR Area properties](codes.md#wr-area-properties).",
+    "value": "Value, for an option that is a number.",
+    "stringValue": "Value, for an option that is a text."
+   }
+  },
+  "WR GET CURSOR COORDINATES": {
+   "about": "Gives the place of the caret on its page, from the top left corner.",
+   "params": {
+    "height": "Height of the caret, in the unit of the document."
+   }
+  },
+  "WR GET CURSOR POSITION": {
+   "about": "Gives the page, column, line and character where the selection begins.",
+   "params": {
+    "position": "Character in the line, from 1."
+   }
+  },
+  "WR Get frame": {
+   "about": "Gives the part of the page that has the caret: the text, a header or a footer. See the constants of the theme [WR Frames](codes.md#wr-frames)."
+  },
+  "WR SET AREA PROPERTY": {
+   "about": "Changes an [area property](codes.md#wr-area-properties). With area 0 it sets the default of areas made later. Refusing undo also forgets the steps so far. `wr on the fly spellchecking` is one switch for all areas.",
+   "params": {
+    "option": "A constant of the theme [WR Area properties](codes.md#wr-area-properties).",
+    "value": "Value, for an option that is a number.",
+    "stringValue": "Value, for the options 6 and 7, which are texts."
+   }
+  },
+  "WR SET CURSOR POSITION": {
+   "about": "Puts the caret at a page, column, line and character.",
+   "params": {
+    "position": "Character in the line, from 1."
+   }
+  },
+  "WR SET FRAME": {
+   "about": "Puts the caret in the text, a header or a footer. A header or footer needs the page view, so the area changes to it.",
+   "params": {
+    "frame": "A constant of the theme [WR Frames](codes.md#wr-frames)."
+   }
+  },
+  "WR TEXT ACCESS": {
+   "about": "Makes the document read-only for its users and hides the menu bar, the rulers and the status bar. Mode 0 allows changes again and leaves the bars hidden.",
+   "params": {
+    "mode": "1 read-only, 0 not."
+   }
+  },
+  "WR Area to blob": {
+   "about": "Puts the document in a BLOB, in the `.4ww` format of this plug-in.",
+   "status": "adapted"
+  },
+  "WR Area to picture": {
+   "about": "Gives a PNG picture that carries the document inside. Keep the picture as it is: converting it loses the document.",
+   "status": "adapted",
+   "params": {
+    "preview": "1 shows the first page, 0 makes a tiny blank picture."
+   }
+  },
+  "WR BLOB TO AREA": {
+   "about": "Replaces the document with the one in a BLOB. The BLOB may also hold a DOCX, RTF, HTML or text file. One from the original 4D Write gives error 1101. A styled text gives error 1074: use `WR INSERT STYLED TEXT`.",
+   "status": "adapted"
+  },
+  "WR DELETE OFFSCREEN AREA": {
+   "about": "Deletes an area made by `WR New offscreen area`. An area on a form gives error 1022."
+  },
+  "WR New offscreen area": {
+   "about": "Makes an area without a window, to write, convert or print documents. Delete it with `WR DELETE OFFSCREEN AREA`."
+  },
+  "WR PICTURE TO AREA": {
+   "about": "Replaces the document with the one inside a picture made by `WR Area to picture`. A picture without a document gives error 1017. Pictures from the original plug-in are not read.",
+   "status": "adapted"
+  },
+  "WR GET REFERENCE": {
+   "about": "Describes the field or expression that is selected.",
+   "params": {
+    "info1": "Table number of a field.",
+    "info2": "Field number.",
+    "name": "Name of the field, or the expression.",
+    "type": "0 nothing, 1 a field, 2 an expression."
+   }
+  },
+  "WR INSERT EXPRESSION": {
+   "about": "Inserts a 4D expression in place of the selection and computes it at once. One without a value yet is left blank. It is an error in a document that is not trusted, or in a preemptive process.",
+   "params": {
+    "expression": "Expression in the 4D language, such as a method name."
+   }
+  },
+  "WR INSERT FIELD": {
+   "about": "Inserts a field in place of the selection. It shows the value of the current record, or nothing when there is no record. BLOB fields are refused.",
+   "params": {
+    "field": "Field number."
+   }
+  },
+  "WR Insert picture area": {
+   "about": "Inserts the document that a picture from `WR Area to picture` carries. Returns 0, or the error code.",
+   "params": {
+    "picture": "Picture made by `WR Area to picture`.",
+    "where": "0 at the caret, 1 at the end."
+   }
+  },
+  "WR INSERT PAGE NUMBER": {
+   "about": "Inserts the page number or the number of pages. It is always up to date.",
+   "params": {
+    "format": "0 decimal, 1 a b c, 2 A B C, 3 i ii iii, 4 I II III, 5 Japanese numerals.",
+    "typeNum": "0 the page number, 1 the number of pages."
+   }
+  },
+  "WR GET PAGE NUMBER FORMAT": {
+   "about": "Describes the page number that is selected. Error 1107 when none is.",
+   "params": {
+    "format": "0 decimal, 1 a b c, 2 A B C, 3 i ii iii, 4 I II III, 5 Japanese numerals.",
+    "numType": "0 the page number, 1 the number of pages."
+   }
+  },
+  "WR INSERT DATE AND TIME": {
+   "about": "Inserts the date, the time or both. They change when the document is opened or its references are computed."
+  },
+  "WR GET DATE AND TIME FORMAT": {
+   "about": "Gives the formats of the date and time that is selected. Error 1107 when none is."
+  },
+  "WR INSERT HTML EXPRESSION": {
+   "about": "Inserts HTML code that appears only in files saved as HTML. On screen it is invisible, unless references are shown.",
+   "params": {
+    "htmlExpression": "HTML code."
+   }
+  },
+  "WR Get HTML expression": {
+   "about": "Gives the HTML code that is selected."
+  },
+  "WR INSERT RTF EXPRESSION": {
+   "about": "Inserts RTF code that appears only in files saved as RTF. On screen it is invisible, unless references are shown.",
+   "params": {
+    "rtfExpression": "RTF code."
+   }
+  },
+  "WR Get RTF expression": {
+   "about": "Gives the RTF code that is selected."
+  },
+  "WR INSERT HYPERLINK": {
+   "about": "Inserts a link to a method, a URL or a document. The method gets the area, the text of the link and `methodRef`. Links to anything but http, https and mailto ask first.",
+   "params": {
+    "linkLabel": "Text of the link. When it is empty, the content is shown."
+   }
+  },
+  "WR GET HYPERLINK": {
+   "about": "Describes the link that is selected. Error 1107 when none is."
+  },
+  "WR GET DOCUMENT INFO": {
+   "about": "Gives the title, subject, author, company, comment and dates of the document.",
+   "params": {
+    "lock": "1 when `WR LOCK DOCUMENT` has locked it."
+   }
+  },
+  "WR LOCK DOCUMENT": {
+   "about": "Locks the document against changes. Copying, searching and printing still work. The lock is saved with the document.",
+   "params": {
+    "status": "1 locks, 0 unlocks."
+   }
+  },
+  "WR OPEN DOCUMENT": {
+   "about": "Opens a file in the area: native, DOCX, RTF, HTML or text. The content decides what it is, except for the text types. Afterwards the variables hold the real path and type, and `OK` is 1. A file of the original 4D Write gives error 1101, a Word 97–2003 file error 1110.",
+   "status": "adapted",
+   "params": {
+    "type": "Type of the file, for texts: `ASCU` UTF-16, `ASC8` UTF-8, `ASCW` Windows, `ASCM` Macintosh. Otherwise empty."
+   }
+  },
+  "WR SAVE DOCUMENT": {
+   "about": "Saves the document. Without a type the extension decides, then the area property `wr default save format`, which is DOCX. A PDF or a template is a copy: the document stays unsaved. A file of the original 4D Write is never written over (error 1116).",
+   "status": "adapted",
+   "params": {
+    "type": "`4WWD` or `4WR7` native, `4WWT` template, `DOCX`, `RTF`, `HTML`, `PDF`, or a text type as for `WR OPEN DOCUMENT`."
+   }
+  },
+  "WR SET DOCUMENT INFO": {
+   "about": "Changes the title, subject, author, company and comment of the document."
+  },
+  "WR GET DRAG SOURCE": {
+   "about": "Tells which object the dragged data comes from. Works only in the method for a drag or drop event, otherwise error 1109.",
+   "params": {
+    "source": "Pointer to the object."
+   }
+  },
+  "WR GET DROP TARGET": {
+   "about": "Tells which object the data is dropped on. Works only in the method for a drag or drop event, otherwise error 1109.",
+   "params": {
+    "target": "Pointer to the object."
+   }
+  },
+  "WR GET DROP INFO": {
+   "about": "Tells where in the document the data is dropped. Works only in a method for a drag or drop event, otherwise error 1109.",
+   "params": {
+    "frame": "A constant of the theme [WR Frames](codes.md#wr-frames).",
+    "cursor": "Position in the text of that frame."
+   }
+  },
+  "WR DELETE PICTURE IN PAGE": {
+   "about": "Deletes a page picture. The pictures after it get a new number."
+  },
+  "WR GET PICTURE IN PAGE INFO": {
+   "about": "Gives the page, place and size of a page picture.",
+   "params": {
+    "page": "Page number, -11 for right pages or -12 for left pages.",
+    "firstPage": "Obsolete. Always 0."
+   }
+  },
+  "WR GET PICTURE SIZE": {
+   "about": "Gives the size of the selected picture."
+  },
+  "WR Get selected picture": {
+   "about": "Gives the selected picture.",
+   "params": {
+    "status": "Number of a page picture, 0 for a picture in the text, -1 when none is selected."
+   }
+  },
+  "WR INSERT PICTURE": {
+   "about": "Inserts a picture in the text or on a page. In the text it is made smaller when it is wider than the text.",
+   "params": {
+    "destination": "0 in the text, a page number, -4 the page with the caret, -11 right pages, -12 left pages. Without different left and right pages, -11 is every page.",
+    "behind": "0 in front of the text, 1 behind it, which is the default."
+   }
+  },
+  "WR SELECT PICTURE IN PAGE": {
+   "about": "Selects a page picture."
+  },
+  "WR SET PICTURE IN PAGE INFO": {
+   "about": "Moves or resizes a page picture. -1 leaves a value as it is.",
+   "params": {
+    "page": "Page number, -11 for right pages, -12 for left pages, or -4 to leave it."
+   }
+  },
+  "WR SET PICTURE SIZE": {
+   "about": "Resizes the selected picture."
+  },
+  "WR PRINT": {
+   "about": "Prints the document without a dialog, with the values of the last computation. Calling it does not compute them again.",
+   "params": {
+    "mode": "0 prints values, 1 prints references.",
+    "nbCopies": "Number of copies. 0 takes the print option."
+   }
+  },
+  "WR PRINT MERGE": {
+   "about": "Prints the document once for each record of the current selection of a table, as one job. The references are computed for each record. The document and the selection stay as they were.",
+   "params": {
+    "table": "Table number. 0 opens the merge panel.",
+    "display": "1 shows the print dialog first, 0 does not."
+   }
+  },
+  "WR SET PRINT OPTION": {
+   "about": "Changes a print option of the area. See [Printing](../06-files-and-printing.md#print). A value that is not possible gives an error and changes nothing. Destination 3, a PDF file, is new on Windows.",
+   "params": {
+    "option": "A constant of the theme [WR Print options](codes.md#wr-print-options).",
+    "value1": "Value. For the paper: its height in points, or 0 to use the name.",
+    "value2": "Width of the paper in points. For double-sided printing: 0 binds on the left, 1 at the top.",
+    "value3": "Name of the paper, path of the file or name of the job."
+   }
+  },
+  "WR GET PRINT OPTION": {
+   "about": "Gives a print option of the area.",
+   "params": {
+    "option": "A constant of the theme [WR Print options](codes.md#wr-print-options)."
+   }
+  },
+  "WR Print settings to BLOB": {
+   "about": "Puts the print options of the area in a BLOB, to use them again. The BLOB is in a new format.",
+   "status": "adapted"
+  },
+  "WR BLOB TO PRINT SETTINGS": {
+   "about": "Takes the print options from a BLOB. A BLOB of the original plug-in gives error 1074.",
+   "status": "adapted",
+   "params": {
+    "printSettings": "BLOB made by `WR Print settings to BLOB`.",
+    "paramType": "0 takes paper and print options, 1 print options only."
+   }
+  },
+  "WR ADD TAB": {
+   "about": "Adds a tab stop to the selected paragraphs. A paragraph can have 256.",
+   "params": {
+    "position": "Position from the left margin, in the unit of the document."
+   }
+  },
+  "WR DELETE TAB": {
+   "about": "Deletes a tab stop from the selected paragraphs. The number is that of the last selected paragraph; the others lose the one at the same place."
+  },
+  "WR GET TAB": {
+   "about": "Describes a tab stop of the last selected paragraph.",
+   "params": {
+    "position": "Position from the left margin, in the unit of the document."
+   }
+  },
+  "WR SET TAB": {
+   "about": "Changes a tab stop of the selected paragraphs. -1 leaves a number as it is.",
+   "params": {
+    "position": "Position from the left margin, in the unit of the document."
+   }
+  },
+  "WR ADD STYLESHEET TAB": {
+   "about": "Adds a tab stop to a style sheet."
+  },
+  "WR APPLY STYLESHEET": {
+   "about": "Gives the selection the look of a style sheet."
+  },
+  "WR Create stylesheet": {
+   "about": "Makes a style sheet and returns its number."
+  },
+  "WR DELETE STYLESHEET": {
+   "about": "Deletes a style sheet. Text that uses it keeps its look."
+  },
+  "WR DELETE STYLESHEET TAB": {
+   "about": "Deletes a tab stop of a style sheet."
+  },
+  "WR Get stylesheet font": {
+   "about": "Gives the font of a style sheet."
+  },
+  "WR GET STYLESHEET INFO": {
+   "about": "Gives the name and kind of a style sheet.",
+   "params": {
+    "protected": "1 when it cannot be deleted."
+   }
+  },
+  "WR GET STYLESHEET TAB": {
+   "about": "Describes a tab stop of a style sheet.",
+   "params": {
+    "position": "Position from the left margin, in the unit of the document."
+   }
+  },
+  "WR Get stylesheet text prop": {
+   "about": "Gives a text property of a style sheet.",
+   "params": {
+    "property": "A constant of the theme [WR Text properties](codes.md#wr-text-properties).",
+    "applyTo": "1 when the style sheet sets this property, 0 when it leaves it alone."
+   }
+  },
+  "WR SET STYLESHEET FONT": {
+   "about": "Changes the font of a style sheet. A font that is not installed gives error 1077."
+  },
+  "WR SET STYLESHEET INFO": {
+   "about": "Changes the name, kind and shortcut of a style sheet.",
+   "params": {
+    "applyTo": "0 for characters, 1 for whole paragraphs, -1 to leave it."
+   }
+  },
+  "WR SET STYLESHEET TAB": {
+   "about": "Changes a tab stop of a style sheet.",
+   "params": {
+    "position": "Position from the left margin, in the unit of the document."
+   }
+  },
+  "WR SET STYLESHEET TEXT PROP": {
+   "about": "Changes a text property of a style sheet.",
+   "params": {
+    "property": "A constant of the theme [WR Text properties](codes.md#wr-text-properties).",
+    "apply": "1 makes the property a part of the style sheet, 0 leaves it out."
+   }
+  },
+  "WR UPDATE STYLESHEET": {
+   "about": "Gives a style sheet the look of the selection."
+  },
+  "WR BACKSPACE": {
+   "about": "Deletes the selection, or the character before the caret."
+  },
+  "WR DELETE SELECTION": {
+   "about": "Deletes the selection."
+  },
+  "WR Direct find": {
+   "about": "Looks for a text in a document that is in a BLOB, without opening it in an area. Returns the position of the first character, from 1; -1 when it is not there; -2 when the BLOB holds no document in the native format.",
+   "status": "adapted",
+   "params": {
+    "blob": "BLOB made by `WR Area to blob`."
+   }
+  },
+  "WR Find": {
+   "about": "Looks for a text after the selection and selects it. Returns 1 when it is found, 0 when not."
+  },
+  "WR Get font": {
+   "about": "Gives the font of the selection.",
+   "params": {
+    "sameFont": "1 when all of the selection has it, 0 when not."
+   }
+  },
+  "WR GET PARAGRAPHS": {
+   "about": "Gives the positions where the selected paragraphs begin and end.",
+   "params": {
+    "beginPara": "Position where the first one begins.",
+    "endPara": "Position after the last one, its paragraph mark included."
+   }
+  },
+  "WR Get selected text": {
+   "about": "Gives the selected text without its look."
+  },
+  "WR GET SELECTION": {
+   "about": "Gives the positions where the selection begins and ends. They are equal when there is only a caret."
+  },
+  "WR Get styled text": {
+   "about": "Puts the selected text with its look in a BLOB, for `WR INSERT STYLED TEXT`.",
+   "status": "adapted"
+  },
+  "WR Get text": {
+   "about": "Gives a part of the text without its look. Pictures and references that show nothing are the character U+FFFC."
+  },
+  "WR Get text property": {
+   "about": "Gives a property of the selected text or paragraphs.",
+   "params": {
+    "property": "A constant of the theme [WR Text properties](codes.md#wr-text-properties).",
+    "sameProperty": "1 when all of the selection has this value, 0 when not."
+   }
+  },
+  "WR GET WORDS": {
+   "about": "Gives the positions of the words that the selection touches.",
+   "params": {
+    "smartCutPaste": "1 when the space after them is included."
+   }
+  },
+  "WR INSERT STYLED TEXT": {
+   "about": "Inserts a text from `WR Get styled text` in place of the selection. A BLOB of the original plug-in is not read.",
+   "status": "adapted"
+  },
+  "WR INSERT TEXT": {
+   "about": "Inserts a text in place of the selection. A carriage return starts a paragraph, a line feed a new line in the paragraph."
+  },
+  "WR Mouse to selection": {
+   "about": "Gives the position in the text at a point, or the two positions around a picture. Returns 0 for text, 1 for a picture.",
+   "params": {
+    "posHoriz": "In a form, pixels from the left of the area. Offscreen, the place on page 1, in the unit of the document.",
+    "posVert": "In a form, pixels from the top of the area. Offscreen, the place on page 1, in the unit of the document.",
+    "beginSel": "Position in the text.",
+    "endSel": "The same position, or the one after the picture."
+   }
+  },
+  "WR Replace": {
+   "about": "Replaces a text after the selection, or all of them. Returns how many were replaced.",
+   "params": {
+    "searchedFor": "Text to look for.",
+    "replaceWith": "Text to put there.",
+    "replaceAll": "1 replaces all, 0 the next one."
+   }
+  },
+  "WR SELECT": {
+   "about": "Selects a part of the text by its kind and number: characters, a paragraph, a word, a picture, a reference.",
+   "params": {
+    "type": "0 characters, 1 object, 2 paragraphs, 3 paragraphs with the same ruler, 4 picture in the text, 5 text with the same look, 6 the current word, 7 page break, 8 column break, 9 soft hyphen, 10 page number, 11 date and time, 12 link, 13 HTML expression, 14 RTF expression.",
+    "begin": "Number of the item, from 1. For type 0, the position where the selection begins.",
+    "end": "For type 0, the position where it ends. For type 2, the number of the last paragraph."
+   }
+  },
+  "WR SET FONT": {
+   "about": "Changes the font of the selection. A font that is not installed gives error 1077."
+  },
+  "WR SET SELECTION": {
+   "about": "Selects the characters between two positions. Equal positions put the caret there. A position after the end counts as the end."
+  },
+  "WR SET TEXT PROPERTY": {
+   "about": "Changes a property of the selected text or paragraphs.",
+   "params": {
+    "property": "A constant of the theme [WR Text properties](codes.md#wr-text-properties)."
+   }
+  },
+  "WR COLOR TO RGB": {
+   "about": "Splits a color in red, green and blue."
+  },
+  "WR Count": {
+   "about": "Counts characters, words, pages, tables and more.",
+   "params": {
+    "objectNumber": "A constant of the theme [WR Count](codes.md#wr-count)."
+   }
+  },
+  "WR Error number": {
+   "about": "Gives the result of the last command for the area: 0 when it worked, otherwise an [error code](errors.md). Pass 0 for commands that have no area."
+  },
+  "WR Error text": {
+   "about": "Gives the message of an [error code](errors.md), in the language of the database.",
+   "params": {
+    "error": "Error code."
+   }
+  },
+  "WR FONTS TO ARRAY": {
+   "about": "Fills an array with the names of the installed fonts.",
+   "params": {
+    "fonts": "Text array."
+   }
+  },
+  "WR ON ERROR": {
+   "about": "Sets a method that runs after a command that failed. It gets the area, the error code and the message."
+  },
+  "WR Get on error method": {
+   "about": "Gives the name of the method set with `WR ON ERROR`."
+  },
+  "WR ON EVENT": {
+   "about": "Sets a method that runs when something happens in the area. See [Events](../04-events.md). With area 0 it is the default of areas made later.",
+   "status": "adapted",
+   "params": {
+    "event": "A constant of the theme [WR Events](codes.md#wr-events), or -1 for all the events of 2004."
+   }
+  },
+  "WR Get on event method": {
+   "about": "Gives the name of the method set for an event."
+  },
+  "WR RGB to color": {
+   "about": "Makes a color of red, green and blue."
+  },
+  "WR O Area to picture": {
+   "about": "The same as `WR Area to picture` with the picture of the page, without marking the document as saved. New code uses `WR Area to picture`.",
+   "status": "obsolete"
+  },
+  "WR O AUTO SAVE": {
+   "about": "Saves the document of a form area in its field now.",
+   "status": "obsolete"
+  },
+  "WR O CHANGE STYLE": {
+   "about": "Takes styles away from the selection, then adds others. New code uses `WR SET TEXT PROPERTY`.",
+   "status": "obsolete",
+   "params": {
+    "delete": "Sum of the styles to take away.",
+    "add": "Sum of the styles to add: 1 bold, 2 italic, 4 underline, 16 shadow, 32 superscript, 64 subscript."
+   }
+  },
+  "WR O COMPUTE NOW": {
+   "about": "Computes the references. The same as `WR EXECUTE COMMAND` with `wr cmd compute references`.",
+   "status": "obsolete"
+  },
+  "WR O Count Stylesheet": {
+   "about": "Gives the number of style sheets. New code uses `WR Count` with `wr nb stylesheets`.",
+   "status": "obsolete"
+  },
+  "WR O CREATE STYLESHEET": {
+   "about": "Inserts a style sheet for characters at a number. New code uses `WR Create stylesheet`.",
+   "status": "obsolete",
+   "params": {
+    "styleNum": "Number that it gets.",
+    "font": "Font number from `WR O Font number`, or 0 for none.",
+    "color": "Color as 0x00RRGGBB, or -1 for none."
+   }
+  },
+  "WR O DELETE STYLESHEET": {
+   "about": "The same as `WR DELETE STYLESHEET`.",
+   "status": "obsolete"
+  },
+  "WR O DISPLAY MENUBAR": {
+   "about": "Shows or hides the menu bar. New code uses `WR SET DOC PROPERTY` with `wr view menubar`.",
+   "status": "obsolete",
+   "params": {
+    "mode": "0 shows, 1 hides."
+   }
+  },
+  "WR O DISPLAY RULER": {
+   "about": "Shows or hides the rulers. New code uses `WR SET DOC PROPERTY` with `wr view rulers`.",
+   "status": "obsolete",
+   "params": {
+    "mode": "0 shows, 1 hides."
+   }
+  },
+  "WR O DISPLAY SCROLLBARS": {
+   "about": "Shows or hides both scroll bars.",
+   "status": "obsolete",
+   "params": {
+    "displayed": "1 shows, 0 hides."
+   }
+  },
+  "WR O DO COMMAND": {
+   "about": "Does nothing and gives error 1092: it used the command numbers of version 6.0, which no manual available to us lists. New code uses `WR EXECUTE COMMAND`.",
+   "status": "obsolete, adapted",
+   "params": {
+    "command": "Ignored.",
+    "modifiers": "Ignored."
+   }
+  },
+  "WR O EXPERT COMMAND": {
+   "about": "Does nothing and gives error 1092: it used the command numbers of version 6.0, which no manual available to us lists. New code uses `WR LOCK COMMAND`.",
+   "status": "obsolete, adapted",
+   "params": {
+    "command": "Ignored.",
+    "status": "Ignored."
+   }
+  },
+  "WR O Find": {
+   "about": "Looks for a text after the selection and selects it. Returns 1 when it is found. New code uses `WR Find`.",
+   "status": "obsolete",
+   "params": {
+    "criteria": "Text to look for.",
+    "where": "1 finds whole words only.",
+    "method": "1 makes capitals and small letters different."
+   }
+  },
+  "WR O Font name": {
+   "about": "Gives the name of the font with a number.",
+   "status": "obsolete",
+   "params": {
+    "fontNumber": "Number from `WR O Font number`."
+   }
+  },
+  "WR O Font number": {
+   "about": "Gives a number for a font. It is good until 4D quits: keep the name, not the number.",
+   "status": "obsolete",
+   "params": {
+    "fontName": "Name of the font."
+   }
+  },
+  "WR O GET ATTRIBUTES": {
+   "about": "Gives the font, size, styles and color of the selection. New code uses `WR Get font` and `WR Get text property`.",
+   "status": "obsolete",
+   "params": {
+    "font": "Font number, for `WR O Font name`."
+   }
+  },
+  "WR O GET MARGINS": {
+   "about": "Gives the margins and the indent of the first selected paragraph.",
+   "status": "obsolete",
+   "params": {
+    "left": "In points.",
+    "indent": "In points.",
+    "right": "In points."
+   }
+  },
+  "WR O Get pack options": {
+   "about": "Gives an option that areas made later take.",
+   "status": "obsolete",
+   "params": {
+    "selector": "1 save templates on the server, 2 load them, 3 to 7 what a new area shows."
+   }
+  },
+  "WR O Get page": {
+   "about": "Gives the page of a position in the text.",
+   "status": "obsolete",
+   "params": {
+    "position": "Position, from 0."
+   }
+  },
+  "WR O GET PICTURE": {
+   "about": "Gives the size of the selected picture and its distance from the left. New code uses `WR GET PICTURE SIZE`.",
+   "status": "obsolete",
+   "params": {
+    "height": "In points.",
+    "width": "In points.",
+    "topLeft": "Distance from the left of the page, in points."
+   }
+  },
+  "WR O GET PREFERENCES": {
+   "about": "Gives the view, the title page and the unit. The number of the title page does not always match what `WR O SET PREFERENCES` takes, as in the original.",
+   "status": "obsolete",
+   "params": {
+    "mode": "0 normal view, 1 page view, 2 page view with frames.",
+    "titlePage": "0 no title page, 1 or 2 with one.",
+    "units": "0 inches, 1 centimeters, 2 points."
+   }
+  },
+  "WR O GET RULER": {
+   "about": "Gives the line spacing and the alignment of the first selected paragraph.",
+   "status": "obsolete",
+   "params": {
+    "leading": "0 single, 1 one and a half, 2 double, and so on by half a line.",
+    "alignment": "0 left, 1 centered, 2 right, 3 justified."
+   }
+  },
+  "WR O Get ScrollBars": {
+   "about": "Returns 1 when a scroll bar is shown, 0 when not.",
+   "status": "obsolete"
+  },
+  "WR O GET STYLESHEET": {
+   "about": "Describes a style sheet.",
+   "status": "obsolete",
+   "params": {
+    "font": "Font number, for `WR O Font name`."
+   }
+  },
+  "WR O GET TABS": {
+   "about": "Gives the tab stops of the first selected paragraph. Row 1 has the positions in points, with their number in element 0; row 2 the kinds (0 left, 1 right, 2 decimal, 3 centered); row 3 the fill characters (0 none, 1 dot, 2 hyphen, 3 underscore). It gives ten at most.",
+   "status": "obsolete",
+   "params": {
+    "tabs": "Two-dimensional array of longints."
+   }
+  },
+  "WR O INSERT HYPHEN": {
+   "about": "Inserts a soft hyphen in the word at the caret. Error 1072 when the caret is not inside a word.",
+   "status": "obsolete"
+  },
+  "WR O INSERT PICTURE": {
+   "about": "Inserts a picture in the text. The same as `WR INSERT PICTURE` with destination 0.",
+   "status": "obsolete"
+  },
+  "WR O Is Hyphen": {
+   "about": "Returns 1 when a soft hyphen is next to the caret.",
+   "status": "obsolete"
+  },
+  "WR O LINE SPACING": {
+   "about": "Changes the line spacing of the selected paragraphs. New code uses `WR SET TEXT PROPERTY` with `wr line spacing`.",
+   "status": "obsolete",
+   "params": {
+    "leading": "0 single, 1 one and a half, 2 double, up to 17."
+   }
+  },
+  "WR O MENU STATUS": {
+   "about": "Does nothing and gives error 1092: it used the command numbers of version 6.0, which no manual available to us lists. New code uses `WR GET COMMAND INFO`.",
+   "status": "obsolete, adapted",
+   "params": {
+    "command": "Ignored.",
+    "checked": "Always 0.",
+    "status": "Always 0.",
+    "name": "Always empty."
+   }
+  },
+  "WR O MOVE PICTURE": {
+   "about": "Moves the selected picture sideways. For a picture in the text, the indent of its paragraph changes.",
+   "status": "obsolete, adapted",
+   "params": {
+    "topLeft": "Distance from the left of the page, in points."
+   }
+  },
+  "WR O ON MENU": {
+   "about": "Does nothing and gives error 1092: it used the command numbers of version 6.0, which no manual available to us lists. New code uses `WR ON COMMAND`.",
+   "status": "obsolete, adapted",
+   "params": {
+    "method": "Ignored."
+   }
+  },
+  "WR O OPTIONS": {
+   "about": "Changes options of the area. -1 leaves one as it is. New code uses `WR SET AREA PROPERTY`.",
+   "status": "obsolete",
+   "params": {
+    "emptyRefString": "Ignored.",
+    "saving": "1 asks before unsaved changes are lost, 0 does not.",
+    "printMode": "1 prints the area at the size it has in the form, 0 lets it grow.",
+    "format": "0 saves a picture with the document, 1 does not.",
+    "undo": "0 allows undo, 1 does not."
+   }
+  },
+  "WR O Page number": {
+   "about": "Gives the page of the caret. Without an area it returns 0.",
+   "status": "obsolete"
+  },
+  "WR O PICTURE TO AREA": {
+   "about": "The same as `WR PICTURE TO AREA`.",
+   "status": "obsolete"
+  },
+  "WR O Picture to offscreen area": {
+   "about": "Makes an offscreen area with the document inside a picture, and returns its reference. 0 when the picture has none.",
+   "status": "obsolete",
+   "params": {
+    "picture": "Picture made by `WR Area to picture`."
+   }
+  },
+  "WR O REMOVE HYPHEN": {
+   "about": "Removes the soft hyphen next to the caret. Error 1072 when there is none.",
+   "status": "obsolete"
+  },
+  "WR O Replace": {
+   "about": "Replaces a text after the selection, or all of them. Returns how many were replaced. New code uses `WR Replace`.",
+   "status": "obsolete",
+   "params": {
+    "old": "Text to look for.",
+    "new": "Text to put there.",
+    "where": "1 finds whole words only.",
+    "method": "1 makes capitals and small letters different.",
+    "mode": "1 replaces all, 0 the next one."
+   }
+  },
+  "WR O RESIZE PICTURE": {
+   "about": "Resizes the selected picture. A size of 0 deletes it. New code uses `WR SET PICTURE SIZE`.",
+   "status": "obsolete",
+   "params": {
+    "newHeight": "In points.",
+    "newWidth": "In points."
+   }
+  },
+  "WR O Save to picture": {
+   "about": "The same as `WR Area to picture`, and marks the document as saved.",
+   "status": "obsolete"
+  },
+  "WR O SET ATTRIBUTES": {
+   "about": "Changes the font, size, styles and color of the selection. A style that all of the selection has already is taken away. New code uses `WR SET FONT` and `WR SET TEXT PROPERTY`.",
+   "status": "obsolete",
+   "params": {
+    "font": "Font number from `WR O Font number`. -1 leaves the font.",
+    "size": "Font size in points. -1 leaves it.",
+    "style": "Sum of styles: 1 bold, 2 italic, 4 underline, 16 shadow, 32 superscript, 64 subscript. 0 makes plain text, -1 leaves them.",
+    "color": "Color as 0x00RRGGBB. -1 leaves it."
+   }
+  },
+  "WR O SET MARGINS": {
+   "about": "Changes the margins and the indent of the selected paragraphs. -1 leaves one as it is.",
+   "status": "obsolete",
+   "params": {
+    "left": "In points.",
+    "indent": "In points.",
+    "right": "In points."
+   }
+  },
+  "WR O SET PACK OPTIONS": {
+   "about": "Changes an option that areas made later take.",
+   "status": "obsolete",
+   "params": {
+    "selector": "1 save templates on the server, 2 load them, 3 to 7 what a new area shows.",
+    "value": "1 on, 0 off."
+   }
+  },
+  "WR O SET PREFERENCES": {
+   "about": "Changes the view, the title page and the unit. -1 leaves one as it is.",
+   "status": "obsolete",
+   "params": {
+    "mode": "0 normal view, 1 page view, 2 page view with frames.",
+    "firstPage": "0 the first page is like the others. 1 or 2 it has its own headers and footers: 1 shows those of the other pages, 2 its own.",
+    "units": "0 inches, 1 centimeters, 2 points."
+   }
+  },
+  "WR O SET STYLESHEET": {
+   "about": "Changes a style sheet.",
+   "status": "obsolete",
+   "params": {
+    "font": "Font number from `WR O Font number`. -1 leaves the font.",
+    "size": "Font size in points. -1 leaves it.",
+    "color": "Color as 0x00RRGGBB. -1 leaves it."
+   }
+  },
+  "WR O SET TABS": {
+   "about": "Replaces, adds or deletes a tab stop of the selected paragraphs. New code uses `WR ADD TAB`, `WR SET TAB` and `WR DELETE TAB`.",
+   "status": "obsolete",
+   "params": {
+    "old": "Position of the tab stop to remove, in points, or -1.",
+    "new": "Position of the new one, in points, or -1.",
+    "leader": "0 none, 1 dot, 2 hyphen, 3 underscore.",
+    "justification": "0 left, 1 right, 2 decimal, 3 centered."
+   }
+  },
+  "WR O STATISTICS": {
+   "about": "Counts what is in the document. New code uses `WR Count`.",
+   "status": "obsolete",
+   "params": {
+    "characters": "Number of characters.",
+    "paragraphs": "Number of paragraphs.",
+    "objects": "Number of pictures and references.",
+    "hotlinks": "Always 0.",
+    "modified": "1 when the document has unsaved changes.",
+    "pages": "Number of pages."
+   }
+  },
+  "WR O STRUCTURE ACCESS": {
+   "about": "Allows or refuses the panel that inserts fields and expressions.",
+   "status": "obsolete",
+   "params": {
+    "mode": "0 allows, 1 refuses."
+   }
+  },
+  "WR O TEXT ALIGNMENT": {
+   "about": "Aligns the selected paragraphs. New code uses `WR SET TEXT PROPERTY` with `wr justification`.",
+   "status": "obsolete",
+   "params": {
+    "alignment": "0 left, 1 centered, 2 right, 3 justified."
+   }
+  },
+  "WR INSERT TABLE": {
+   "about": "Inserts a table at the caret and puts the caret in its first cell.",
+   "params": {
+    "rows": "Number of rows, 1 to 10000.",
+    "columns": "Number of columns, 1 to 100."
+   }
+  },
+  "WR SET TABLE PROPERTY": {
+   "about": "Changes the table with the caret, or its selected cells, rows or columns. Error 1119 when the caret is not in a table.",
+   "params": {
+    "property": "A constant of the theme [WR Table properties](codes.md#wr-table-properties)."
+   }
+  },
+  "WR Get table property": {
+   "about": "Gives a property of the table with the caret, or of its cell. Error 1119 when the caret is not in a table.",
+   "params": {
+    "property": "A constant of the theme [WR Table properties](codes.md#wr-table-properties)."
+   }
+  },
+  "WR INSERT SECTION BREAK": {
+   "about": "Starts a section at the caret, with its own paper, margins, columns and direction of text. Not in a header, a footnote or a table (error 1107).",
+   "params": {
+    "kind": "A constant of the theme [WR Section breaks](codes.md#wr-section-breaks)."
+   }
+  },
+  "WR SET SECTION PROPERTY": {
+   "about": "Changes a section: its paper, margins, columns or the direction of its text.",
+   "params": {
+    "property": "A constant of the theme [WR Section properties](codes.md#wr-section-properties)."
+   }
+  },
+  "WR Get section property": {
+   "about": "Gives a property of a section.",
+   "params": {
+    "property": "A constant of the theme [WR Section properties](codes.md#wr-section-properties)."
+   }
+  },
+  "WR SET RUBY": {
+   "about": "Puts a reading above the selected characters, or to their right in vertical text. The selection must be inside one paragraph.",
+   "params": {
+    "rubyText": "The reading. An empty text removes it.",
+    "alignment": "0 centered, 1 spread, 2 at the start, 3 at the end."
+   }
+  },
+  "WR INSERT FOOTNOTE": {
+   "about": "Inserts a footnote after the selection. Only in the text, not in a header or another footnote.",
+   "params": {
+    "text": "Text of the footnote."
+   }
+  },
+  "WR INSERT BOOKMARK": {
+   "about": "Gives a name to the selection, for links and for your code. A name that exists moves here.",
+   "params": {
+    "name": "Name, 255 characters at most."
+   }
+  },
+  "WR INSERT TOC": {
+   "about": "Inserts a table of contents of the paragraphs that have an outline level. Set the levels with `wr outline level`. It changes when references are computed."
+  },
+  "WR SET ATTRIBUTE": {
+   "about": "Changes a value that is a text, such as the language of the selection or the description of a picture for screen readers.",
+   "params": {
+    "name": "`language`, `styleName`, `textColorAlpha` for text; `styleName`, `lineSpacingRule` for a paragraph; `language` for the document; `tableTitle`, `tableDescription` for a table; `altText` for a picture.",
+    "value": "Value: a language tag such as `fr-FR`, a name, 0 to 1 for `textColorAlpha`, or `multiple`, `atLeast` or `exact` for `lineSpacingRule`."
+   }
+  },
+  "WR Get attribute": {
+   "about": "Gives a value set by `WR SET ATTRIBUTE`.",
+   "params": {
+    "name": "`language`, `styleName`, `textColorAlpha` for text; `styleName`, `lineSpacingRule` for a paragraph; `language` for the document; `tableTitle`, `tableDescription` for a table; `altText` for a picture."
+   }
+  },
+  "WR Get import report": {
+   "about": "Tells what the last file that was opened held and the document does not. See [What a file can lose](../06-files-and-printing.md#what-a-file-can-lose)."
+  },
+  "WR Get event info": {
+   "about": "Describes the event in an event method: pointer, place, page, keys and what is under it. Error 1109 elsewhere."
+  },
+  "WR Validate references": {
+   "about": "Checks every field, expression and method link without computing or changing anything. Returns `{ok; problems}`; each problem has `kind`, `text`, `story`, `position` and `reason`."
+  }
+ }
+}

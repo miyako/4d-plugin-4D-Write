@@ -161,6 +161,361 @@ class Fixture(unittest.TestCase):
         return payload
 
 
+RESOURCE_FILES = {
+    "chart_dialogs.4dbase/Project/chart_dialogs.4DProject": b'{"compatibilityVersion":2100}\r\n',
+    "chart_dialogs.4dbase/Project/Sources/Forms/window/form.4DForm": b"{}\n",
+}
+
+
+class BundleResourceFixture(Fixture):
+    """A plugin declaring bundle_resources: committed files shipped in Contents/Resources."""
+
+    def setUp(self):
+        original = create_source
+
+        def with_resources(root, settings=CONFIG):
+            settings = {**settings, "bundle_resources": ["Internal Components"]}
+            plugins = original(root, settings)
+            for contents in (plugins / "get-icon.bundle/Contents", plugins / "get-icon/Contents",
+                             root / "get-icon/resources"):
+                base = contents if contents.name == "resources" else contents / "Resources"
+                for name, data in RESOURCE_FILES.items():
+                    target = base / "Internal Components" / name
+                    target.parent.mkdir(parents=True, exist_ok=True)
+                    target.write_bytes(data)
+                if contents.name != "resources":
+                    # The cache 4D writes when the integration test opens the component.
+                    cache = base / "Internal Components/chart_dialogs.4dbase/Project/DerivedData"
+                    cache.mkdir()
+                    (cache / "formAttributes.json").write_bytes(b"{}")
+            return plugins
+
+        with patch(f"{__name__}.create_source", with_resources):
+            super().setUp()
+
+
+class BundleResourceTests(BundleResourceFixture):
+    KEY = "get-icon.bundle/Contents/Resources/Internal Components/"
+
+    def test_resources_staged_without_derived_data_and_roundtrip(self):
+        for platform in ("macos", "windows"):
+            files = package.read_json(self.inputs / platform / "manifest.json")["files"]
+            for name in RESOURCE_FILES:
+                self.assertIn(self.KEY + name, files)
+            self.assertFalse([key for key in files if "DerivedData" in key])
+        payload = self.assemble()
+        self.assertEqual((payload / self.KEY / next(iter(RESOURCE_FILES))).read_bytes(),
+                         next(iter(RESOURCE_FILES.values())))
+        package.inventory(payload, payload / "PROVENANCE.json")
+        package.verify(payload, payload / "PROVENANCE.json")
+
+    def test_missing_or_changed_resource_rejected(self):
+        bundle = self.plugins / "get-icon.bundle/Contents/Resources/Internal Components"
+        target = bundle / next(iter(RESOURCE_FILES))
+        target.write_bytes(b"edited after build")
+        with self.assertRaisesRegex(package.PackageError, "differs from clean source"):
+            package.stage("macos", self.inputs)
+        target.unlink()
+        with self.assertRaisesRegex(package.PackageError, "layout mismatch"):
+            package.stage("macos", self.inputs)
+
+    def test_undeclared_file_in_resource_rejected(self):
+        extra = self.plugins / "get-icon/Contents/Resources/Internal Components/extra.txt"
+        extra.write_bytes(b"not committed")
+        with self.assertRaisesRegex(package.PackageError, "layout mismatch"):
+            package.stage("windows", self.inputs)
+
+    def test_committed_derived_data_rejected(self):
+        cache = self.root / "get-icon/resources/Internal Components/x/Project/DerivedData/a.json"
+        cache.parent.mkdir(parents=True)
+        cache.write_bytes(b"{}")
+        with self.assertRaisesRegex(package.PackageError, "DerivedData"):
+            package.layouts()
+
+    def test_extra_resource_in_inputs_rejected_at_assembly(self):
+        extra = self.inputs / "windows/payload" / self.KEY / "extra.txt"
+        extra.write_bytes(b"extra")
+        with self.assertRaises(package.PackageError):
+            self.assemble()
+
+
+LIBRARIES = {"macos": ("Frameworks", "libhelper.dylib", b"prebuilt Mach-O"),
+             "windows": ("Windows64", "helper.dll", make_pe())}
+LIBRARY_PROFILE = {
+    "profile": "static", "windows": "none", "notices_dir": "THIRD-PARTY-NOTICES",
+    "allowed_licenses": ["MIT"], "copyleft_acknowledged": [],
+    "components": {"helper": {"license": "MIT", "notice": "helper.txt", "platforms": ["macos", "windows"]}}}
+
+
+def library_entry():
+    return {"component": "helper", **{
+        platform: {"name": name, "sha256": hashlib.sha256(data).hexdigest()}
+        for platform, (_, name, data) in LIBRARIES.items()}}
+
+
+class BundleLibraryTests(Fixture):
+    """A plugin declaring bundle_libraries: prebuilt, loaded at run time, never linked."""
+
+    def setUp(self):
+        original = create_source
+
+        def with_libraries(root, settings=CONFIG):
+            plugins = original(root, {**settings, "dependencies": LIBRARY_PROFILE,
+                                      "bundle_libraries": [library_entry()]})
+            for platform, folder in (("macos", "get-icon.bundle"), ("windows", "get-icon")):
+                place, name, data = LIBRARIES[platform]
+                target = plugins / folder / "Contents" / place / name
+                target.parent.mkdir(exist_ok=True)
+                target.write_bytes(data)
+            return plugins
+
+        with patch(f"{__name__}.create_source", with_libraries), \
+                patch.object(package, "committed_notices", return_value={"helper.txt": b"MIT\n"}):
+            super().setUp()
+        self.stack.enter_context(patch.object(package, "committed_notices", return_value={"helper.txt": b"MIT\n"}))
+        self.mac = "get-icon.bundle/Contents/Frameworks/libhelper.dylib"
+        self.win = "get-icon.bundle/Contents/Windows64/helper.dll"
+
+    def test_libraries_staged_shipped_and_listed_for_signing(self):
+        payload = self.assemble_windows_signed()
+        self.assertEqual((payload / self.win).read_bytes(), LIBRARIES["windows"][2])
+        record = package.read_json(payload / package.THIRD_PARTY_RECORD)
+        self.assertEqual(record["bundled_libraries"], [library_entry()])
+        with patch("sys.stdout") as out:
+            package.signable_libraries(payload)
+        self.assertEqual(out.write.call_args[0][0], str(payload / self.mac) + "\0")
+        library = payload / self.mac
+        library.write_bytes(library.read_bytes() + b"signed")
+        package.inventory(payload, payload / "PROVENANCE.json")
+        package.verify(payload, payload / "PROVENANCE.json")
+
+    def test_library_other_than_pinned_rejected(self):
+        for platform, folder in (("macos", "get-icon.bundle"), ("windows", "get-icon")):
+            place, name, data = LIBRARIES[platform]
+            path = self.plugins / folder / "Contents" / place / name
+            with self.subTest(platform=platform):
+                path.write_bytes(data + b"x")
+                shutil.rmtree(self.inputs / platform)
+                with self.assertRaisesRegex(package.PackageError, "pinned SHA-256"):
+                    package.stage(platform, self.inputs)
+                path.unlink()
+                with self.assertRaisesRegex(package.PackageError, "layout mismatch"):
+                    package.stage(platform, self.inputs)
+
+    def test_library_changed_after_staging_rejected(self):
+        for platform, key in (("macos", self.mac), ("windows", self.win)):
+            with self.subTest(platform=platform):
+                path = self.inputs / platform / "payload" / key
+                original = path.read_bytes()
+                path.write_bytes(original + b"x")
+                with self.assertRaises(package.PackageError):
+                    self.assemble()
+                path.write_bytes(original)
+        payload = self.assemble()
+        (payload / self.win).write_bytes(LIBRARIES["windows"][2] + b"x")
+        with self.assertRaisesRegex(package.PackageError, "pinned SHA-256"):
+            package.inventory(payload, payload / "PROVENANCE.json")
+
+    def test_undeclared_library_rejected(self):
+        (self.plugins / "get-icon/Contents/Windows64/other.dll").write_bytes(make_pe())
+        with self.assertRaisesRegex(package.PackageError, "layout mismatch"):
+            package.stage("windows", self.inputs)
+
+    def test_dll_with_foreign_imports_rejected(self):
+        data = make_pe(("KERNEL32.dll", "VCRUNTIME140.dll"))
+        entry = library_entry()
+        entry["windows"]["sha256"] = hashlib.sha256(data).hexdigest()
+        settings = package.read_json(self.root / ".github/plugin-pipeline.json")
+        package.write_json(self.root / ".github/plugin-pipeline.json", {**settings, "bundle_libraries": [entry]})
+        (self.plugins / "get-icon/Contents/Windows64/helper.dll").write_bytes(data)
+        with self.assertRaisesRegex(package.PackageError, "runtime import forbidden"):
+            package.stage("windows", self.inputs)
+
+    def test_only_a_library_may_name_itself_by_rpath(self):
+        listing = ("lib:\n\t@rpath/libhelper.dylib (compatibility version 0.0.0)\n"
+                   "\t/usr/lib/libSystem.B.dylib (compatibility version 1.0.0)\n").encode()
+        answers = {"lipo": b"arm64 x86_64", "otool -L": listing, "otool -l": b""}
+        with patch.object(package, "run", side_effect=lambda args: answers[args[0] if args[0] == "lipo" else " ".join(args[:2])]), \
+                patch.object(sys, "platform", "darwin"):
+            self.real_native(Path("libhelper.dylib"), library=True)
+            for path, library in ((Path("libhelper.dylib"), False), (Path("libother.dylib"), True)):
+                with self.subTest(path=path), self.assertRaisesRegex(package.PackageError, "Non-system"):
+                    self.real_native(path, library=library)
+
+    def test_config_contract(self):
+        path = self.root / ".github/plugin-pipeline.json"
+        settings, good = package.read_json(path), library_entry()
+        bad_name = {**good, "windows": {**good["windows"], "name": "../helper.dll"}}
+        bad_hash = {**good, "macos": {**good["macos"], "sha256": "0" * 63}}
+        for value in (None, "helper", [1], [{}], [good, good], [{**good, "component": "other"}], [bad_name], [bad_hash],
+                      [{"component": "helper", "macos": good["macos"]}], [{**good, "linux": good["macos"]}]):
+            with self.subTest(value=value):
+                package.write_json(path, {**settings, "bundle_libraries": value})
+                with self.assertRaisesRegex(package.PackageError, "bundle_libraries"):
+                    package.config()
+        package.write_json(path, {**settings, "dependencies": [], "bundle_libraries": [good]})
+        with self.assertRaisesRegex(package.PackageError, "bundle_libraries"):
+            package.config()
+
+
+COMPONENT = "Component/Kit"
+
+
+def make_component_archive(entries=None):
+    """A compiled Kit.4DZ: the project file and compiled code."""
+    import io
+    stream = io.BytesIO()
+    with zipfile.ZipFile(stream, "w") as archive:
+        for name, data in (entries or {
+                "Project/Kit.4DProject": b'{"compatibilityVersion":2100}',
+                "Project/DerivedData/CompiledCode/MX64 1": b"code",
+                "Project/Sources/settings.4DSettings": b"<preferences/>"}).items():
+            archive.writestr(name, data)
+    return stream.getvalue()
+
+
+class ComponentFixture(Fixture):
+    """A plugin declaring a component, compiled into <build_dir>/components/Kit.4dbase."""
+
+    def setUp(self):
+        original = create_source
+
+        def with_component(root, settings=CONFIG):
+            plugins = original(root, {**settings, "components": [COMPONENT]})
+            source = root / COMPONENT
+            (source / "Project").mkdir(parents=True)
+            (source / "Project/Kit.4DProject").write_bytes(b'{"compatibilityVersion":2100}\n')
+            (source / "Documentation/Classes").mkdir(parents=True)
+            (source / "Documentation/Classes/Area.md").write_bytes(b"# Area\n")
+            built = root / settings["build_dir"] / "components/Kit.4dbase"
+            (built / "Libraries").mkdir(parents=True)
+            (built / "Kit.4DZ").write_bytes(make_component_archive())
+            (built / package.COMPONENT_LIBRARY).write_bytes(b"arm64 library")
+            (built / "Resources/en.lproj").mkdir(parents=True)
+            (built / package.COMPONENT_SYNTAX).write_bytes(b"{}")
+            (built / "Documentation/Classes").mkdir(parents=True)
+            (built / "Documentation/Classes/Area.md").write_bytes(b"# Area\n")
+            return plugins
+
+        self.library_check = patch.object(package, "validate_component_library").start()
+        self.addCleanup(patch.stopall)
+        with patch(f"{__name__}.create_source", with_component):
+            super().setUp()
+
+
+class ComponentTests(ComponentFixture):
+    KEYS = {"Kit.4dbase/Kit.4DZ", "Kit.4dbase/Libraries/lib4d-arm64.dylib",
+            "Kit.4dbase/Resources/en.lproj/syntaxEN.json", "Kit.4dbase/Documentation/Classes/Area.md"}
+
+    def test_component_staged_on_macos_and_shipped(self):
+        mac = package.read_json(self.inputs / "macos/manifest.json")["files"]
+        windows = package.read_json(self.inputs / "windows/manifest.json")["files"]
+        self.assertTrue(self.KEYS <= set(mac))
+        self.assertFalse([key for key in windows if key.startswith("Kit.4dbase/")])
+        payload = self.assemble()
+        package.inventory(payload, payload / "PROVENANCE.json")
+        package.verify(payload, payload / "PROVENANCE.json")
+        with patch("sys.stdout") as out:
+            package.signable_libraries(payload)
+        self.assertEqual(out.write.call_args[0][0], str(payload / "Kit.4dbase/Libraries/lib4d-arm64.dylib") + "\0")
+
+    def test_signed_library_accepted_other_changes_rejected(self):
+        payload = self.assemble()
+        library = payload / "Kit.4dbase" / package.COMPONENT_LIBRARY
+        library.write_bytes(library.read_bytes() + b"signed")
+        package.inventory(payload, payload / "PROVENANCE.json")
+        (payload / "PROVENANCE.json").unlink()
+        documentation = payload / "Kit.4dbase/Documentation/Classes/Area.md"
+        documentation.write_bytes(b"edited")
+        with self.assertRaisesRegex(package.PackageError, "Pre-sign input differs"):
+            package.inventory(payload, payload / "PROVENANCE.json")
+
+    def restage(self):
+        shutil.rmtree(self.inputs / "macos")
+        package.stage("macos", self.inputs)
+
+    def test_archive_with_sources_or_without_code_rejected(self):
+        built = self.root / CONFIG["build_dir"] / "components/Kit.4dbase/Kit.4DZ"
+        for entries, message in (
+                ({"Project/Kit.4DProject": b"{}", "Project/DerivedData/CompiledCode/MX64 1": b"x",
+                  "Project/Sources/Classes/Area.4dm": b"source"}, "source code"),
+                ({"Project/Kit.4DProject": b"{}"}, "no compiled code"),
+                ({"Project/DerivedData/CompiledCode/MX64 1": b"x"}, "no Project/Kit.4DProject")):
+            with self.subTest(message=message):
+                built.write_bytes(make_component_archive(entries))
+                with self.assertRaisesRegex(package.PackageError, message):
+                    self.restage()
+
+    def test_changed_or_missing_component_files_rejected(self):
+        built = self.root / CONFIG["build_dir"] / "components/Kit.4dbase"
+        (built / "Documentation/Classes/Area.md").write_bytes(b"stale")
+        with self.assertRaisesRegex(package.PackageError, "differs from clean source"):
+            self.restage()
+        (built / package.COMPONENT_SYNTAX).unlink()
+        with self.assertRaisesRegex(package.PackageError, "layout mismatch"):
+            self.restage()
+        shutil.rmtree(built)
+        with self.assertRaisesRegex(package.PackageError, "compile-components"):
+            self.restage()
+
+    def test_committed_syntax_file_rejected(self):
+        syntax = self.root / COMPONENT / package.COMPONENT_SYNTAX
+        syntax.parent.mkdir(parents=True)
+        syntax.write_bytes(b"{}")
+        with self.assertRaisesRegex(package.PackageError, "generated syntax"):
+            package.layouts()
+
+    @unittest.skipUnless(sys.platform == "darwin", "compile-components runs on macOS")
+    def test_compile_components_packs_the_compiled_project(self):
+        # A stand-in tool4d: reads the request, writes compiled outputs and a success status.
+        tool = self.root / "tool4d"
+        tool.write_text(
+            "#!/usr/bin/env python3\n"
+            "import json, sys, pathlib\n"
+            "request = next(a.split('=', 1)[1] for a in sys.argv if a.startswith('--user-param='))\n"
+            "r = json.loads(pathlib.Path(request).read_text())\n"
+            "component = pathlib.Path(r['project']).parent.parent\n"
+            "assert (component / 'Plugins').is_dir()\n"
+            "code = component / 'Project/DerivedData/CompiledCode'\n"
+            "code.mkdir(parents=True)\n"
+            "(code / 'MX64 1').write_bytes(b'code')\n"
+            "(component / 'Libraries').mkdir()\n"
+            "(component / 'Libraries/lib4d-arm64.dylib').write_bytes(b'arm64')\n"
+            "(component / 'Resources/en.lproj').mkdir(parents=True, exist_ok=True)\n"
+            "(component / 'Resources/en.lproj/syntaxEN.json').write_bytes(b'{}')\n"
+            "pathlib.Path(r['status']).write_text(json.dumps({'success': True, 'errors': [], 'targets': r['targets']}))\n")
+        tool.chmod(0o755)
+        # git does not list the generated syntax file (ignored); the fixture lists files on disk.
+        def committed(args, cwd=None):
+            result = self.export(args, cwd)
+            if args[:2] == ["git", "ls-tree"]:
+                result = b"".join(entry + b"\0" for entry in result.split(b"\0")
+                                  if entry and not entry.endswith(b"syntaxEN.json"))
+            return result
+        self.runner.side_effect = committed
+        package.compile_components(tool)
+        built = self.root / CONFIG["build_dir"] / "components/Kit.4dbase"
+        with zipfile.ZipFile(built / "Kit.4DZ") as archive:
+            names = archive.namelist()
+        self.assertIn("Project/Kit.4DProject", names)
+        self.assertIn("Project/DerivedData/CompiledCode/MX64 1", names)
+        self.assertEqual((built / package.COMPONENT_LIBRARY).read_bytes(), b"arm64")
+        self.assertEqual((built / "Documentation/Classes/Area.md").read_bytes(), b"# Area\n")
+        self.assertFalse((self.root / COMPONENT / "Plugins").exists())  # the plugin copy is removed
+        # A failed compilation stops packaging.
+        tool.write_text(tool.read_text().replace("'success': True", "'success': False"))
+        with self.assertRaisesRegex(package.PackageError, "compilation failed"):
+            package.compile_components(tool)
+
+    def test_invalid_components_config_rejected(self):
+        settings = package.read_json(self.root / ".github/plugin-pipeline.json")
+        for value in ("Component/Kit", ["../Kit"], ["b/Kit", "a/Kit"], ["a/Kit", "b/kit"], [".hidden/Kit"], ["x/1Kit"]):
+            with self.subTest(value=value):
+                package.write_json(self.root / ".github/plugin-pipeline.json", {**settings, "components": value})
+                with self.assertRaisesRegex(package.PackageError, "components"):
+                    package.config()
+
+
 class PackageTests(Fixture):
     def central_fixture(self):
         source = self.inputs / "windows/payload" / package.layout()["win"]
@@ -348,6 +703,17 @@ class PackageTests(Fixture):
             with self.subTest(value=value):
                 package.write_json(path, {**CONFIG, "consumer_workflows": value})
                 with self.assertRaisesRegex(ValueError, "consumer_workflows"):
+                    package.config()
+
+    def test_bundle_resources_config_contract(self):
+        path = self.root / ".github/plugin-pipeline.json"
+        package.write_json(path, {**CONFIG, "bundle_resources": ["Internal Components", "dialogs"]})
+        self.assertEqual(package.config()["bundle_resources"], ["Internal Components", "dialogs"])
+        for value in (None, "dialogs", ["../escape"], ["a/b"], ["dialogs", "dialogs"],
+                      ["z", "a"], ["manifest.json"], [".hidden"], ["trailing."], [{}]):
+            with self.subTest(value=value):
+                package.write_json(path, {**CONFIG, "bundle_resources": value})
+                with self.assertRaisesRegex(package.PackageError, "bundle_resources"):
                     package.config()
 
     def test_binding_rejected(self):

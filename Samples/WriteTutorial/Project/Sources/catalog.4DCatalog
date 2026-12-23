@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE base SYSTEM "http://www.4d.com/dtd/2007/base.dtd" >
+<base name="WriteTutorial" uuid="84C83A6CAB6E443081E494E9EED5E268" collation_locale="en">
+	<schema name="DEFAULT_SCHEMA"/>
+	<table name="Clients" uuid="BBA7183820E54583A4E3078CE205F06A" id="1">
+		<field name="ID" uuid="3D76375F02444F79BFF6103742717EBC" type="4" unique="true" autosequence="true" not_null="true" id="1"/>
+		<field name="name" uuid="DBDF937EC5F7437BB4DD6DE79DC26151" type="10" limiting_length="80" id="2"/>
+		<field name="contact" uuid="00BA98CC04AA46A68CB50AF2221F235C" type="10" limiting_length="80" id="3"/>
+		<field name="street" uuid="9278218483B34897824AD5C4C46F253C" type="10" limiting_length="80" id="4"/>
+		<field name="city" uuid="C6DEDE6F8490456394742D56A562100D" type="10" limiting_length="80" id="5"/>
+		<field name="due" uuid="EC1FC842C65B48EA827C1C4C71CD974C" type="8" id="6"/>
+		<field name="balance" uuid="10C5F3E1B0B7401F8A856E3960A21608" type="6" id="7"/>
+		<field name="letter_" uuid="0A787086E40B40B4833A6378A6C6654C" type="18" id="8"/>
+		<primary_key field_name="ID" field_uuid="3D76375F02444F79BFF6103742717EBC"/>
+	</table>
+	<index kind="regular" unique_keys="true" uuid="0A5BA30B9E594B01996ABD554BC0FDF8" type="1">
+		<field_ref uuid="3D76375F02444F79BFF6103742717EBC" name="ID">
+			<table_ref uuid="BBA7183820E54583A4E3078CE205F06A" name="Clients"/>
+		</field_ref>
+	</index>
+	<base_extra>
+		<journal_file journal_file_enabled="false"/>
+	</base_extra>
+</base>

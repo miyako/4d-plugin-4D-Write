@@ -1,0 +1,34 @@
+---
+title: Files and printing
+description: "Open and save Word, RTF, HTML and text files, write PDF with text you can select, and print."
+---
+
+import Figure from '../../../components/Figure.astro';
+
+| Format | Open | Save |
+|---|---|---|
+| 4D Write, `.4ww` | Yes | Yes, with everything |
+| Word, `.docx` | Yes | Yes |
+| RTF, `.rtf` | Yes | Yes |
+| HTML | Yes | Yes |
+| Text, `.txt` | Yes | Yes |
+| PDF | No | Yes |
+
+```4d
+$doc:=cs.Write.Document.new(File("/DATA/offer.docx"))
+$doc.paragraph("Valid until 28 February.")
+$doc.save(File("/DATA/offer.pdf"))
+$doc.close()
+```
+
+<Figure name="news" />
+
+## What a file cannot keep
+
+Every format but `.4ww` leaves something out. From Word, 4D Write does not take charts, SmartArt, embedded objects and macros; text boxes and equations become text, and endnotes become footnotes. `$doc.report` lists what an import left out.
+
+Documents saved by the 4D Write of 2004 cannot be opened. The [migration guide](../../docs/migration/) shows how to convert them.
+
+## Print
+
+Print from the menu or with a command, with 4D's print settings. An area on a form prints with the form.

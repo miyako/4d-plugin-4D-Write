@@ -1,0 +1,120 @@
+---
+title: 4D Write — a word processor that knows your data
+description: "A word processor in your 4D forms. Write letters and reports, fill them from records, print them, save them as Word, PDF or HTML files."
+template: splash
+editUrl: false
+prev: false
+next: false
+hero:
+  title: 4D Write
+---
+
+import Gallery from '../../components/Gallery.astro';
+import Downloads from '../../components/Downloads.astro';
+import Icon from '../../components/Icon.astro';
+import { href } from '../../components/url';
+
+<section class="ct-bleed" aria-labelledby="what">
+<div class="ct-inner">
+<span class="ct-eyebrow">What it does</span>
+<h2 id="what" class="ct-section-title">Write it once, send it to everyone</h2>
+<p class="ct-lead">Put an area on a form and people have a word processor. Put fields in the text and every record gets its own letter. Save it, and Word opens it.</p>
+
+<div class="ct-grid">
+  <a class="ct-card" href={href('features/editor/')}>
+    <span class="ct-icon"><Icon name="cursor" /></span>
+    <h3>An editor in your form</h3>
+    <p>Menus, tools, a ruler, style sheets, tables, find and undo.</p>
+  </a>
+  <a class="ct-card" href={href('features/data/')}>
+    <span class="ct-icon"><Icon name="database" /></span>
+    <h3>Letters from records</h3>
+    <p>Fields and expressions in the text, and mail merge.</p>
+  </a>
+  <a class="ct-card" href={href('features/japanese/')}>
+    <span class="ct-icon"><Icon name="globe" /></span>
+    <h3>Japanese and vertical text</h3>
+    <p>Vertical pages with ruby, emphasis marks and upright digits.</p>
+  </a>
+  <a class="ct-card" href={href('features/code/')}>
+    <span class="ct-icon"><Icon name="code" /></span>
+    <h3>Documents by code</h3>
+    <p>Classes for new code, and the commands of the 2004 plug-in for the code you have.</p>
+  </a>
+  <a class="ct-card" href={href('features/export/')}>
+    <span class="ct-icon"><Icon name="export" /></span>
+    <h3>Files and printing</h3>
+    <p>Word, RTF and HTML in and out, PDF, and print.</p>
+  </a>
+</div>
+</div>
+</section>
+
+<section class="ct-bleed ct-alt" aria-labelledby="gallery">
+<div class="ct-inner">
+<span class="ct-eyebrow">Gallery</span>
+<h2 id="gallery" class="ct-section-title">Drawn by the plug-in</h2>
+<Gallery limit={3} />
+<div class="ct-actions"><a class="ct-btn ct-btn-secondary" href={href('features/gallery/')}>See all pages <Icon name="arrow" /></a></div>
+</div>
+</section>
+
+<section class="ct-bleed" aria-labelledby="code">
+<div class="ct-inner">
+<span class="ct-eyebrow">Two ways to write it</span>
+<h2 id="code" class="ct-section-title">Classes, or the commands you know</h2>
+<p class="ct-lead">Both work on the same document, so you can move old code one method at a time.</p>
+
+<div class="ct-compare">
+<div>
+<p class="ct-label">WriteKit classes</p>
+
+```4d
+$doc:=cs.Write.Document.new()
+$doc.paragraph("Harbor Books").bold()
+$doc.paragraph("We meet on Thursday.")
+$doc.save(File("/DATA/meeting.docx"))
+$doc.close()
+```
+
+</div>
+<div>
+<p class="ct-label">WR commands</p>
+
+```4d
+$area:=WR New offscreen area
+WR INSERT TEXT($area; "Harbor Books"+Char(Carriage return))
+WR INSERT TEXT($area; "We meet on Thursday.")
+WR SET SELECTION($area; 0; 12)
+WR SET TEXT PROPERTY($area; wr bold; 1)
+WR SAVE DOCUMENT($area; $path; "DOCX")
+WR DELETE OFFSCREEN AREA($area)
+```
+
+</div>
+</div>
+</div>
+</section>
+
+<section class="ct-bleed ct-alt" aria-labelledby="old">
+<div class="ct-inner ct-split">
+<div>
+<span class="ct-eyebrow">From 4D 2004</span>
+<h2 id="old" class="ct-section-title">Do you have 4D Write code?</h2>
+<p class="ct-lead">It runs again, in 4D 21. Documents saved by the old plug-in have to be converted: the migration guide shows how.</p>
+<div class="ct-actions"><a class="ct-btn ct-btn-secondary" href={href('docs/migration/')}><Icon name="compass" /> Read the migration guide</a></div>
+</div>
+<div>
+<img class="ct-shot" src={href('gallery/en-dark.png')} width="1000" height="760" loading="lazy" decoding="async" alt="The editor in dark appearance with an offer. The paper is white." />
+</div>
+</div>
+</section>
+
+<section class="ct-bleed" aria-labelledby="start">
+<div class="ct-inner">
+<span class="ct-eyebrow">Get started</span>
+<h2 id="start" class="ct-section-title">Copy one folder</h2>
+<p class="ct-lead">Put <code>Write.bundle</code> in your project's <code>Plugins</code> folder and restart 4D. The tutorial shows the rest.</p>
+<Downloads />
+</div>
+</section>

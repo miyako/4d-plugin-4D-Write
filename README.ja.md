@@ -1,28 +1,36 @@
-# 4D プラグインのパイプラインと開発ガイド
+# 4D Write
 
 [English](README.md) | 日本語
 
-正規の[エージェントスキル](SKILL.md)と
-[パイプライン生成ガイド](docs/plugin-pipeline.md)から始めてください。
-過去の [example](https://github.com/miyako/4d-plugin-template/tree/example)
-ブランチはこの契約と同期していません。リリース手順をコピーしないでください。
+[4D](https://jp.4d.com)のためのワープロプラグインです。フォームの上で手紙や報告書を書けます。コードを使えばレコードの値を差し込み、印刷し、Word、RTF、HTML、PDFのファイルとして保存できます。
 
-正規の[プラグイン開発ガイド](.github/instructions/plugin-dev.instructions.md#required-github-secrets-for-release)には、利用者が実行する同梱の `scripts/set-release-secrets.sh` によるリリース認証情報の設定が含まれます。
+![エディター](docs/manual/images/editor-ja.png)
 
-正規の[ネイティブプラグインのパイプライン生成](docs/plugin-pipeline.md)は、
-このリポジトリの `main` が管理します。追跡対象のテンプレート、制御された設定、
-共通の受け入れ検証と決定的な生成チェックを提供します。リリース用アクションは
-**Bump version**（ソースのみ更新）と **Build**（バージョン・タグ入力なし）の2つです。
-別の **Build and Test** ワークフローは署名なしの検証を行います。
-Build はネイティブビルド前に不変の実行対象リビジョンとバージョンの公開可否を
-事前確認し、パッケージ検証後にのみ `vVERSION` を公開します。
-`example` ブランチは実行可能なひな形として別途更新します。
-古い `miyako-4d-plugin-tutorial` ブランチは履歴であり、生成元ではありません。
+```4d
+$doc:=cs.Write.Document.new()
+$doc.paragraph("Dear ").expression("name").text(",")
+$doc.paragraph("We meet on Thursday.")
+$doc.merge($members; {folder: $folder; name: "id"; extension: ".pdf"})
+$doc.close()
+```
 
-**Canonical checks** ワークフローはこのソースリポジトリをテスト・lint します。
-プラグインのビルド・署名・公開は行いません。
+4D 2004付属の4D Writeプラグインの109コマンドと、それより古い49コマンドを備えているので、以前のコードが再び動きます。以前のプラグインで保存した文書は、先に変換が必要です。方法は[移行ガイド](docs/migration/README.md)（英語）にあります。
 
-実際のチュートリアルは [4d-plugin-example](https://github.com/miyako/4d-plugin-example)
-にあり、この正規ソースをサブモジュールとして固定します。リポジトリ名や利用側の
-URL を変更する前に[リポジトリの互換性に関する注意](docs/plugin-pipeline.md#repository-identity-and-submodule-compatibility)
-を参照してください。
+## インストール
+
+`Write.bundle`をプロジェクトの`Plugins`フォルダにコピーします。クラスを使う場合は`WriteKit.4dbase`を`Components`にコピーします。4D 21 LTS以降が必要です。
+
+macOS 14以降（AppleシリコンとIntel）とWindows x64向けです。Windows版はビルドと自動テストが済んでいますが、手作業の確認は一部残っています。テスト済みの範囲は[現在の状況](docs/STATUS.md)（英語）をご覧ください。
+
+## 使い方を学ぶ
+
+- [チュートリアル](Samples/WriteTutorial/README.md)：実行できる10レッスン（英語）
+- [マニュアル](docs/manual/README.md)と[コマンドリファレンス](docs/manual/reference/README.md)（英語）
+- 4D Write 2004からの[移行ガイド](docs/migration/README.md)（英語）
+- [製品パンフレット](docs/brochure/4D-Write-brochure.ja.pdf)
+
+ビルド方法とリリース手順は[英語版](README.md#build-on-macos)をご覧ください。
+
+## ライセンス
+
+[MIT](LICENSE)。Skia、lexborなどのライブラリには[それぞれのライセンス](THIRD-PARTY-NOTICES)が適用されます。4Dは4D SASの商標です。

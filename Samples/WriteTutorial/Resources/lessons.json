@@ -1,0 +1,219 @@
+[
+ {
+  "title": "1. A first document",
+  "text": "Build a document from top to bottom with the WriteKit classes (cs.Write), or with the WR commands. Both work on the same area, and you can mix them.",
+  "steps": [
+   {
+    "label": "With WriteKit",
+    "method": "lesson1_text",
+    "expect": "4 paragraphs"
+   },
+   {
+    "label": "With commands",
+    "method": "lesson1_commands",
+    "expect": "Harbor Books"
+   },
+   {
+    "label": "Find and replace",
+    "method": "lesson1_read",
+    "expect": "Moved to Friday"
+   }
+  ]
+ },
+ {
+  "title": "2. The look of text",
+  "text": "Characters have a font, a size, colors and effects. Paragraphs have an alignment, margins, spacing, borders and tabs. Style sheets give both a name.",
+  "steps": [
+   {
+    "label": "Characters",
+    "method": "lesson2_characters",
+    "expect": "1 link"
+   },
+   {
+    "label": "Paragraphs",
+    "method": "lesson2_paragraphs",
+    "expect": "7 paragraphs"
+   },
+   {
+    "label": "Tabs",
+    "method": "lesson2_tabs"
+   },
+   {
+    "label": "Style sheets",
+    "method": "lesson2_styles",
+    "expect": "violet"
+   }
+  ]
+ },
+ {
+  "title": "3. Pages",
+  "text": "Headers and footers repeat on every page. Sections have their own paper, margins and columns.",
+  "steps": [
+   {
+    "label": "Headers and footers",
+    "method": "lesson3_headers",
+    "expect": "2 pages"
+   },
+   {
+    "label": "Columns",
+    "method": "lesson3_columns",
+    "expect": "2 sections"
+   },
+   {
+    "label": "Sections",
+    "method": "lesson3_sections",
+    "expect": "landscape"
+   },
+   {
+    "label": "Table of contents",
+    "method": "lesson3_contents",
+    "expect": "4 pages, 3 footnotes"
+   }
+  ]
+ },
+ {
+  "title": "4. Tables and pictures",
+  "text": "A table takes its rows from a collection. Pictures sit in a line of text, or anywhere on the page.",
+  "steps": [
+   {
+    "label": "From data",
+    "method": "lesson4_table",
+    "expect": "Knots and ropes"
+   },
+   {
+    "label": "The look of a table",
+    "method": "lesson4_look",
+    "expect": "Sandpiper"
+   },
+   {
+    "label": "Pictures",
+    "method": "lesson4_picture",
+    "expect": "1 in the text, 1 on the page"
+   }
+  ]
+ },
+ {
+  "title": "5. Letters to people",
+  "text": "A document can hold fields and expressions instead of text. Computing puts in the values, and a merge makes one letter for each record.",
+  "steps": [
+   {
+    "label": "Fields",
+    "method": "lesson5_fields",
+    "expect": "6 references, for Blue Door Bakery"
+   },
+   {
+    "label": "A letter each",
+    "method": "lesson5_letters",
+    "expect": "3 letters"
+   },
+   {
+    "label": "From a collection",
+    "method": "lesson5_merge",
+    "expect": "back on 2027-03-22"
+   },
+   {
+    "label": "Values to text",
+    "method": "lesson5_freeze",
+    "expect": "0 references left: Mina Okada"
+   }
+  ]
+ },
+ {
+  "title": "6. Japanese and vertical writing",
+  "text": "Lines can run from top to bottom and from right to left. Readings, emphasis marks and a grid of lines work in both directions.",
+  "steps": [
+   {
+    "label": "Readings",
+    "method": "lesson6_horizontal",
+    "expect": "図書館"
+   },
+   {
+    "label": "Vertical",
+    "method": "lesson6_vertical",
+    "expect": "Vertical, from"
+   }
+  ]
+ },
+ {
+  "title": "7. The area on a form",
+  "text": "Draw a plug-in area of the type 4D Write on a form. You decide what people see and may do.",
+  "steps": [
+   {
+    "label": "Everything on",
+    "method": "lesson7_editor"
+   },
+   {
+    "label": "A viewer",
+    "method": "lesson7_viewer"
+   },
+   {
+    "label": "Fewer commands",
+    "method": "lesson7_limits",
+    "expect": "is grey in the File menu"
+   }
+  ]
+ },
+ {
+  "title": "8. Events and commands",
+  "text": "A method of yours can run when people type, click or drop, and instead of a menu command.",
+  "steps": [
+   {
+    "label": "While typing",
+    "method": "lesson8_events",
+    "expect": "tutorial_event"
+   },
+   {
+    "label": "Your own Save",
+    "method": "lesson8_commands",
+    "expect": "tutorial_command runs"
+   }
+  ]
+ },
+ {
+  "title": "9. Files and printing",
+  "text": "The native format keeps everything. Word files, HTML, RTF and text go in and out. PDF goes out.",
+  "steps": [
+   {
+    "label": "Save and export",
+    "method": "lesson9_save",
+    "expect": "6 files"
+   },
+   {
+    "label": "Open a Word file",
+    "method": "lesson9_open",
+    "expect": "Opened: Opening hours"
+   },
+   {
+    "label": "In a field",
+    "method": "lesson9_field",
+    "expect": "Opening hours, from"
+   },
+   {
+    "label": "Print",
+    "method": "lesson9_print",
+    "expect": "Printed to"
+   }
+  ]
+ },
+ {
+  "title": "10. Errors, trust and speed",
+  "text": "Commands leave an error number, classes throw. A document can hold expressions: forbid them in files that come from others.",
+  "steps": [
+   {
+    "label": "Two ways",
+    "method": "lesson10_errors",
+    "expect": "Class: 1078"
+   },
+   {
+    "label": "Files from others",
+    "method": "lesson10_trust",
+    "expect": "error 1118"
+   },
+   {
+    "label": "Many documents",
+    "method": "lesson10_speed",
+    "expect": "50 documents in"
+   }
+  ]
+ }
+]

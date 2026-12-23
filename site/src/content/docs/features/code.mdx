@@ -1,0 +1,47 @@
+---
+title: Documents by code
+description: "WriteKit classes with chained calls, or the WR commands of 4D Write 2004. In forms, in tool4d and on the server."
+---
+
+import Figure from '../../../components/Figure.astro';
+
+WriteKit is a component that comes with the plug-in. Its classes are in `cs.Write`.
+
+```4d
+var $doc : cs.Write.Document
+var $table : cs.Write.Table
+$doc:=cs.Write.Document.new()
+$doc.addStyle("Title"; {size: 20; bold: True; color: "#1B2A4A"})
+$doc.paragraph("Offer").style("Title")
+$table:=$doc.table($items.length+1; 2)
+$table.cell(1; 1).text("Item").bold().fill("#EAF2FB")
+$table.cell(1; 2).text("Price").bold().fill("#EAF2FB")
+$table.fill($items; ["name"; "price"]; 2)
+$doc.footer("Page {page}")
+$doc.save(File("/DATA/offer.docx"))
+$doc.close()
+```
+
+<Figure name="offer" />
+
+## Errors
+
+WriteKit throws. Catch a mistake where you want to:
+
+```4d
+Try
+	$doc.open($file)
+Catch
+	ALERT(Last errors[0].message)
+End try
+```
+
+## Without a form
+
+Documents need no window. Write, merge and make PDF files in any process, in tool4d too.
+
+## The commands of 2004
+
+The 109 commands of the manual are here with the same names and codes, and so are 49 older ones. 15 are new, for tables, sections, footnotes and vertical text. Commands and classes work on the same document.
+
+[All commands](../../docs/manual/reference/)

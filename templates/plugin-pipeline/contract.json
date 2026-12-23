@@ -6,11 +6,14 @@
   "generated_contract": ".github/plugin-pipeline-contract.json",
   "ownership_manifest": ".github/plugin-pipeline-generated.json",
   "consumer_workflows": "optional sorted unique basenames; consumer-owned, required by --check, never overwritten; undeclared extras rejected",
+  "bundle_resources": "optional sorted unique directory names; committed <source_dir>/resources/<name> ships byte for byte as Contents/Resources/<name> on both platforms, -text in .gitattributes; 4D Project/DerivedData caches are never staged and may not be committed",
+  "bundle_libraries": "optional list, sorted by unique component, of prebuilt shared libraries the plugin loads at run time from its bundle: {component, macos: {name, sha256}, windows: {name, sha256}}; the component must be declared in a static dependency profile for exactly these platforms; ships as Contents/Frameworks/<name>.dylib and Contents/Windows64/<name>.dll; the unsigned bytes must match the pinned SHA-256 and import only system libraries; the dylib is Developer ID signed with the hardened runtime before the bundle; the DLL ships as fetched, outside central Windows signing",
+  "components": "optional sorted unique repository paths of 4D component projects (<path>/Project/<name>.4DProject, unique names); on macOS after the 4D integration test, compile-components compiles each with tool4d (x86_64_generic + arm64_macOS_lib, syntax file) using the built plugin, and the macOS input stages <name>.4dbase: <name>.4DZ (project file, non-code sources, CompiledCode and attributes; no .4dm), Libraries/lib4d-arm64.dylib, Resources/en.lproj/syntaxEN.json, and the committed Resources/ and Documentation/ byte for byte; it ships at the payload root beside the plugin, its library Developer ID signed with the hardened runtime before the bundle and notarized in the ZIP and DMG; the compiler's outputs in the component folder are ignored in the managed .gitignore",
   "managed_gitignore": "additive root section; fingerprint excludes user patterns",
   "managed_gitattributes": "additive final root section; source resources, VERSION, LICENSE and every generated file text eol=lf, so byte-for-byte ownership checks hold in autocrlf checkouts; static dependency profile adds notices, vcpkg.json and vcpkg-triplets",
   "dependency_profiles": {
     "[]": "baseline: system libraries only; Windows 4DX imports only allowlisted system DLLs",
-    "static": "statically linked third-party libraries; payload stays one self-contained Mach-O and one 4DX, with THIRD-PARTY-NOTICES/ and THIRD-PARTY.json",
+    "static": "statically linked third-party libraries; payload stays one self-contained Mach-O and one 4DX, plus declared bundle_libraries, with THIRD-PARTY-NOTICES/ and THIRD-PARTY.json",
     "static.windows=vcpkg": "pinned vcpkg.json builtin-baseline, generated x64-windows-static-release triplet (static CRT, static libraries, release only), vcpkg binary cache in actions/cache; installed ports must be declared components with matching licenses",
     "copyleft": "GPL-/LGPL- ids require exact copyleft_acknowledged; AGPL is rejected"
   },
@@ -48,6 +51,7 @@
   "artifact_scope": "same-run",
   "release_tag": "vVERSION",
   "release_inputs": [],
+  "macos_release_runner": "optional repository variable MACOS_RELEASE_RUNNER: one runner label for the macOS jobs of a manually dispatched Build; unset means macos-latest; Build and Test runs of pushes and pull requests always use macos-latest",
   "signing_credentials_jobs": ["sign-windows", "sign-package"],
   "production_verifier": "scripts/verify_distribution.py --directory --output",
   "tool4d_inputs": ["project", "startup_method"],

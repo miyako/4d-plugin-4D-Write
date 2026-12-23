@@ -82,6 +82,27 @@ exist as regular files, and undeclared workflows still fail. Use such a safe
 workflow to initialize the canonical submodule and check generation against its
 exact pin before native work. It must not bypass or duplicate release gates.
 
+An optional `bundle_libraries` field lists prebuilt shared libraries that the
+plugin loads at run time from its own bundle:
+
+```json
+"bundle_libraries": [
+  {"component": "pdfium",
+   "macos": {"name": "libpdfium.dylib", "sha256": "…"},
+   "windows": {"name": "pdfium.dll", "sha256": "…"}}
+]
+```
+
+`component` is declared in the [static dependency profile](#static-third-party-dependency-profile)
+for exactly the platforms listed, so its license and notice are covered. The
+build copies the files to `Contents/Frameworks` in the macOS bundle and to
+`Contents/Windows64` on Windows. `sha256` is that of the file itself, not of the
+archive it came in. Staging and assembly require these bytes, and system-only
+imports. Everything not listed still fails the exact layout. `sign-package.sh`
+signs the dylib with Developer ID and the hardened runtime before the bundle.
+The DLL ships as it was fetched: central Windows signing covers the 4DX only.
+Use this for a library that can't be linked statically; prefer static linking.
+
 For an owned pipeline, `--update-managed` replaces only files whose current
 bytes still match `.github/plugin-pipeline-generated.json`; hand-edited or
 missing managed files fail instead of being overwritten. The separately
@@ -281,8 +302,8 @@ accepted payload. The DMG retains the normal macOS container acceptance path.
 
 Use this profile when a plugin links third-party libraries. They must be linked
 **statically** into the single Mach-O and the single 4DX, so the exact layouts
-and the system-only import checks above still apply. Shipping extra DLLs or
-dylibs is not supported. A 4DX that imports a third-party DLL fails staging
+and the system-only import checks above still apply. Extra DLLs or dylibs are
+rejected unless declared in `bundle_libraries`. A 4DX that imports a third-party DLL fails staging
 instead of failing to load in 4D on users' machines.
 
 ```json
@@ -529,6 +550,23 @@ distinction is explicit in its report. Production `publish_release.py` verifies
 the final distribution, refuses an existing release or conflicting tag, creates
 a draft, downloads and checks its bytes, rechecks the tag SHA and only then
 publishes. Do not run that publication helper without separate authorization.
+
+### Another Mac for Build
+
+When GitHub has no free Mac, the repository variable `MACOS_RELEASE_RUNNER` names
+the runner label for the four macOS jobs of **Build**: a larger or Intel runner
+of GitHub, or a self-hosted Mac. Without it they use `macos-latest`. Runs of
+**Build and Test** for pushes and pull requests ignore it. Read it when a run
+starts: change it, then dispatch **Build** again.
+
+A self-hosted Mac in a public repository is a risk: a pull request can bring its
+own workflow file that asks for that label. Use it only for the time of a
+release. Register it with `--ephemeral`, so that it takes one job and signs off,
+in a macOS account that holds no personal files, and approve no pull request
+workflow while it is online. The signing job uses the Apple secrets on it. It
+needs the Xcode command-line tools, CMake, `gh` and Python 3 on its `PATH`.
+Afterwards delete the variable, and check that no runner is left in the
+repository's settings.
 
 ### Post-release documentation handoff
 

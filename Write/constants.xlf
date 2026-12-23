@@ -1,0 +1,602 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no" ?>
+<xliff version="1.0" xmlns:d4="http://www.4d.com/d4-ns">
+<header>
+    <note>4D Write</note>
+</header>
+<group resname="themes">
+    <trans-unit id="wr_area_properties" resname="wr_area_properties" translate="no">
+        <source>WR Area properties</source>
+    </trans-unit>
+    <trans-unit id="wr_commands" resname="wr_commands" translate="no">
+        <source>WR Commands</source>
+    </trans-unit>
+    <trans-unit id="wr_count" resname="wr_count" translate="no">
+        <source>WR Count</source>
+    </trans-unit>
+    <trans-unit id="wr_document_properties" resname="wr_document_properties" translate="no">
+        <source>WR Document properties</source>
+    </trans-unit>
+    <trans-unit id="wr_events" resname="wr_events" translate="no">
+        <source>WR Events</source>
+    </trans-unit>
+    <trans-unit id="wr_frames" resname="wr_frames" translate="no">
+        <source>WR Frames</source>
+    </trans-unit>
+    <trans-unit id="wr_print_options" resname="wr_print_options" translate="no">
+        <source>WR Print options</source>
+    </trans-unit>
+    <trans-unit id="wr_standard_colors" resname="wr_standard_colors" translate="no">
+        <source>WR Standard colors</source>
+    </trans-unit>
+    <trans-unit id="wr_tabs" resname="wr_tabs" translate="no">
+        <source>WR Tabs</source>
+    </trans-unit>
+    <trans-unit id="wr_text_properties" resname="wr_text_properties" translate="no">
+        <source>WR Text properties</source>
+    </trans-unit>
+    <trans-unit id="wr_text_properties_values" resname="wr_text_properties_values" translate="no">
+        <source>WR Text properties values</source>
+    </trans-unit>
+    <trans-unit id="wr_section_properties" resname="wr_section_properties" translate="no">
+        <source>WR Section properties</source>
+    </trans-unit>
+    <trans-unit id="wr_table_properties" resname="wr_table_properties" translate="no">
+        <source>WR Table properties</source>
+    </trans-unit>
+    <trans-unit id="wr_section_breaks" resname="wr_section_breaks" translate="no">
+        <source>WR Section breaks</source>
+    </trans-unit>
+    <trans-unit id="wr_writing_modes" resname="wr_writing_modes" translate="no">
+        <source>WR Writing modes</source>
+    </trans-unit>
+</group>
+<group restype="x-4DK#" d4:groupName="wr_area_properties">
+    <trans-unit d4:value="14:L" id="wr_allow_drag"><source>wr allow drag</source></trans-unit>
+    <trans-unit d4:value="15:L" id="wr_allow_drop"><source>wr allow drop</source></trans-unit>
+    <trans-unit d4:value="2:L" id="wr_allow_undo"><source>wr allow undo</source></trans-unit>
+    <trans-unit d4:value="0:L" id="wr_confirm_dialog"><source>wr confirm dialog</source></trans-unit>
+    <trans-unit d4:value="12:L" id="wr_convert_by_token"><source>wr convert by token</source></trans-unit>
+    <trans-unit d4:value="5:L" id="wr_convert_dialog"><source>wr convert dialog</source></trans-unit>
+    <trans-unit d4:value="4:L" id="wr_fixed_print_size"><source>wr fixed print size</source></trans-unit>
+    <trans-unit d4:value="11:L" id="wr_load_template_on_server"><source>wr load template on server</source></trans-unit>
+    <trans-unit d4:value="6:L" id="wr_minimized_button_title"><source>wr minimized button title</source></trans-unit>
+    <trans-unit d4:value="9:L" id="wr_minimum_height"><source>wr minimum height</source></trans-unit>
+    <trans-unit d4:value="8:L" id="wr_minimum_width"><source>wr minimum width</source></trans-unit>
+    <trans-unit d4:value="3:L" id="wr_modified"><source>wr modified</source></trans-unit>
+    <trans-unit d4:value="16:L" id="wr_on_the_fly_spellchecking"><source>wr on the fly spellchecking</source></trans-unit>
+    <trans-unit d4:value="1:L" id="wr_save_preview"><source>wr save preview</source></trans-unit>
+    <trans-unit d4:value="10:L" id="wr_save_template_on_server"><source>wr save template on server</source></trans-unit>
+    <trans-unit d4:value="17:L" id="wr_timer_frequency"><source>wr timer frequency</source></trans-unit>
+    <trans-unit d4:value="18:L" id="wr_use_saved_zoom_value"><source>wr use saved zoom value</source></trans-unit>
+    <trans-unit d4:value="7:L" id="wr_window_title"><source>wr window title</source></trans-unit>
+    <trans-unit d4:value="13:L" id="wr_zoom_factor"><source>wr zoom factor</source></trans-unit>
+    <trans-unit d4:value="100:L" id="wr_interface_language"><source>wr interface language</source></trans-unit>
+    <trans-unit d4:value="101:L" id="wr_appearance"><source>wr appearance</source></trans-unit>
+    <trans-unit d4:value="102:L" id="wr_default_save_format"><source>wr default save format</source></trans-unit>
+    <trans-unit d4:value="103:L" id="wr_fetch_external_resources"><source>wr fetch external resources</source></trans-unit>
+    <trans-unit d4:value="104:L" id="wr_trust"><source>wr trust</source></trans-unit>
+    <trans-unit d4:value="105:L" id="wr_gesture_zoom"><source>wr gesture zoom</source></trans-unit>
+    <trans-unit d4:value="106:L" id="wr_dim_page"><source>wr dim page</source></trans-unit>
+    <trans-unit d4:value="107:L" id="wr_autosave_interval"><source>wr autosave interval</source></trans-unit>
+    <trans-unit d4:value="109:L" id="wr_preview_format"><source>wr preview format</source></trans-unit>
+</group>
+<group restype="x-4DK#" d4:groupName="wr_commands">
+    <trans-unit d4:value="722:L" id="wr_cmd_1_5_line_space"><source>wr cmd 1.5 line space</source></trans-unit>
+    <trans-unit d4:value="10:L" id="wr_cmd_about"><source>wr cmd about</source></trans-unit>
+    <trans-unit d4:value="712:L" id="wr_cmd_align_center"><source>wr cmd align center</source></trans-unit>
+    <trans-unit d4:value="711:L" id="wr_cmd_align_left"><source>wr cmd align left</source></trans-unit>
+    <trans-unit d4:value="713:L" id="wr_cmd_align_right"><source>wr cmd align right</source></trans-unit>
+    <trans-unit d4:value="1009:L" id="wr_cmd_all_borders"><source>wr cmd all borders</source></trans-unit>
+    <trans-unit d4:value="632:L" id="wr_cmd_auto_striketh_color"><source>wr cmd auto striketh color</source></trans-unit>
+    <trans-unit d4:value="646:L" id="wr_cmd_auto_underline_color"><source>wr cmd auto underline color</source></trans-unit>
+    <trans-unit d4:value="626:L" id="wr_cmd_black_back"><source>wr cmd black back</source></trans-unit>
+    <trans-unit d4:value="686:L" id="wr_cmd_black_border"><source>wr cmd black border</source></trans-unit>
+    <trans-unit d4:value="682:L" id="wr_cmd_black_border_back"><source>wr cmd black border back</source></trans-unit>
+    <trans-unit d4:value="1024:L" id="wr_cmd_black_circle_bullet"><source>wr cmd black circle bullet</source></trans-unit>
+    <trans-unit d4:value="1022:L" id="wr_cmd_black_square_bullet"><source>wr cmd black square bullet</source></trans-unit>
+    <trans-unit d4:value="633:L" id="wr_cmd_black_striketh"><source>wr cmd black striketh</source></trans-unit>
+    <trans-unit d4:value="602:L" id="wr_cmd_black_text"><source>wr cmd black text</source></trans-unit>
+    <trans-unit d4:value="647:L" id="wr_cmd_black_underline"><source>wr cmd black underline</source></trans-unit>
+    <trans-unit d4:value="691:L" id="wr_cmd_blue_border"><source>wr cmd blue border</source></trans-unit>
+    <trans-unit d4:value="638:L" id="wr_cmd_blue_striketh"><source>wr cmd blue striketh</source></trans-unit>
+    <trans-unit d4:value="607:L" id="wr_cmd_blue_text"><source>wr cmd blue text</source></trans-unit>
+    <trans-unit d4:value="652:L" id="wr_cmd_blue_underline"><source>wr cmd blue underline</source></trans-unit>
+    <trans-unit d4:value="502:L" id="wr_cmd_bold"><source>wr cmd bold</source></trans-unit>
+    <trans-unit d4:value="754:L" id="wr_cmd_borders"><source>wr cmd borders</source></trans-unit>
+    <trans-unit d4:value="1010:L" id="wr_cmd_borders_inside"><source>wr cmd borders inside</source></trans-unit>
+    <trans-unit d4:value="1016:L" id="wr_cmd_bottom_border"><source>wr cmd bottom border</source></trans-unit>
+    <trans-unit d4:value="508:L" id="wr_cmd_capitals"><source>wr cmd capitals</source></trans-unit>
+    <trans-unit d4:value="1032:L" id="wr_cmd_centered_tab"><source>wr cmd centered tab</source></trans-unit>
+    <trans-unit d4:value="220:L" id="wr_cmd_change_case_submenu"><source>wr cmd change case submenu</source></trans-unit>
+    <trans-unit d4:value="751:L" id="wr_cmd_character"><source>wr cmd character</source></trans-unit>
+    <trans-unit d4:value="6:L" id="wr_cmd_clear"><source>wr cmd clear</source></trans-unit>
+    <trans-unit d4:value="1027:L" id="wr_cmd_clubs_bullet"><source>wr cmd clubs bullet</source></trans-unit>
+    <trans-unit d4:value="600:L" id="wr_cmd_colors_menu"><source>wr cmd colors menu</source></trans-unit>
+    <trans-unit d4:value="756:L" id="wr_cmd_columns"><source>wr cmd columns</source></trans-unit>
+    <trans-unit d4:value="803:L" id="wr_cmd_compute_references"><source>wr cmd compute references</source></trans-unit>
+    <trans-unit d4:value="4:L" id="wr_cmd_copy"><source>wr cmd copy</source></trans-unit>
+    <trans-unit d4:value="701:L" id="wr_cmd_copy_ruler"><source>wr cmd copy ruler</source></trans-unit>
+    <trans-unit d4:value="3:L" id="wr_cmd_cut"><source>wr cmd cut</source></trans-unit>
+    <trans-unit d4:value="625:L" id="wr_cmd_dark_grey_back"><source>wr cmd dark grey back</source></trans-unit>
+    <trans-unit d4:value="696:L" id="wr_cmd_dark_grey_border"><source>wr cmd dark grey border</source></trans-unit>
+    <trans-unit d4:value="681:L" id="wr_cmd_dark_grey_border_back"><source>wr cmd dark grey border back</source></trans-unit>
+    <trans-unit d4:value="664:L" id="wr_cmd_dark_grey_shadow"><source>wr cmd dark grey shadow</source></trans-unit>
+    <trans-unit d4:value="643:L" id="wr_cmd_dark_grey_striketh"><source>wr cmd dark grey striketh</source></trans-unit>
+    <trans-unit d4:value="612:L" id="wr_cmd_dark_grey_text"><source>wr cmd dark grey text</source></trans-unit>
+    <trans-unit d4:value="657:L" id="wr_cmd_dark_grey_underline"><source>wr cmd dark grey underline</source></trans-unit>
+    <trans-unit d4:value="1034:L" id="wr_cmd_decimal_tab"><source>wr cmd decimal tab</source></trans-unit>
+    <trans-unit d4:value="1026:L" id="wr_cmd_diamonds_bullet"><source>wr cmd diamonds bullet</source></trans-unit>
+    <trans-unit d4:value="801:L" id="wr_cmd_doc_information"><source>wr cmd doc information</source></trans-unit>
+    <trans-unit d4:value="802:L" id="wr_cmd_doc_statistics"><source>wr cmd doc statistics</source></trans-unit>
+    <trans-unit d4:value="723:L" id="wr_cmd_double_spaced"><source>wr cmd double spaced</source></trans-unit>
+    <trans-unit d4:value="525:L" id="wr_cmd_double_underline"><source>wr cmd double underline</source></trans-unit>
+    <trans-unit d4:value="200:L" id="wr_cmd_edit_menu"><source>wr cmd edit menu</source></trans-unit>
+    <trans-unit d4:value="100:L" id="wr_cmd_file_menu"><source>wr cmd file menu</source></trans-unit>
+    <trans-unit d4:value="208:L" id="wr_cmd_find"><source>wr cmd find</source></trans-unit>
+    <trans-unit d4:value="209:L" id="wr_cmd_find_next"><source>wr cmd find next</source></trans-unit>
+    <trans-unit d4:value="1002:L" id="wr_cmd_font_dropdown"><source>wr cmd font dropdown</source></trans-unit>
+    <trans-unit d4:value="750:L" id="wr_cmd_format_menu"><source>wr cmd format menu</source></trans-unit>
+    <trans-unit d4:value="804:L" id="wr_cmd_freeze_references"><source>wr cmd freeze references</source></trans-unit>
+    <trans-unit d4:value="714:L" id="wr_cmd_full_justification"><source>wr cmd full justification</source></trans-unit>
+    <trans-unit d4:value="20:L" id="wr_cmd_goto_full_window"><source>wr cmd goto full window</source></trans-unit>
+    <trans-unit d4:value="807:L" id="wr_cmd_goto_page"><source>wr cmd goto page</source></trans-unit>
+    <trans-unit d4:value="690:L" id="wr_cmd_green_border"><source>wr cmd green border</source></trans-unit>
+    <trans-unit d4:value="637:L" id="wr_cmd_green_striketh"><source>wr cmd green striketh</source></trans-unit>
+    <trans-unit d4:value="606:L" id="wr_cmd_green_text"><source>wr cmd green text</source></trans-unit>
+    <trans-unit d4:value="651:L" id="wr_cmd_green_underline"><source>wr cmd green underline</source></trans-unit>
+    <trans-unit d4:value="530:L" id="wr_cmd_hatched_underline"><source>wr cmd hatched underline</source></trans-unit>
+    <trans-unit d4:value="11:L" id="wr_cmd_help"><source>wr cmd help</source></trans-unit>
+    <trans-unit d4:value="407:L" id="wr_cmd_insert_4d_expression"><source>wr cmd insert 4D expression</source></trans-unit>
+    <trans-unit d4:value="410:L" id="wr_cmd_insert_column_break"><source>wr cmd insert column break</source></trans-unit>
+    <trans-unit d4:value="412:L" id="wr_cmd_insert_current_date"><source>wr cmd insert current date</source></trans-unit>
+    <trans-unit d4:value="411:L" id="wr_cmd_insert_current_hour"><source>wr cmd insert current hour</source></trans-unit>
+    <trans-unit d4:value="401:L" id="wr_cmd_insert_date_and_time"><source>wr cmd insert date and time</source></trans-unit>
+    <trans-unit d4:value="414:L" id="wr_cmd_insert_html_expression"><source>wr cmd insert HTML expression</source></trans-unit>
+    <trans-unit d4:value="413:L" id="wr_cmd_insert_hyperlink"><source>wr cmd insert hyperlink</source></trans-unit>
+    <trans-unit d4:value="400:L" id="wr_cmd_insert_menu"><source>wr cmd insert menu</source></trans-unit>
+    <trans-unit d4:value="405:L" id="wr_cmd_insert_non_break_space"><source>wr cmd insert non break space</source></trans-unit>
+    <trans-unit d4:value="406:L" id="wr_cmd_insert_page_break"><source>wr cmd insert page break</source></trans-unit>
+    <trans-unit d4:value="402:L" id="wr_cmd_insert_page_number"><source>wr cmd insert page number</source></trans-unit>
+    <trans-unit d4:value="404:L" id="wr_cmd_insert_soft_hyphen"><source>wr cmd insert soft hyphen</source></trans-unit>
+    <trans-unit d4:value="409:L" id="wr_cmd_insert_special_char"><source>wr cmd insert special char</source></trans-unit>
+    <trans-unit d4:value="1008:L" id="wr_cmd_inside_bottom_border"><source>wr cmd inside bottom border</source></trans-unit>
+    <trans-unit d4:value="1006:L" id="wr_cmd_inside_top_border"><source>wr cmd inside top border</source></trans-unit>
+    <trans-unit d4:value="503:L" id="wr_cmd_italic"><source>wr cmd italic</source></trans-unit>
+    <trans-unit d4:value="806:L" id="wr_cmd_language"><source>wr cmd language</source></trans-unit>
+    <trans-unit d4:value="1005:L" id="wr_cmd_left_border"><source>wr cmd left border</source></trans-unit>
+    <trans-unit d4:value="1031:L" id="wr_cmd_left_tab"><source>wr cmd left tab</source></trans-unit>
+    <trans-unit d4:value="677:L" id="wr_cmd_lgt_blue_border_back"><source>wr cmd lgt blue border back</source></trans-unit>
+    <trans-unit d4:value="676:L" id="wr_cmd_lgt_green_border_back"><source>wr cmd lgt green border back</source></trans-unit>
+    <trans-unit d4:value="679:L" id="wr_cmd_lgt_grey_border_back"><source>wr cmd lgt grey border back</source></trans-unit>
+    <trans-unit d4:value="674:L" id="wr_cmd_lgt_orange_border_back"><source>wr cmd lgt orange border back</source></trans-unit>
+    <trans-unit d4:value="673:L" id="wr_cmd_lgt_red_border_back"><source>wr cmd lgt red border back</source></trans-unit>
+    <trans-unit d4:value="678:L" id="wr_cmd_lgt_violet_border_back"><source>wr cmd lgt violet border back</source></trans-unit>
+    <trans-unit d4:value="675:L" id="wr_cmd_lgt_yellow_border_back"><source>wr cmd lgt yellow border back</source></trans-unit>
+    <trans-unit d4:value="621:L" id="wr_cmd_light_blue_back"><source>wr cmd light blue back</source></trans-unit>
+    <trans-unit d4:value="620:L" id="wr_cmd_light_green_back"><source>wr cmd light green back</source></trans-unit>
+    <trans-unit d4:value="623:L" id="wr_cmd_light_grey_back"><source>wr cmd light grey back</source></trans-unit>
+    <trans-unit d4:value="694:L" id="wr_cmd_light_grey_border"><source>wr cmd light grey border</source></trans-unit>
+    <trans-unit d4:value="662:L" id="wr_cmd_light_grey_shadow"><source>wr cmd light grey shadow</source></trans-unit>
+    <trans-unit d4:value="641:L" id="wr_cmd_light_grey_striketh"><source>wr cmd light grey striketh</source></trans-unit>
+    <trans-unit d4:value="610:L" id="wr_cmd_light_grey_text"><source>wr cmd light grey text</source></trans-unit>
+    <trans-unit d4:value="655:L" id="wr_cmd_light_grey_underline"><source>wr cmd light grey underline</source></trans-unit>
+    <trans-unit d4:value="618:L" id="wr_cmd_light_orange_back"><source>wr cmd light orange back</source></trans-unit>
+    <trans-unit d4:value="617:L" id="wr_cmd_light_red_back"><source>wr cmd light red back</source></trans-unit>
+    <trans-unit d4:value="622:L" id="wr_cmd_light_violet_back"><source>wr cmd light violet back</source></trans-unit>
+    <trans-unit d4:value="619:L" id="wr_cmd_light_yellow_back"><source>wr cmd light yellow back</source></trans-unit>
+    <trans-unit d4:value="221:L" id="wr_cmd_lower_case"><source>wr cmd lower case</source></trans-unit>
+    <trans-unit d4:value="680:L" id="wr_cmd_med_grey_border_back"><source>wr cmd med grey border back</source></trans-unit>
+    <trans-unit d4:value="624:L" id="wr_cmd_medium_grey_back"><source>wr cmd medium grey back</source></trans-unit>
+    <trans-unit d4:value="695:L" id="wr_cmd_medium_grey_border"><source>wr cmd medium grey border</source></trans-unit>
+    <trans-unit d4:value="663:L" id="wr_cmd_medium_grey_shadow"><source>wr cmd medium grey shadow</source></trans-unit>
+    <trans-unit d4:value="642:L" id="wr_cmd_medium_grey_striketh"><source>wr cmd medium grey striketh</source></trans-unit>
+    <trans-unit d4:value="611:L" id="wr_cmd_medium_grey_text"><source>wr cmd medium grey text</source></trans-unit>
+    <trans-unit d4:value="656:L" id="wr_cmd_medium_grey_underline"><source>wr cmd medium grey underline</source></trans-unit>
+    <trans-unit d4:value="101:L" id="wr_cmd_new"><source>wr cmd new</source></trans-unit>
+    <trans-unit d4:value="628:L" id="wr_cmd_no_back_color"><source>wr cmd no back color</source></trans-unit>
+    <trans-unit d4:value="684:L" id="wr_cmd_no_border_back_color"><source>wr cmd no border back color</source></trans-unit>
+    <trans-unit d4:value="1011:L" id="wr_cmd_no_borders"><source>wr cmd no borders</source></trans-unit>
+    <trans-unit d4:value="1021:L" id="wr_cmd_no_bullet"><source>wr cmd no bullet</source></trans-unit>
+    <trans-unit d4:value="522:L" id="wr_cmd_no_underline"><source>wr cmd no underline</source></trans-unit>
+    <trans-unit d4:value="102:L" id="wr_cmd_open"><source>wr cmd open</source></trans-unit>
+    <trans-unit d4:value="688:L" id="wr_cmd_orange_border"><source>wr cmd orange border</source></trans-unit>
+    <trans-unit d4:value="635:L" id="wr_cmd_orange_striketh"><source>wr cmd orange striketh</source></trans-unit>
+    <trans-unit d4:value="604:L" id="wr_cmd_orange_text"><source>wr cmd orange text</source></trans-unit>
+    <trans-unit d4:value="649:L" id="wr_cmd_orange_underline"><source>wr cmd orange underline</source></trans-unit>
+    <trans-unit d4:value="627:L" id="wr_cmd_other_back_color"><source>wr cmd other back color</source></trans-unit>
+    <trans-unit d4:value="683:L" id="wr_cmd_other_border_back_color"><source>wr cmd other border back color</source></trans-unit>
+    <trans-unit d4:value="697:L" id="wr_cmd_other_border_color"><source>wr cmd other border color</source></trans-unit>
+    <trans-unit d4:value="1028:L" id="wr_cmd_other_bullet"><source>wr cmd other bullet</source></trans-unit>
+    <trans-unit d4:value="724:L" id="wr_cmd_other_line_spacing"><source>wr cmd other line spacing</source></trans-unit>
+    <trans-unit d4:value="665:L" id="wr_cmd_other_shadow_color"><source>wr cmd other shadow color</source></trans-unit>
+    <trans-unit d4:value="644:L" id="wr_cmd_other_striketh_color"><source>wr cmd other striketh color</source></trans-unit>
+    <trans-unit d4:value="613:L" id="wr_cmd_other_text_color"><source>wr cmd other text color</source></trans-unit>
+    <trans-unit d4:value="658:L" id="wr_cmd_other_underline_color"><source>wr cmd other underline color</source></trans-unit>
+    <trans-unit d4:value="106:L" id="wr_cmd_page_setup"><source>wr cmd page setup</source></trans-unit>
+    <trans-unit d4:value="752:L" id="wr_cmd_paragraph"><source>wr cmd paragraph</source></trans-unit>
+    <trans-unit d4:value="700:L" id="wr_cmd_paragraph_menu"><source>wr cmd paragraph menu</source></trans-unit>
+    <trans-unit d4:value="5:L" id="wr_cmd_paste"><source>wr cmd paste</source></trans-unit>
+    <trans-unit d4:value="702:L" id="wr_cmd_paste_ruler"><source>wr cmd paste ruler</source></trans-unit>
+    <trans-unit d4:value="501:L" id="wr_cmd_plain"><source>wr cmd plain</source></trans-unit>
+    <trans-unit d4:value="105:L" id="wr_cmd_preferences"><source>wr cmd preferences</source></trans-unit>
+    <trans-unit d4:value="108:L" id="wr_cmd_print"><source>wr cmd print</source></trans-unit>
+    <trans-unit d4:value="109:L" id="wr_cmd_print_merge"><source>wr cmd print merge</source></trans-unit>
+    <trans-unit d4:value="107:L" id="wr_cmd_print_preview"><source>wr cmd print preview</source></trans-unit>
+    <trans-unit d4:value="687:L" id="wr_cmd_red_border"><source>wr cmd red border</source></trans-unit>
+    <trans-unit d4:value="634:L" id="wr_cmd_red_striketh"><source>wr cmd red striketh</source></trans-unit>
+    <trans-unit d4:value="603:L" id="wr_cmd_red_text"><source>wr cmd red text</source></trans-unit>
+    <trans-unit d4:value="648:L" id="wr_cmd_red_underline"><source>wr cmd red underline</source></trans-unit>
+    <trans-unit d4:value="2:L" id="wr_cmd_redo"><source>wr cmd redo</source></trans-unit>
+    <trans-unit d4:value="210:L" id="wr_cmd_replace"><source>wr cmd replace</source></trans-unit>
+    <trans-unit d4:value="212:L" id="wr_cmd_replace_all"><source>wr cmd replace all</source></trans-unit>
+    <trans-unit d4:value="211:L" id="wr_cmd_replace_next"><source>wr cmd replace next</source></trans-unit>
+    <trans-unit d4:value="1007:L" id="wr_cmd_right_border"><source>wr cmd right border</source></trans-unit>
+    <trans-unit d4:value="1033:L" id="wr_cmd_right_tab"><source>wr cmd right tab</source></trans-unit>
+    <trans-unit d4:value="103:L" id="wr_cmd_save"><source>wr cmd save</source></trans-unit>
+    <trans-unit d4:value="104:L" id="wr_cmd_save_as"><source>wr cmd save as</source></trans-unit>
+    <trans-unit d4:value="110:L" id="wr_cmd_save_as_template"><source>wr cmd save as template</source></trans-unit>
+    <trans-unit d4:value="7:L" id="wr_cmd_select_all"><source>wr cmd select all</source></trans-unit>
+    <trans-unit d4:value="504:L" id="wr_cmd_shadow"><source>wr cmd shadow</source></trans-unit>
+    <trans-unit d4:value="309:L" id="wr_cmd_show_selection"><source>wr cmd show selection</source></trans-unit>
+    <trans-unit d4:value="721:L" id="wr_cmd_single_spaced"><source>wr cmd single spaced</source></trans-unit>
+    <trans-unit d4:value="523:L" id="wr_cmd_single_underline"><source>wr cmd single underline</source></trans-unit>
+    <trans-unit d4:value="1001:L" id="wr_cmd_size_dropdown"><source>wr cmd size dropdown</source></trans-unit>
+    <trans-unit d4:value="509:L" id="wr_cmd_small_capitals"><source>wr cmd small capitals</source></trans-unit>
+    <trans-unit d4:value="805:L" id="wr_cmd_spellcheck"><source>wr cmd spellcheck</source></trans-unit>
+    <trans-unit d4:value="1012:L" id="wr_cmd_standard_bullet"><source>wr cmd standard bullet</source></trans-unit>
+    <trans-unit d4:value="320:L" id="wr_cmd_status_bar"><source>wr cmd status bar</source></trans-unit>
+    <trans-unit d4:value="505:L" id="wr_cmd_strikethrough"><source>wr cmd strikethrough</source></trans-unit>
+    <trans-unit d4:value="500:L" id="wr_cmd_style_menu"><source>wr cmd style menu</source></trans-unit>
+    <trans-unit d4:value="1000:L" id="wr_cmd_stylesheet_dropdown"><source>wr cmd stylesheet dropdown</source></trans-unit>
+    <trans-unit d4:value="755:L" id="wr_cmd_stylesheets"><source>wr cmd stylesheets</source></trans-unit>
+    <trans-unit d4:value="507:L" id="wr_cmd_subscript"><source>wr cmd subscript</source></trans-unit>
+    <trans-unit d4:value="506:L" id="wr_cmd_superscript"><source>wr cmd superscript</source></trans-unit>
+    <trans-unit d4:value="408:L" id="wr_cmd_table_wizard"><source>wr cmd table wizard</source></trans-unit>
+    <trans-unit d4:value="753:L" id="wr_cmd_tabs"><source>wr cmd tabs</source></trans-unit>
+    <trans-unit d4:value="223:L" id="wr_cmd_title_case"><source>wr cmd title case</source></trans-unit>
+    <trans-unit d4:value="224:L" id="wr_cmd_toggle_case"><source>wr cmd toggle case</source></trans-unit>
+    <trans-unit d4:value="800:L" id="wr_cmd_tools_menu"><source>wr cmd tools menu</source></trans-unit>
+    <trans-unit d4:value="1015:L" id="wr_cmd_top_border"><source>wr cmd top border</source></trans-unit>
+    <trans-unit d4:value="521:L" id="wr_cmd_underline_button"><source>wr cmd underline button</source></trans-unit>
+    <trans-unit d4:value="1:L" id="wr_cmd_undo"><source>wr cmd undo</source></trans-unit>
+    <trans-unit d4:value="222:L" id="wr_cmd_upper_case"><source>wr cmd upper case</source></trans-unit>
+    <trans-unit d4:value="1035:L" id="wr_cmd_vertical_separator"><source>wr cmd vertical separator</source></trans-unit>
+    <trans-unit d4:value="334:L" id="wr_cmd_view_borders_toolbar"><source>wr cmd view borders toolbar</source></trans-unit>
+    <trans-unit d4:value="313:L" id="wr_cmd_view_footer"><source>wr cmd view footer</source></trans-unit>
+    <trans-unit d4:value="332:L" id="wr_cmd_view_format_toolbar"><source>wr cmd view format toolbar</source></trans-unit>
+    <trans-unit d4:value="317:L" id="wr_cmd_view_frames"><source>wr cmd view frames</source></trans-unit>
+    <trans-unit d4:value="312:L" id="wr_cmd_view_header"><source>wr cmd view header</source></trans-unit>
+    <trans-unit d4:value="318:L" id="wr_cmd_view_hscrollbar"><source>wr cmd view HScrollbar</source></trans-unit>
+    <trans-unit d4:value="316:L" id="wr_cmd_view_invisibles"><source>wr cmd view invisibles</source></trans-unit>
+    <trans-unit d4:value="310:L" id="wr_cmd_view_menubar"><source>wr cmd view menubar</source></trans-unit>
+    <trans-unit d4:value="302:L" id="wr_cmd_view_normal"><source>wr cmd view normal</source></trans-unit>
+    <trans-unit d4:value="303:L" id="wr_cmd_view_page"><source>wr cmd view page</source></trans-unit>
+    <trans-unit d4:value="315:L" id="wr_cmd_view_pictures"><source>wr cmd view pictures</source></trans-unit>
+    <trans-unit d4:value="314:L" id="wr_cmd_view_references"><source>wr cmd view references</source></trans-unit>
+    <trans-unit d4:value="311:L" id="wr_cmd_view_ruler"><source>wr cmd view ruler</source></trans-unit>
+    <trans-unit d4:value="331:L" id="wr_cmd_view_standard_toolbar"><source>wr cmd view standard toolbar</source></trans-unit>
+    <trans-unit d4:value="333:L" id="wr_cmd_view_style_toolbar"><source>wr cmd view style toolbar</source></trans-unit>
+    <trans-unit d4:value="319:L" id="wr_cmd_view_vscrollbar"><source>wr cmd view VScrollbar</source></trans-unit>
+    <trans-unit d4:value="692:L" id="wr_cmd_violet_border"><source>wr cmd violet border</source></trans-unit>
+    <trans-unit d4:value="639:L" id="wr_cmd_violet_striketh"><source>wr cmd violet striketh</source></trans-unit>
+    <trans-unit d4:value="608:L" id="wr_cmd_violet_text"><source>wr cmd violet text</source></trans-unit>
+    <trans-unit d4:value="653:L" id="wr_cmd_violet_underline"><source>wr cmd violet underline</source></trans-unit>
+    <trans-unit d4:value="616:L" id="wr_cmd_white_back"><source>wr cmd white back</source></trans-unit>
+    <trans-unit d4:value="693:L" id="wr_cmd_white_border"><source>wr cmd white border</source></trans-unit>
+    <trans-unit d4:value="672:L" id="wr_cmd_white_border_back"><source>wr cmd white border back</source></trans-unit>
+    <trans-unit d4:value="1025:L" id="wr_cmd_white_circle_bullet"><source>wr cmd white circle bullet</source></trans-unit>
+    <trans-unit d4:value="1023:L" id="wr_cmd_white_square_bullet"><source>wr cmd white square bullet</source></trans-unit>
+    <trans-unit d4:value="640:L" id="wr_cmd_white_striketh"><source>wr cmd white striketh</source></trans-unit>
+    <trans-unit d4:value="609:L" id="wr_cmd_white_text"><source>wr cmd white text</source></trans-unit>
+    <trans-unit d4:value="654:L" id="wr_cmd_white_underline"><source>wr cmd white underline</source></trans-unit>
+    <trans-unit d4:value="524:L" id="wr_cmd_word_underline"><source>wr cmd word underline</source></trans-unit>
+    <trans-unit d4:value="689:L" id="wr_cmd_yellow_border"><source>wr cmd yellow border</source></trans-unit>
+    <trans-unit d4:value="636:L" id="wr_cmd_yellow_striketh"><source>wr cmd yellow striketh</source></trans-unit>
+    <trans-unit d4:value="605:L" id="wr_cmd_yellow_text"><source>wr cmd yellow text</source></trans-unit>
+    <trans-unit d4:value="650:L" id="wr_cmd_yellow_underline"><source>wr cmd yellow underline</source></trans-unit>
+    <trans-unit d4:value="330:L" id="wr_toolbars_submenu"><source>wr toolbars submenu</source></trans-unit>
+    <trans-unit d4:value="9001:L" id="wr_cmd_vertical_writing"><source>wr cmd vertical writing</source></trans-unit>
+    <trans-unit d4:value="9002:L" id="wr_cmd_insert_table"><source>wr cmd insert table</source></trans-unit>
+    <trans-unit d4:value="9003:L" id="wr_cmd_insert_section_break"><source>wr cmd insert section break</source></trans-unit>
+    <trans-unit d4:value="9004:L" id="wr_cmd_ruby"><source>wr cmd ruby</source></trans-unit>
+    <trans-unit d4:value="9005:L" id="wr_cmd_insert_footnote"><source>wr cmd insert footnote</source></trans-unit>
+    <trans-unit d4:value="9006:L" id="wr_cmd_insert_bookmark"><source>wr cmd insert bookmark</source></trans-unit>
+    <trans-unit d4:value="9007:L" id="wr_cmd_insert_toc"><source>wr cmd insert toc</source></trans-unit>
+    <trans-unit d4:value="9008:L" id="wr_cmd_view_outline"><source>wr cmd view outline</source></trans-unit>
+    <trans-unit d4:value="9009:L" id="wr_cmd_convert_to_table"><source>wr cmd convert to table</source></trans-unit>
+    <trans-unit d4:value="9010:L" id="wr_cmd_freeze_all_references"><source>wr cmd freeze all references</source></trans-unit>
+    <trans-unit d4:value="9011:L" id="wr_cmd_export_pdf"><source>wr cmd export pdf</source></trans-unit>
+    <trans-unit d4:value="9012:L" id="wr_cmd_word_count"><source>wr cmd word count</source></trans-unit>
+</group>
+<group restype="x-4DK#" d4:groupName="wr_count">
+    <trans-unit d4:value="0:L" id="wr_nb_characters"><source>wr nb characters</source></trans-unit>
+    <trans-unit d4:value="7:L" id="wr_nb_column_breaks"><source>wr nb column breaks</source></trans-unit>
+    <trans-unit d4:value="16:L" id="wr_nb_html_expressions"><source>wr nb HTML expressions</source></trans-unit>
+    <trans-unit d4:value="14:L" id="wr_nb_hyperlinks"><source>wr nb hyperlinks</source></trans-unit>
+    <trans-unit d4:value="8:L" id="wr_nb_insertions_date_time"><source>wr nb insertions date time</source></trans-unit>
+    <trans-unit d4:value="9:L" id="wr_nb_insertions_page_number"><source>wr nb insertions page number</source></trans-unit>
+    <trans-unit d4:value="10:L" id="wr_nb_lines"><source>wr nb lines</source></trans-unit>
+    <trans-unit d4:value="4:L" id="wr_nb_objects"><source>wr nb objects</source></trans-unit>
+    <trans-unit d4:value="6:L" id="wr_nb_page_breaks"><source>wr nb page breaks</source></trans-unit>
+    <trans-unit d4:value="11:L" id="wr_nb_pages"><source>wr nb pages</source></trans-unit>
+    <trans-unit d4:value="2:L" id="wr_nb_paragraphs"><source>wr nb paragraphs</source></trans-unit>
+    <trans-unit d4:value="13:L" id="wr_nb_pictures_in_page"><source>wr nb pictures in page</source></trans-unit>
+    <trans-unit d4:value="3:L" id="wr_nb_pictures_in_text_flow"><source>wr nb pictures in text flow</source></trans-unit>
+    <trans-unit d4:value="15:L" id="wr_nb_rtf_expressions"><source>wr nb RTF expressions</source></trans-unit>
+    <trans-unit d4:value="5:L" id="wr_nb_soft_hyphens"><source>wr nb soft hyphens</source></trans-unit>
+    <trans-unit d4:value="12:L" id="wr_nb_stylesheets"><source>wr nb stylesheets</source></trans-unit>
+    <trans-unit d4:value="1:L" id="wr_nb_words"><source>wr nb words</source></trans-unit>
+    <trans-unit d4:value="100:L" id="wr_nb_tables"><source>wr nb tables</source></trans-unit>
+    <trans-unit d4:value="101:L" id="wr_nb_sections"><source>wr nb sections</source></trans-unit>
+    <trans-unit d4:value="102:L" id="wr_nb_footnotes"><source>wr nb footnotes</source></trans-unit>
+    <trans-unit d4:value="103:L" id="wr_nb_bookmarks"><source>wr nb bookmarks</source></trans-unit>
+</group>
+<group restype="x-4DK#" d4:groupName="wr_document_properties">
+    <trans-unit d4:value="26:L" id="wr_binding"><source>wr binding</source></trans-unit>
+    <trans-unit d4:value="59:L" id="wr_column_width"><source>wr column width</source></trans-unit>
+    <trans-unit d4:value="25:L" id="wr_columns_spacing"><source>wr columns spacing</source></trans-unit>
+    <trans-unit d4:value="43:L" id="wr_data_size"><source>wr data size</source></trans-unit>
+    <trans-unit d4:value="39:L" id="wr_dead_left_margin"><source>wr dead left margin</source></trans-unit>
+    <trans-unit d4:value="40:L" id="wr_dead_top_margin"><source>wr dead top margin</source></trans-unit>
+    <trans-unit d4:value="22:L" id="wr_default_tab"><source>wr default tab</source></trans-unit>
+    <trans-unit d4:value="19:L" id="wr_different_left_right_pages"><source>wr different left right pages</source></trans-unit>
+    <trans-unit d4:value="18:L" id="wr_different_on_first_page"><source>wr different on first page</source></trans-unit>
+    <trans-unit d4:value="58:L" id="wr_draft_mode"><source>wr draft mode</source></trans-unit>
+    <trans-unit d4:value="0:L" id="wr_first_page"><source>wr first page</source></trans-unit>
+    <trans-unit d4:value="53:L" id="wr_first_page_bottom_margin"><source>wr first page bottom margin</source></trans-unit>
+    <trans-unit d4:value="52:L" id="wr_first_page_top_margin"><source>wr first page top margin</source></trans-unit>
+    <trans-unit d4:value="57:L" id="wr_footer_1st_page_bottom_mg"><source>wr footer 1st page bottom mg</source></trans-unit>
+    <trans-unit d4:value="56:L" id="wr_footer_1st_page_top_margin"><source>wr footer 1st page top margin</source></trans-unit>
+    <trans-unit d4:value="36:L" id="wr_footer_bottom_margin"><source>wr footer bottom margin</source></trans-unit>
+    <trans-unit d4:value="35:L" id="wr_footer_top_margin"><source>wr footer top margin</source></trans-unit>
+    <trans-unit d4:value="55:L" id="wr_header_1st_page_bottom_mg"><source>wr header 1st page bottom mg</source></trans-unit>
+    <trans-unit d4:value="54:L" id="wr_header_1st_page_top_margin"><source>wr header 1st page top margin</source></trans-unit>
+    <trans-unit d4:value="34:L" id="wr_header_bottom_margin"><source>wr header bottom margin</source></trans-unit>
+    <trans-unit d4:value="33:L" id="wr_header_top_margin"><source>wr header top margin</source></trans-unit>
+    <trans-unit d4:value="45:L" id="wr_horizontal_splitter"><source>wr horizontal splitter</source></trans-unit>
+    <trans-unit d4:value="23:L" id="wr_language"><source>wr language</source></trans-unit>
+    <trans-unit d4:value="47:L" id="wr_links_color"><source>wr links color</source></trans-unit>
+    <trans-unit d4:value="24:L" id="wr_number_of_columns"><source>wr number of columns</source></trans-unit>
+    <trans-unit d4:value="27:L" id="wr_opposite_pages"><source>wr opposite pages</source></trans-unit>
+    <trans-unit d4:value="38:L" id="wr_paper_height"><source>wr paper height</source></trans-unit>
+    <trans-unit d4:value="37:L" id="wr_paper_width"><source>wr paper width</source></trans-unit>
+    <trans-unit d4:value="42:L" id="wr_printable_height"><source>wr printable height</source></trans-unit>
+    <trans-unit d4:value="41:L" id="wr_printable_width"><source>wr printable width</source></trans-unit>
+    <trans-unit d4:value="28:L" id="wr_right_first_page"><source>wr right first page</source></trans-unit>
+    <trans-unit d4:value="32:L" id="wr_text_bottom_margin"><source>wr text bottom margin</source></trans-unit>
+    <trans-unit d4:value="29:L" id="wr_text_inside_margin"><source>wr text inside margin</source></trans-unit>
+    <trans-unit d4:value="29:L" id="wr_text_left_margin"><source>wr text left margin</source></trans-unit>
+    <trans-unit d4:value="30:L" id="wr_text_outside_margin"><source>wr text outside margin</source></trans-unit>
+    <trans-unit d4:value="30:L" id="wr_text_right_margin"><source>wr text right margin</source></trans-unit>
+    <trans-unit d4:value="31:L" id="wr_text_top_margin"><source>wr text top margin</source></trans-unit>
+    <trans-unit d4:value="44:L" id="wr_undo_buffer_size"><source>wr undo buffer size</source></trans-unit>
+    <trans-unit d4:value="21:L" id="wr_unit"><source>wr unit</source></trans-unit>
+    <trans-unit d4:value="46:L" id="wr_vertical_splitter"><source>wr vertical splitter</source></trans-unit>
+    <trans-unit d4:value="14:L" id="wr_view_borders_palette"><source>wr view borders palette</source></trans-unit>
+    <trans-unit d4:value="17:L" id="wr_view_column_separators"><source>wr view column separators</source></trans-unit>
+    <trans-unit d4:value="51:L" id="wr_view_first_page_footer"><source>wr view first page footer</source></trans-unit>
+    <trans-unit d4:value="50:L" id="wr_view_first_page_header"><source>wr view first page header</source></trans-unit>
+    <trans-unit d4:value="5:L" id="wr_view_footers"><source>wr view footers</source></trans-unit>
+    <trans-unit d4:value="12:L" id="wr_view_format_palette"><source>wr view format palette</source></trans-unit>
+    <trans-unit d4:value="49:L" id="wr_view_frame_area"><source>wr view frame area</source></trans-unit>
+    <trans-unit d4:value="3:L" id="wr_view_frames"><source>wr view frames</source></trans-unit>
+    <trans-unit d4:value="4:L" id="wr_view_headers"><source>wr view headers</source></trans-unit>
+    <trans-unit d4:value="7:L" id="wr_view_hscrollbar"><source>wr view Hscrollbar</source></trans-unit>
+    <trans-unit d4:value="15:L" id="wr_view_invisible_chars"><source>wr view invisible chars</source></trans-unit>
+    <trans-unit d4:value="10:L" id="wr_view_menubar"><source>wr view menubar</source></trans-unit>
+    <trans-unit d4:value="1:L" id="wr_view_mode"><source>wr view mode</source></trans-unit>
+    <trans-unit d4:value="6:L" id="wr_view_pictures"><source>wr view pictures</source></trans-unit>
+    <trans-unit d4:value="16:L" id="wr_view_references"><source>wr view references</source></trans-unit>
+    <trans-unit d4:value="2:L" id="wr_view_rulers"><source>wr view rulers</source></trans-unit>
+    <trans-unit d4:value="11:L" id="wr_view_standard_palette"><source>wr view standard palette</source></trans-unit>
+    <trans-unit d4:value="9:L" id="wr_view_statusbar"><source>wr view statusbar</source></trans-unit>
+    <trans-unit d4:value="13:L" id="wr_view_style_palette"><source>wr view style palette</source></trans-unit>
+    <trans-unit d4:value="8:L" id="wr_view_vscrollbar"><source>wr view Vscrollbar</source></trans-unit>
+    <trans-unit d4:value="48:L" id="wr_visited_links_color"><source>wr visited links color</source></trans-unit>
+    <trans-unit d4:value="20:L" id="wr_widow_orphan"><source>wr widow orphan</source></trans-unit>
+    <trans-unit d4:value="100:L" id="wr_writing_mode"><source>wr writing mode</source></trans-unit>
+    <trans-unit d4:value="102:L" id="wr_fit"><source>wr fit</source></trans-unit>
+    <trans-unit d4:value="103:L" id="wr_strict_kinsoku"><source>wr strict kinsoku</source></trans-unit>
+    <trans-unit d4:value="104:L" id="wr_line_grid"><source>wr line grid</source></trans-unit>
+    <trans-unit d4:value="106:L" id="wr_page_order"><source>wr page order</source></trans-unit>
+    <trans-unit d4:value="107:L" id="wr_hyphenation"><source>wr hyphenation</source></trans-unit>
+    <trans-unit d4:value="108:L" id="wr_hanging_punctuation"><source>wr hanging punctuation</source></trans-unit>
+</group>
+<group restype="x-4DK#" d4:groupName="wr_events">
+    <trans-unit d4:value="5:L" id="wr_on_activate"><source>wr on activate</source></trans-unit>
+    <trans-unit d4:value="10:L" id="wr_on_close"><source>wr on close</source></trans-unit>
+    <trans-unit d4:value="9:L" id="wr_on_compute_references"><source>wr on compute references</source></trans-unit>
+    <trans-unit d4:value="1:L" id="wr_on_double_click"><source>wr on double click</source></trans-unit>
+    <trans-unit d4:value="11:L" id="wr_on_drag"><source>wr on drag</source></trans-unit>
+    <trans-unit d4:value="12:L" id="wr_on_drop"><source>wr on drop</source></trans-unit>
+    <trans-unit d4:value="0:L" id="wr_on_key"><source>wr on key</source></trans-unit>
+    <trans-unit d4:value="7:L" id="wr_on_printing"><source>wr on printing</source></trans-unit>
+    <trans-unit d4:value="4:L" id="wr_on_right_click"><source>wr on right click</source></trans-unit>
+    <trans-unit d4:value="8:L" id="wr_on_ruler"><source>wr on ruler</source></trans-unit>
+    <trans-unit d4:value="2:L" id="wr_on_single_click"><source>wr on single click</source></trans-unit>
+    <trans-unit d4:value="13:L" id="wr_on_timer"><source>wr on timer</source></trans-unit>
+    <trans-unit d4:value="3:L" id="wr_on_triple_click"><source>wr on triple click</source></trans-unit>
+    <trans-unit d4:value="100:L" id="wr_on_selection_change"><source>wr on selection change</source></trans-unit>
+    <trans-unit d4:value="101:L" id="wr_on_content_change"><source>wr on content change</source></trans-unit>
+    <trans-unit d4:value="102:L" id="wr_on_scroll"><source>wr on scroll</source></trans-unit>
+    <trans-unit d4:value="103:L" id="wr_on_zoom"><source>wr on zoom</source></trans-unit>
+    <trans-unit d4:value="104:L" id="wr_on_pinch"><source>wr on pinch</source></trans-unit>
+    <trans-unit d4:value="105:L" id="wr_on_tap"><source>wr on tap</source></trans-unit>
+    <trans-unit d4:value="106:L" id="wr_on_long_press"><source>wr on long press</source></trans-unit>
+    <trans-unit d4:value="107:L" id="wr_on_link_hover"><source>wr on link hover</source></trans-unit>
+    <trans-unit d4:value="108:L" id="wr_on_files_dropped"><source>wr on files dropped</source></trans-unit>
+    <trans-unit d4:value="109:L" id="wr_on_composition"><source>wr on composition</source></trans-unit>
+</group>
+<group restype="x-4DK#" d4:groupName="wr_frames">
+    <trans-unit d4:value="6:L" id="wr_first_footer"><source>wr first footer</source></trans-unit>
+    <trans-unit d4:value="5:L" id="wr_first_header"><source>wr first header</source></trans-unit>
+    <trans-unit d4:value="4:L" id="wr_left_footer"><source>wr left footer</source></trans-unit>
+    <trans-unit d4:value="3:L" id="wr_left_header"><source>wr left header</source></trans-unit>
+    <trans-unit d4:value="2:L" id="wr_right_footer"><source>wr right footer</source></trans-unit>
+    <trans-unit d4:value="1:L" id="wr_right_header"><source>wr right header</source></trans-unit>
+    <trans-unit d4:value="0:L" id="wr_text_frame"><source>wr text frame</source></trans-unit>
+</group>
+<group restype="x-4DK#" d4:groupName="wr_print_options">
+    <trans-unit d4:value="8:L" id="wr_color_option"><source>wr color option</source></trans-unit>
+    <trans-unit d4:value="9:L" id="wr_destination_option"><source>wr destination option</source></trans-unit>
+    <trans-unit d4:value="11:L" id="wr_double_sided_option"><source>wr double sided option</source></trans-unit>
+    <trans-unit d4:value="4:L" id="wr_number_of_copies_option"><source>wr number of copies option</source></trans-unit>
+    <trans-unit d4:value="2:L" id="wr_orientation_option"><source>wr orientation option</source></trans-unit>
+    <trans-unit d4:value="6:L" id="wr_pages_from_option"><source>wr pages from option</source></trans-unit>
+    <trans-unit d4:value="7:L" id="wr_pages_to_option"><source>wr pages to option</source></trans-unit>
+    <trans-unit d4:value="1:L" id="wr_paper_option"><source>wr paper option</source></trans-unit>
+    <trans-unit d4:value="5:L" id="wr_paper_source_option"><source>wr paper source option</source></trans-unit>
+    <trans-unit d4:value="3:L" id="wr_scale_option"><source>wr scale option</source></trans-unit>
+    <trans-unit d4:value="12:L" id="wr_spooler_document_name_option"><source>wr spooler document name option</source></trans-unit>
+</group>
+<group restype="x-4DK#" d4:groupName="wr_standard_colors">
+    <trans-unit d4:value="-1:L" id="wr_automatic"><source>wr automatic</source></trans-unit>
+    <trans-unit d4:value="0:L" id="wr_black"><source>wr black</source></trans-unit>
+    <trans-unit d4:value="3381759:L" id="wr_blue"><source>wr blue</source></trans-unit>
+    <trans-unit d4:value="6710886:L" id="wr_dark_grey"><source>wr dark grey</source></trans-unit>
+    <trans-unit d4:value="52249:L" id="wr_green"><source>wr green</source></trans-unit>
+    <trans-unit d4:value="11790079:L" id="wr_light_blue"><source>wr light blue</source></trans-unit>
+    <trans-unit d4:value="11796403:L" id="wr_light_green"><source>wr light green</source></trans-unit>
+    <trans-unit d4:value="13421772:L" id="wr_light_grey"><source>wr light grey</source></trans-unit>
+    <trans-unit d4:value="16767398:L" id="wr_light_orange"><source>wr light orange</source></trans-unit>
+    <trans-unit d4:value="16757683:L" id="wr_light_red"><source>wr light red</source></trans-unit>
+    <trans-unit d4:value="16761087:L" id="wr_light_violet"><source>wr light violet</source></trans-unit>
+    <trans-unit d4:value="16777164:L" id="wr_light_yellow"><source>wr light yellow</source></trans-unit>
+    <trans-unit d4:value="10066329:L" id="wr_medium_grey"><source>wr medium grey</source></trans-unit>
+    <trans-unit d4:value="16750848:L" id="wr_orange"><source>wr orange</source></trans-unit>
+    <trans-unit d4:value="16711680:L" id="wr_red"><source>wr red</source></trans-unit>
+    <trans-unit d4:value="13369599:L" id="wr_violet"><source>wr violet</source></trans-unit>
+    <trans-unit d4:value="16777215:L" id="wr_white"><source>wr white</source></trans-unit>
+    <trans-unit d4:value="16770560:L" id="wr_yellow"><source>wr yellow</source></trans-unit>
+</group>
+<group restype="x-4DK#" d4:groupName="wr_tabs">
+    <trans-unit d4:value="2:L" id="wr_centered_tab"><source>wr centered tab</source></trans-unit>
+    <trans-unit d4:value="4:L" id="wr_decimal_tab"><source>wr decimal tab</source></trans-unit>
+    <trans-unit d4:value="1:L" id="wr_left_tab"><source>wr left tab</source></trans-unit>
+    <trans-unit d4:value="3:L" id="wr_right_tab"><source>wr right tab</source></trans-unit>
+    <trans-unit d4:value="5:L" id="wr_vertical_separator_tab"><source>wr vertical separator tab</source></trans-unit>
+</group>
+<group restype="x-4DK#" d4:groupName="wr_text_properties">
+    <trans-unit d4:value="0:L" id="wr_bold"><source>wr bold</source></trans-unit>
+    <trans-unit d4:value="38:L" id="wr_border_back_color"><source>wr border back color</source></trans-unit>
+    <trans-unit d4:value="39:L" id="wr_border_line_color"><source>wr border line color</source></trans-unit>
+    <trans-unit d4:value="40:L" id="wr_border_line_style"><source>wr border line style</source></trans-unit>
+    <trans-unit d4:value="45:L" id="wr_border_spacing"><source>wr border spacing</source></trans-unit>
+    <trans-unit d4:value="47:L" id="wr_bottom_border"><source>wr bottom border</source></trans-unit>
+    <trans-unit d4:value="34:L" id="wr_bullet"><source>wr bullet</source></trans-unit>
+    <trans-unit d4:value="6:L" id="wr_capital_case"><source>wr capital case</source></trans-unit>
+    <trans-unit d4:value="36:L" id="wr_first_indent"><source>wr first indent</source></trans-unit>
+    <trans-unit d4:value="7:L" id="wr_font_number"><source>wr font number</source></trans-unit>
+    <trans-unit d4:value="8:L" id="wr_font_size"><source>wr font size</source></trans-unit>
+    <trans-unit d4:value="44:L" id="wr_inside_bottom_border"><source>wr inside bottom border</source></trans-unit>
+    <trans-unit d4:value="43:L" id="wr_inside_top_border"><source>wr inside top border</source></trans-unit>
+    <trans-unit d4:value="1:L" id="wr_italic"><source>wr italic</source></trans-unit>
+    <trans-unit d4:value="32:L" id="wr_justification"><source>wr justification</source></trans-unit>
+    <trans-unit d4:value="41:L" id="wr_left_border"><source>wr left border</source></trans-unit>
+    <trans-unit d4:value="35:L" id="wr_left_margin"><source>wr left margin</source></trans-unit>
+    <trans-unit d4:value="33:L" id="wr_line_spacing"><source>wr line spacing</source></trans-unit>
+    <trans-unit d4:value="14:L" id="wr_links_appearance"><source>wr links appearance</source></trans-unit>
+    <trans-unit d4:value="42:L" id="wr_right_border"><source>wr right border</source></trans-unit>
+    <trans-unit d4:value="37:L" id="wr_right_margin"><source>wr right margin</source></trans-unit>
+    <trans-unit d4:value="2:L" id="wr_shadow"><source>wr shadow</source></trans-unit>
+    <trans-unit d4:value="13:L" id="wr_shadow_color"><source>wr shadow color</source></trans-unit>
+    <trans-unit d4:value="3:L" id="wr_strikethrough"><source>wr strikethrough</source></trans-unit>
+    <trans-unit d4:value="11:L" id="wr_strikethrough_color"><source>wr strikethrough color</source></trans-unit>
+    <trans-unit d4:value="15:L" id="wr_stylesheet_number"><source>wr stylesheet number</source></trans-unit>
+    <trans-unit d4:value="5:L" id="wr_superscript_or_subscript"><source>wr superscript or subscript</source></trans-unit>
+    <trans-unit d4:value="64:L" id="wr_tab"><source>wr tab</source></trans-unit>
+    <trans-unit d4:value="10:L" id="wr_text_back_color"><source>wr text back color</source></trans-unit>
+    <trans-unit d4:value="9:L" id="wr_text_color"><source>wr text color</source></trans-unit>
+    <trans-unit d4:value="46:L" id="wr_top_border"><source>wr top border</source></trans-unit>
+    <trans-unit d4:value="4:L" id="wr_underline"><source>wr underline</source></trans-unit>
+    <trans-unit d4:value="12:L" id="wr_underline_color"><source>wr underline color</source></trans-unit>
+    <trans-unit d4:value="16:L" id="wr_user_property"><source>wr user property</source></trans-unit>
+    <trans-unit d4:value="100:L" id="wr_highlight_color"><source>wr highlight color</source></trans-unit>
+    <trans-unit d4:value="101:L" id="wr_space_before"><source>wr space before</source></trans-unit>
+    <trans-unit d4:value="102:L" id="wr_space_after"><source>wr space after</source></trans-unit>
+    <trans-unit d4:value="103:L" id="wr_outline_level"><source>wr outline level</source></trans-unit>
+    <trans-unit d4:value="104:L" id="wr_keep_with_next"><source>wr keep with next</source></trans-unit>
+    <trans-unit d4:value="105:L" id="wr_keep_lines"><source>wr keep lines</source></trans-unit>
+    <trans-unit d4:value="106:L" id="wr_widow_control"><source>wr widow control</source></trans-unit>
+    <trans-unit d4:value="107:L" id="wr_character_spacing"><source>wr character spacing</source></trans-unit>
+    <trans-unit d4:value="108:L" id="wr_kerning"><source>wr kerning</source></trans-unit>
+    <trans-unit d4:value="109:L" id="wr_ligatures"><source>wr ligatures</source></trans-unit>
+    <trans-unit d4:value="110:L" id="wr_emphasis_mark"><source>wr emphasis mark</source></trans-unit>
+    <trans-unit d4:value="111:L" id="wr_text_orientation"><source>wr text orientation</source></trans-unit>
+    <trans-unit d4:value="112:L" id="wr_tate_chu_yoko"><source>wr tate chu yoko</source></trans-unit>
+    <trans-unit d4:value="113:L" id="wr_text_language"><source>wr text language</source></trans-unit>
+    <trans-unit d4:value="114:L" id="wr_list_level"><source>wr list level</source></trans-unit>
+    <trans-unit d4:value="115:L" id="wr_list_restart"><source>wr list restart</source></trans-unit>
+</group>
+<group restype="x-4DK#" d4:groupName="wr_text_properties_values">
+    <trans-unit d4:value="108:L" id="wr_black_circle_bullet"><source>wr black circle bullet</source></trans-unit>
+    <trans-unit d4:value="110:L" id="wr_black_square_bullet"><source>wr black square bullet</source></trans-unit>
+    <trans-unit d4:value="1:L" id="wr_capitals"><source>wr capitals</source></trans-unit>
+    <trans-unit d4:value="1:L" id="wr_centered"><source>wr centered</source></trans-unit>
+    <trans-unit d4:value="118:L" id="wr_clubs_bullet"><source>wr clubs bullet</source></trans-unit>
+    <trans-unit d4:value="117:L" id="wr_diamonds_bullet"><source>wr diamonds bullet</source></trans-unit>
+    <trans-unit d4:value="3:L" id="wr_double_underline"><source>wr double underline</source></trans-unit>
+    <trans-unit d4:value="3:L" id="wr_full_justified"><source>wr full justified</source></trans-unit>
+    <trans-unit d4:value="4:L" id="wr_hatched_underline"><source>wr hatched underline</source></trans-unit>
+    <trans-unit d4:value="0:L" id="wr_left_justified"><source>wr left justified</source></trans-unit>
+    <trans-unit d4:value="0:L" id="wr_no_bullet"><source>wr no bullet</source></trans-unit>
+    <trans-unit d4:value="0:L" id="wr_no_links_appearance"><source>wr no links appearance</source></trans-unit>
+    <trans-unit d4:value="2:L" id="wr_right_justified"><source>wr right justified</source></trans-unit>
+    <trans-unit d4:value="1:L" id="wr_single_underline"><source>wr single underline</source></trans-unit>
+    <trans-unit d4:value="2:L" id="wr_small_capitals"><source>wr small capitals</source></trans-unit>
+    <trans-unit d4:value="2:L" id="wr_subscript"><source>wr subscript</source></trans-unit>
+    <trans-unit d4:value="1:L" id="wr_superscript"><source>wr superscript</source></trans-unit>
+    <trans-unit d4:value="1:L" id="wr_unvisited_links_appearance"><source>wr unvisited links appearance</source></trans-unit>
+    <trans-unit d4:value="2:L" id="wr_visited_links_appearance"><source>wr visited links appearance</source></trans-unit>
+    <trans-unit d4:value="109:L" id="wr_white_circle_bullet"><source>wr white circle bullet</source></trans-unit>
+    <trans-unit d4:value="111:L" id="wr_white_square_bullet"><source>wr white square bullet</source></trans-unit>
+    <trans-unit d4:value="2:L" id="wr_word_underline"><source>wr word underline</source></trans-unit>
+</group>
+<group restype="x-4DK#" d4:groupName="wr_section_properties">
+    <trans-unit d4:value="1:L" id="wr_section_writing_mode"><source>wr section writing mode</source></trans-unit>
+    <trans-unit d4:value="2:L" id="wr_section_page_width"><source>wr section page width</source></trans-unit>
+    <trans-unit d4:value="3:L" id="wr_section_page_height"><source>wr section page height</source></trans-unit>
+    <trans-unit d4:value="4:L" id="wr_section_top_margin"><source>wr section top margin</source></trans-unit>
+    <trans-unit d4:value="5:L" id="wr_section_bottom_margin"><source>wr section bottom margin</source></trans-unit>
+    <trans-unit d4:value="6:L" id="wr_section_left_margin"><source>wr section left margin</source></trans-unit>
+    <trans-unit d4:value="7:L" id="wr_section_right_margin"><source>wr section right margin</source></trans-unit>
+    <trans-unit d4:value="8:L" id="wr_section_columns"><source>wr section columns</source></trans-unit>
+    <trans-unit d4:value="9:L" id="wr_section_column_spacing"><source>wr section column spacing</source></trans-unit>
+    <trans-unit d4:value="10:L" id="wr_section_column_separator"><source>wr section column separator</source></trans-unit>
+    <trans-unit d4:value="11:L" id="wr_section_first_page_number"><source>wr section first page number</source></trans-unit>
+    <trans-unit d4:value="12:L" id="wr_section_number_format"><source>wr section number format</source></trans-unit>
+    <trans-unit d4:value="13:L" id="wr_section_different_first_page"><source>wr section different first page</source></trans-unit>
+    <trans-unit d4:value="14:L" id="wr_section_different_left_right"><source>wr section different left right</source></trans-unit>
+    <trans-unit d4:value="15:L" id="wr_section_line_grid"><source>wr section line grid</source></trans-unit>
+</group>
+<group restype="x-4DK#" d4:groupName="wr_table_properties">
+    <trans-unit d4:value="1:L" id="wr_table_rows"><source>wr table rows</source></trans-unit>
+    <trans-unit d4:value="2:L" id="wr_table_columns"><source>wr table columns</source></trans-unit>
+    <trans-unit d4:value="3:L" id="wr_table_header_rows"><source>wr table header rows</source></trans-unit>
+    <trans-unit d4:value="4:L" id="wr_table_split_rows"><source>wr table split rows</source></trans-unit>
+    <trans-unit d4:value="5:L" id="wr_table_alignment"><source>wr table alignment</source></trans-unit>
+    <trans-unit d4:value="6:L" id="wr_table_column_width"><source>wr table column width</source></trans-unit>
+    <trans-unit d4:value="7:L" id="wr_table_row_height"><source>wr table row height</source></trans-unit>
+    <trans-unit d4:value="8:L" id="wr_table_row_height_rule"><source>wr table row height rule</source></trans-unit>
+    <trans-unit d4:value="9:L" id="wr_table_vertical_alignment"><source>wr table vertical alignment</source></trans-unit>
+    <trans-unit d4:value="10:L" id="wr_table_shading"><source>wr table shading</source></trans-unit>
+    <trans-unit d4:value="11:L" id="wr_table_cell_top_margin"><source>wr table cell top margin</source></trans-unit>
+    <trans-unit d4:value="12:L" id="wr_table_cell_right_margin"><source>wr table cell right margin</source></trans-unit>
+    <trans-unit d4:value="13:L" id="wr_table_cell_bottom_margin"><source>wr table cell bottom margin</source></trans-unit>
+    <trans-unit d4:value="14:L" id="wr_table_cell_left_margin"><source>wr table cell left margin</source></trans-unit>
+    <trans-unit d4:value="15:L" id="wr_table_border_width"><source>wr table border width</source></trans-unit>
+    <trans-unit d4:value="16:L" id="wr_table_border_color"><source>wr table border color</source></trans-unit>
+    <trans-unit d4:value="17:L" id="wr_table_merge_cells"><source>wr table merge cells</source></trans-unit>
+</group>
+<group restype="x-4DK#" d4:groupName="wr_section_breaks">
+    <trans-unit d4:value="0:L" id="wr_next_page_section"><source>wr next page section</source></trans-unit>
+    <trans-unit d4:value="1:L" id="wr_continuous_section"><source>wr continuous section</source></trans-unit>
+    <trans-unit d4:value="2:L" id="wr_even_page_section"><source>wr even page section</source></trans-unit>
+    <trans-unit d4:value="3:L" id="wr_odd_page_section"><source>wr odd page section</source></trans-unit>
+</group>
+<group restype="x-4DK#" d4:groupName="wr_writing_modes">
+    <trans-unit d4:value="0:L" id="wr_horizontal_writing"><source>wr horizontal writing</source></trans-unit>
+    <trans-unit d4:value="1:L" id="wr_vertical_rl_writing"><source>wr vertical rl writing</source></trans-unit>
+    <trans-unit d4:value="2:L" id="wr_vertical_lr_writing"><source>wr vertical lr writing</source></trans-unit>
+</group>
+</xliff>
