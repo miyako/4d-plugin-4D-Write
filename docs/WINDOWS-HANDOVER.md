@@ -87,14 +87,16 @@ python tools/run_gui_tests.py --engine "C:\Program Files\4D\<version>\4D\4D.exe"
 
 | Command | Expected |
 |:--|:--|
-| `ctest` | `write_tests` (90), `fuzz`, `sources`, `contract`, `dialogs`, `test_methods`, `cli`, `link_closure` |
+| `ctest` | `write_tests` (92), `fuzz`, `sources`, `contract`, `dialogs`, `test_methods`, `cli`, `link_closure` |
 | `run_4d_tests.py test_component_compile` | `PASS`: WriteKit compiles. Run it first: a compiled project cannot load WriteKit before that |
-| `run_4d_tests.py` | One `ok` line for each of 8 tests, then `PASS` |
+| `run_4d_tests.py` | One `ok` line for each of 9 tests, then `PASS` |
 | `run_4d_tests.py test_compile`, then `--compiled` | `PASS` both times. Warnings 533.4 (a parameter left out) are normal |
 | `run_gui_tests.py` | `ok` for `gui_form`, `gui_ime`, `gui_record`, `gui_full`, `gui_print` |
 
+`gui_form` and `gui_ime` have not run on macOS yet either ([STATUS.md](STATUS.md)). If they fail, the test itself can be wrong.
+
 These messages belong to tests and are not errors: `-10508 Project method not found`,
-`1100 No style sheet is called Missing`, `1032 This file does not exist`.
+`1078 No style sheet is called Missing`, `1032 This file does not exist`.
 
 Run one native test with `Write/build/Release/write_tests.exe <name>`. With `WRITE_TEST_OUTPUT=<folder>` the
 tests write their pictures there: `ui-*.png` shows the editor without 4D. Compare them by eye; fonts differ from macOS.
@@ -254,7 +256,7 @@ break, Ctrl+Shift+M shows the menu bar. Check that 4D's menu shortcuts do not ta
 | 4D tests | `../Write-test/Project/Sources/Methods/{test_*,gui_*}` |
 
 `writectl run script.jsonl` runs the same commands outside 4D, and `writectl convert a.docx a.pdf` renders a
-file. If `writectl` works and the plugin does not, look in `plugin`.
+file. `writectl snapshot a.4ww a.png` draws the editor with its menus and panels, without 4D. If `writectl` works and the plugin does not, look in `plugin`.
 
 ## 7. Done means
 
