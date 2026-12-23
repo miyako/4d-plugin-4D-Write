@@ -18,6 +18,7 @@ All 158 commands of 2004 and 15 new ones, the editor, printing, WriteKit, the tu
 | Vertical text in 4D: the arrows with Shift, clicks, typing | `python3 tools/run_gui_tests.py gui_vertical` | pass |
 | The question to save when a `cs.Write.Window` closes: Cancel, Save, Don't Save | `python3 tools/run_gui_tests.py gui_window` | pass |
 | Records, full window and printing in 4D | `python3 tools/run_gui_tests.py gui_record gui_full gui_print` | pass |
+| Tooltips, templates, and printed forms with vertical text, a picture on the page and `PRINT RECORD` | `python3 tools/run_gui_tests.py gui_tooltip gui_template gui_print_vertical gui_print_record` | pass |
 | Pipeline scripts | `python3 tools/run_pipeline_tests.py` | 240 tests pass |
 | The signed macOS package, unpacked, in tool4d | `python3 tools/package_local.py` | signature valid, 32 of 32 tutorial steps |
 
@@ -25,8 +26,7 @@ The package is universal and signed, but **not notarized**: Gatekeeper rejects a
 
 The Windows work was merged on 24 December and all of this ran again on the merged code, except the tutorial in the window. A real drop from another program was not tried on macOS.
 
-> **Test macOS again**: `editor/Input.cpp` changed after that. Page Up and Page Down, there with Option or Shift, stayed where they
-> were when a page held little text; now they go on to the next line. `ui_page_keys_empty_page` covers both sets of keys.
+All twelve window tests ran again on 24 December on commit `eed20c9`, with the change to Page Up and Page Down from the Windows work.
 
 ### Other programs
 
