@@ -1,0 +1,29 @@
+---
+title: Japanese and vertical text
+description: "Vertical pages and sections with ruby, emphasis marks, upright digits, Japanese line-breaking rules and a line grid."
+---
+
+import Figure from '../../../components/Figure.astro';
+
+A document or a single section can run from top to bottom. People edit it like any other text, with an input method that composes in the page.
+
+<Figure name="ja-vertical" eager />
+
+- **Ruby** beside the characters, or above them in horizontal text
+- **Emphasis marks**
+- **Upright digits** in a vertical line
+- **Line breaks** that keep punctuation where it belongs
+- **A line grid** for the page
+
+```4d
+$doc.section.writingMode("vertical-rl")
+$p:=$doc.paragraph("読書会を")
+$p.run("12").set(wr tate chu yoko; 1)
+$p.text("月に開きます。")
+```
+
+<Figure name="vertical" />
+
+The menus, panels and messages are in Japanese when 4D is.
+
+<Figure name="ja-editor" />

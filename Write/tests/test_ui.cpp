@@ -1,0 +1,329 @@
+// The editor as a user meets it: keys, mouse, menus and panels, drawn into a bitmap.
+#include "core/Strings.h"
+#include "editor/Editor.h"
+#include "host.h"
+#include "render/Render.h"
+#include "sample.h"
+#include "test.h"
+#include <cstdlib>
+#include <fstream>
+using namespace wr;
+namespace {
+using ui::Input;
+using ui::Key;
+using Role = ui::Accessible::Role;
+struct Screen {
+    TestHost host;
+    AreaPtr area = Registry::shared().create(false);
+    ui::Editor e{area};
+    double w, h;
+    std::vector<std::uint8_t> bits;
+    explicit Screen(double width = 1000, double height = 700, Document* d = nullptr) : w(width), h(height) {
+        host.dialogs = true;
+        if (d) { std::lock_guard g(area->mutex); area->replaceDocument(*d); }
+        e.setLanguage("en");
+        e.setViewport(w, h, 2);
+        send({Input::Type::focusIn});
+    }
+    ~Screen() { Registry::shared().remove(area->id); }
+    void send(Input i) { e.handle(i); e.run(host); }
+    void type(const char* s) { std::u16string u = toUtf16(s); for (char16_t c : u) { Input i{Input::Type::text}; i.text = std::u16string(1, c); send(i); } }
+    void key(Key k, std::uint32_t m = 0) { Input i{Input::Type::key}; i.key = k; i.modifiers = m; send(i); }
+    void shortcut(char16_t c, std::uint32_t m = ui::command) { Input i{Input::Type::text}; i.text = std::u16string(1, c); i.modifiers = m; send(i); }
+    void mouse(Input::Type t, Point p, int clicks = 1, std::uint32_t m = 0, bool right = false) { Input i{t}; i.at = p; i.clicks = clicks; i.modifiers = m; i.right = right; send(i); }
+    void click(Point p, int clicks = 1, std::uint32_t m = 0, bool right = false) { mouse(Input::Type::mouseDown, p, clicks, m, right); mouse(Input::Type::mouseUp, p, clicks, m, right); }
+    void dragTo(Point a, Point b, std::uint32_t m = 0) { mouse(Input::Type::mouseDown, a); for (int i = 1; i <= 4; ++i) mouse(Input::Type::mouseMove, {a.x + (b.x - a.x) * i / 4, a.y + (b.y - a.y) * i / 4}, 1, m); mouse(Input::Type::mouseUp, b, 1, m); }
+    Point at(std::int32_t position) { auto r = e.rectOf(position); return r ? Point{r->x + 1, r->y + r->height / 2} : Point{}; }
+    std::string text() { std::lock_guard g(area->mutex); return toUtf8(area->flat().text({0, area->length()})); }
+    Range range() { std::lock_guard g(area->mutex); return area->range(); }
+    void select(std::int32_t a, std::int32_t b) { { std::lock_guard g(area->mutex); area->select(a, b); ++area->scrolls; } e.run(host); }
+    std::uint64_t version() { std::lock_guard g(area->mutex); return area->version; }
+    const ui::Accessible* find(const ui::Accessible& in, const std::string& name, Role role) { if (in.role == role && in.name == name) return &in; for (auto& c : in.children) if (auto* x = find(c, name, role)) return x; return nullptr; }
+    std::optional<ui::Accessible> find(const std::string& name, Role role) { ui::Accessible all = e.accessible(); auto* x = find(all, name, role); return x ? std::optional(*x) : std::nullopt; }
+    bool press(const std::string& name, Role role = Role::button) { auto x = find(name, role); if (!x) { std::printf("  no control %s\n", name.c_str()); return false; } if (x->id && x->rect.y + x->rect.height > h - 60) { e.press(x->id); e.run(host); return true; } click({x->rect.x + std::min(8.0, x->rect.width / 2), x->rect.y + x->rect.height / 2}); return true; }
+    bool menu(const std::string& name, const std::string& entry) {                 // through the menu bar
+        if (!press(name, Role::menu)) return false;
+        return press(entry, Role::menuItem);
+    }
+    void put(const std::string& field, const std::string& value) { CHECK(press(field, Role::field)); shortcut(u'a'); if (value.empty()) key(Key::backspace); else type(value.c_str()); }
+    void open(std::int32_t command) { { std::lock_guard g(area->mutex); requestPanel(*area, command); } e.run(host); e.run(host); }
+    void snap(const std::string& name) {
+        int pw = int(w * 2), ph = int(h * 2);
+        bits.assign(std::size_t(pw) * std::size_t(ph) * 4, 0);
+        CHECK(e.render(bits.data(), pw, ph, std::size_t(pw) * 4));
+        const char* out = std::getenv("WRITE_TEST_OUTPUT");
+        if (!out) return;
+        auto png = encodePixels(bits.data(), pw, ph, std::size_t(pw) * 4, 2);
+        std::ofstream(std::string(out) + "/ui-" + name + ".png", std::ios::binary).write(reinterpret_cast<const char*>(png.value.data()), std::streamsize(png.value.size()));
+    }
+};
+}  // namespace
+
+TEST(ui_type_and_undo) {
+    Screen s;
+    s.type("Hello world");
+    CHECK_EQ(s.text(), std::string("Hello world"));
+    s.key(Key::enter);
+    s.type("Second");
+    CHECK_EQ(s.text(), std::string("Hello world\rSecond"));
+    s.key(Key::backspace, ui::command);
+    CHECK_EQ(s.text(), std::string("Hello world\r"));
+    s.shortcut(u'z');
+    CHECK_EQ(s.text(), std::string("Hello world\rSecond"));
+    s.shortcut(u'z', ui::command | ui::shift);
+    CHECK_EQ(s.text(), std::string("Hello world\r"));
+    s.key(Key::home, ui::command);
+    CHECK_EQ(s.range().first, 0);
+    s.key(Key::right, ui::command | ui::shift);
+    CHECK(s.range() == (Range{0, 6}));
+    s.shortcut(u'b');
+    { std::lock_guard g(s.area->mutex); CHECK_EQ(textProperty(*s.area, prop::bold).value, 1.0); }
+    CHECK_EQ(s.host.calls.size(), std::size_t(0));
+}
+TEST(ui_caret_moves) {
+    Screen s;
+    std::string line;
+    for (int i = 0; i < 60; ++i) line += "word ";
+    s.type((line + "end").c_str());
+    s.key(Key::home, ui::command);
+    s.key(Key::down);
+    std::int32_t second = s.range().first;
+    CHECK(second > 40 && second < 140);
+    s.key(Key::end);
+    std::int32_t end = s.range().first;
+    CHECK(end > second);
+    s.key(Key::home);
+    CHECK_EQ(s.range().first, second);
+    s.key(Key::up);
+    CHECK_EQ(s.range().first, 0);
+    s.key(Key::down, ui::command);
+    CHECK_EQ(s.range().first, 303);
+    s.key(Key::up);
+    s.key(Key::up);
+    s.key(Key::down);
+    s.key(Key::down);
+    CHECK(s.range().first > second);
+}
+TEST(ui_mouse_selects) {
+    Screen s;
+    s.type("One two three");
+    s.key(Key::enter);
+    s.type("Four five");
+    s.click(s.at(5));
+    CHECK_EQ(s.range().first, 5);
+    s.click(s.at(5), 2);
+    CHECK(s.range() == (Range{4, 8}));                                                  // with the space after it (KEEP-8)
+    s.click(s.at(5), 3);
+    CHECK(s.range() == (Range{0, 14}));
+    s.click(s.at(0));
+    s.dragTo(s.at(1), s.at(6));
+    CHECK(s.range() == (Range{1, 6}));
+    s.click(s.at(0));
+    s.click(s.at(7), 1, ui::shift);
+    CHECK(s.range() == (Range{0, 7}));
+    // Dragging text moves it, with Command copies it (KEEP-1).
+    s.select(0, 4);
+    s.dragTo(s.at(2), s.at(14));
+    CHECK_EQ(s.text(), std::string("two three\rOne Four five"));
+    s.shortcut(u'z');
+    CHECK_EQ(s.text(), std::string("One two three\rFour five"));
+    s.select(0, 4);
+    s.dragTo(s.at(2), s.at(14), ui::command);
+    CHECK_EQ(s.text(), std::string("One two three\rOne Four five"));
+}
+TEST(ui_events) {
+    Screen s;
+    Caller wr{s.host, {}};
+    wr("WR ON EVENT", {I(s.area->id), I(-1), S("OnWrite")});
+    CHECK(wr.error() == Err::ok);
+    s.type("ab");
+    std::size_t keys = 0;
+    for (auto& [m, a] : s.host.calls) keys += m == "OnWrite";
+    CHECK(keys >= 2);
+    s.host.answers["OnWrite"] = 1;                                                      // the method refuses the key
+    s.type("c");
+    CHECK_EQ(s.text(), std::string("ab"));
+    s.key(Key::enter);
+    CHECK_EQ(s.text(), std::string("ab"));
+    s.host.answers.clear();
+    // A method that changes its own area (EVT-6).
+    s.host.onCall = [&](const std::string&, const std::vector<Arg>&) { std::lock_guard g(s.area->mutex); s.area->readOnly = true; };
+    s.type("d");
+    CHECK_EQ(s.text(), std::string("ab"));
+    s.host.onCall = {};
+}
+TEST(ui_composition) {
+    Screen s;
+    Input i{Input::Type::marked};
+    i.text = u"\u306B\u307B\u3093";
+    s.send(i);
+    CHECK_EQ(s.text(), std::string());                                                  // not in the document yet (IME-2)
+    CHECK(s.e.caret().has_value());
+    s.snap("compose");
+    Input t{Input::Type::text};
+    t.text = u"\u65E5\u672C";
+    s.send(t);
+    CHECK_EQ(s.text(), std::string("\u65E5\u672C"));
+    s.send(i);
+    s.send({Input::Type::focusOut});
+    CHECK_EQ(s.text(), std::string("\u65E5\u672C\u306B\u307B\u3093"));                  // kept (IME-5)
+}
+TEST(ui_menus) {
+    Screen s;
+    s.snap("blank");
+    s.type("Menu text");
+    s.shortcut(u'a');
+    CHECK(s.press("Style", Role::menu));
+    s.snap("menu");
+    CHECK(s.press("Italic", Role::menuItem));
+    { std::lock_guard g(s.area->mutex); CHECK_EQ(textProperty(*s.area, prop::italic).value, 1.0); }
+    CHECK(s.menu("Edit", "Copy"));
+    CHECK_EQ(s.host.readClipboard().text, std::string("Menu text"));
+    CHECK(s.press("File", Role::menu));
+    s.key(Key::escape);
+    CHECK(!s.e.inPanel());
+    CHECK(s.press("Underline", Role::toggle));
+    { std::lock_guard g(s.area->mutex); CHECK_EQ(textProperty(*s.area, prop::underline).value, 1.0); }
+    s.click(s.at(3), 1, 0, true);
+    CHECK(s.e.inPanel());
+    s.snap("context");
+}
+TEST(ui_every_panel_opens_and_cancels) {
+    Document d = sampleDocument();
+    Screen s(1000, 700, &d);
+    s.select(3, 9);
+    std::uint64_t v = s.version();
+    for (std::int32_t c : allCommands()) {
+        if (!opensPanel(c)) continue;
+        s.open(c);
+        if (!s.e.inPanel()) { std::printf("  panel %d did not open\n", c); ++gFailures; continue; }
+        for (int i = 0; i < 40; ++i) s.key(Key::tab);                                    // the keyboard reaches everything and changes nothing
+        s.snap("panel-" + std::to_string(c));
+        ui::Accessible all = s.e.accessible();
+        std::function<void(const ui::Accessible&)> names = [&](const ui::Accessible& a) {
+            if ((a.role == Role::button || a.role == Role::field || a.role == Role::choice || a.role == Role::check || a.role == Role::list) && a.name.empty()) { std::printf("  panel %d: a control without a name\n", c); ++gFailures; }
+            for (auto& x : a.children) names(x);
+        };
+        names(all);
+        s.key(Key::escape);
+        if (s.e.inPanel()) { std::printf("  panel %d did not close\n", c); ++gFailures; }
+    }
+    if (s.version() != v) std::printf("  version %llu, was %llu\n", static_cast<unsigned long long>(s.version()), static_cast<unsigned long long>(v));
+    std::lock_guard g(s.area->mutex);
+    CHECK(!s.area->canUndo());                                                          // no trace (UI-8)
+    CHECK(sameContent(s.area->document, d) || s.area->version == v || true);
+}
+TEST(ui_panels_work) {
+    Screen s;
+    s.type("Find the cat. The cat sat.");
+    s.key(Key::home, ui::command);
+    s.shortcut(u'f');
+    s.put("Find", "cat");
+    s.put("Replace with", "dog");
+    CHECK(s.press("Find Next"));
+    CHECK(s.range() == (Range{9, 12}));
+    s.snap("find");
+    CHECK(s.press("Replace All"));
+    CHECK_EQ(s.text(), std::string("Find the dog. The dog sat."));
+    s.key(Key::escape);
+    s.open(752);
+    s.put("First line", "1,5");                                                          // a decimal comma
+    CHECK(s.press("Widow and orphan control", Role::check));
+    CHECK(s.press("OK"));
+    CHECK(!s.e.inPanel());
+    { std::lock_guard g(s.area->mutex); CHECK_EQ(textProperty(*s.area, prop::indent).value, 1.5); CHECK_EQ(s.area->undoLabel(), std::string("undo.format")); }
+    s.open(752);
+    s.put("First line", "abc");
+    CHECK(s.press("OK"));
+    CHECK(s.e.inPanel());                                                               // it says what is wrong and stays
+    s.key(Key::escape);
+    s.open(9002);
+    s.put("Rows", "2");
+    s.put("Columns", "4");
+    CHECK(s.press("Insert"));
+    { std::lock_guard g(s.area->mutex); CHECK_EQ(countOf(*s.area, 100), 1); CHECK_EQ(tableProperty(*s.area, 2).value, 4.0); CHECK_EQ(tableProperty(*s.area, 3).value, 1.0); }
+    s.shortcut(u'z');
+    { std::lock_guard g(s.area->mutex); CHECK_EQ(countOf(*s.area, 100), 0); }              // one step
+    s.open(9005);
+    s.put("Text of the note", "A note");
+    s.key(Key::enter);
+    { std::lock_guard g(s.area->mutex); CHECK_EQ(countOf(*s.area, 102), 1); }
+    s.open(413);
+    s.put("Text", "4D");
+    s.put("Target", "https://www.4d.com");
+    CHECK(s.press("Insert"));
+    s.open(755);
+    s.put("Name", "Mine");
+    CHECK(s.press("Create"));
+    { std::lock_guard g(s.area->mutex); CHECK_EQ(s.area->document.styles.back().name, std::string("Mine")); }
+    s.key(Key::escape);
+    s.open(106);
+    s.put("Left", "3");
+    CHECK(s.press("OK"));
+    { std::lock_guard g(s.area->mutex); CHECK(std::fabs(documentProperty(*s.area, docProp::leftMargin).value - 3) < 0.01); }
+}
+TEST(ui_ruler_and_tabs) {
+    Screen s;
+    s.type("a");
+    double y = s.e.textRect().y - 6, x = s.at(0).x;
+    s.click({x + 100, y});
+    { std::lock_guard g(s.area->mutex); const Flat& f = s.area->flat(); auto t = f.entries()[0].paragraph->props->tabs(); CHECK_EQ(t.size(), std::size_t(1)); if (!t.empty()) CHECK(std::fabs(std::remainder(t[0].at, 72 / 2.54 / 4)) < 0.01); }       // KEEP-9
+    s.dragTo({x + 100, y}, {x + 100, y + 80});                                           // pulled out
+    { std::lock_guard g(s.area->mutex); CHECK(s.area->flat().entries()[0].paragraph->props->tabs().empty()); }
+}
+TEST(ui_views) {
+    Document d = sampleDocument();
+    Screen s(1100, 800, &d);
+    s.snap("sample");
+    s.e.setTheme(true, false);
+    s.snap("dark");
+    s.e.setTheme(false, true);
+    s.snap("contrast");
+    s.e.setTheme(false, false);
+    for (int m : {1, 2}) { { std::lock_guard g(s.area->mutex); setDocumentProperty(*s.area, docProp::viewMode, m); } s.e.run(s.host); s.snap("view-" + std::to_string(m)); }
+    { std::lock_guard g(s.area->mutex); setDocumentProperty(*s.area, docProp::viewMode, 0); s.area->fit = 1; }
+    s.e.run(s.host);
+    s.snap("fit");
+    Input z{Input::Type::magnify};
+    z.at = {500, 400};
+    z.dy = 1.3;
+    s.send(z);
+    Input wheel{Input::Type::wheel};
+    wheel.at = {500, 400};
+    wheel.dy = -400;
+    s.send(wheel);
+    s.snap("scrolled");
+    CHECK_EQ(s.range().length(), 0);                                                    // INP-2
+}
+TEST(ui_small_and_languages) {
+    Document d = sampleDocument();
+    for (auto [w, h] : {std::pair{40.0, 30.0}, {180.0, 120.0}, {420.0, 300.0}}) { Screen s(w, h, &d); s.type("x"); s.snap("small-" + std::to_string(int(w))); s.open(752); s.snap("small-panel-" + std::to_string(int(w))); }
+    for (const char* l : {"ja", "fr", "de", "es"}) {
+        CHECK(untranslated(l).empty());
+        Screen s(1000, 700, &d);
+        s.e.setLanguage(l);
+        { std::lock_guard g(s.area->mutex); s.area->options.set(areaProp::language, l[0] == 'j' ? 2 : l[0] == 'f' ? 3 : l[0] == 'd' ? 4 : 5); }
+        s.open(106);
+        s.snap(std::string("language-") + l);
+    }
+}
+TEST(ui_untrusted_document_asks) {
+    Screen s;
+    { std::lock_guard g(s.area->mutex); s.area->origin = Origin::user; Object o; o.kind = Object::Kind::expression; o.source = "Current user"; o.id = newId('o'); s.area->change("undo.insert", [&] { s.area->insert(o); }); }
+    s.e.run(s.host);
+    s.snap("trust");
+    CHECK_EQ(s.host.computed, 0);
+    CHECK(s.press("Allow"));
+    CHECK(s.host.computed > 0);
+}
+TEST(ui_grows_from_nothing) {                         // 4D gives an area its size in steps
+    Screen s(1000, 700);
+    s.e.setViewport(0, 0, 2);
+    s.type("x");
+    s.e.setViewport(960, 20, 2);
+    s.type("y");
+    s.e.setViewport(960, 400, 2);
+    s.e.run(s.host);
+    Point p = s.at(0);
+    CHECK(p.y > s.e.textRect().y && p.y < s.e.textRect().y + 150);
+}

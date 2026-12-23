@@ -19,7 +19,8 @@ jobs:
         include:
           - os: macos-latest
           - os: windows-latest
-    runs-on: ${{ matrix.os }}
+    # Build alone may use another Mac, named by a repository variable; pushes and pull requests never do.
+    runs-on: ${{ matrix.os == 'macos-latest' && github.workflow == 'Build' && github.event_name == 'workflow_dispatch' && vars.MACOS_RELEASE_RUNNER || matrix.os }}
 @@IF:VCPKG@@
     # A cold static vcpkg build can take hours; the binary cache makes reruns fast.
     timeout-minutes: 360
@@ -117,6 +118,11 @@ jobs:
         with:
           project: @@TEST_PROJECT@@
           startup_method: @@STARTUP_METHOD@@
+@@IF:COMPONENTS@@
+      - name: Compile components (macOS)
+        if: runner.os == 'macOS'
+        run: python3 scripts/package.py compile-components --tool4d .local-tools/tool4d.app/Contents/MacOS/tool4d
+@@ENDIF:COMPONENTS@@
       - name: Stage tested native input (macOS)
         if: runner.os == 'macOS'
         run: python3 scripts/package.py stage --platform macos --output .package-inputs
@@ -135,7 +141,7 @@ jobs:
           retention-days: 2
   package-layout:
     needs: test
-    runs-on: macos-latest
+    runs-on: ${{ github.workflow == 'Build' && github.event_name == 'workflow_dispatch' && vars.MACOS_RELEASE_RUNNER || 'macos-latest' }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -157,6 +163,9 @@ jobs:
           set -euo pipefail
           python3 scripts/package.py assemble --inputs .package-inputs --output .package-validation
           # This ad-hoc seal is test-only; production requires Developer ID.
+          # Libraries first, as in sign-package.sh: a bundle with an unsigned library fails verification.
+          python3 scripts/package.py signable-libraries --payload .package-validation/payload |
+            while IFS= read -r -d '' library; do codesign --force --sign - "$library"; done
           codesign --force --sign - ".package-validation/payload/@@PRODUCT@@.bundle"
           codesign --verify --strict ".package-validation/payload/@@PRODUCT@@.bundle"
           python3 scripts/package.py inventory --payload .package-validation/payload --output .package-validation/payload/PROVENANCE.json

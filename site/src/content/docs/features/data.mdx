@@ -1,0 +1,40 @@
+---
+title: Letters from records
+description: "Put fields and expressions in the text, merge a collection or a selection, and keep a document in each record."
+---
+
+import Figure from '../../../components/Figure.astro';
+
+Insert a field or any 4D expression in the text, with a display format. The document shows its value, or its name while you write.
+
+<Figure name="en-menu" />
+
+## One letter for each person
+
+Give WriteKit a collection. Each object becomes a document, and its attributes fill the text.
+
+```4d
+$letter:=cs.Write.Document.new()
+$letter.paragraph("Dear ").expression("member.name").text(",")
+$letter.paragraph("You borrowed ").expression("books").text(" books.")
+$letter.merge($members; {folder: $folder; name: "id"; extension: ".pdf"})
+$letter.close()
+```
+
+`WR PRINT MERGE` does it with a selection of records, for the printer.
+
+## Values that stay
+
+Freeze the references when a letter goes out. Its text then stays as it was sent, whatever happens to the record.
+
+## A document in each record
+
+Name an area after a BLOB field, with an underscore at the end. The document loads and saves with the record, without code.
+
+## Who may run code
+
+A document can hold 4D expressions. When someone opens a file from the menu, its expressions run only after that person allows it. A file that your code opens may run them, unless you forbid it:
+
+```4d
+$doc.open($file; {trust: False})
+```

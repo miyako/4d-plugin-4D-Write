@@ -1,0 +1,11 @@
+node_modules/
+dist/
+.astro/
+# Written by scripts/sync-content.mjs from the repository on every build
+src/generated/
+src/content/docs/docs/manual/
+src/content/docs/docs/migration/
+src/content/docs/docs/reference/
+src/content/docs/docs/tutorial-project.md
+public/downloads/
+public/docs/

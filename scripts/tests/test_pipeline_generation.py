@@ -409,6 +409,83 @@ class PipelineGenerationTests(unittest.TestCase):
             with self.subTest(value=value), self.assertRaises(ValueError):
                 generator.render({**self.config, "consumer_workflows": value}, root=self.fixture)
 
+    def test_bundle_resources_ship_unconverted(self):
+        config = {**self.config, "bundle_resources": ["Internal Components", "dialogs"]}
+        files = generator.render(config, root=self.fixture)
+        self.assertEqual(json.loads(files[".github/plugin-pipeline.json"])["bundle_resources"],
+                         ["Internal Components", "dialogs"])
+        attributes = files[".gitattributes"].decode().splitlines()
+        source = config["source_dir"]
+        self.assertIn(f"{source}/resources/Internal[[:space:]]Components/** -text", attributes)
+        self.assertIn(f"{source}/resources/dialogs/** -text", attributes)
+        self.assertFalse([line for line in generator.render(self.config, root=self.fixture)[
+            ".gitattributes"].decode().splitlines() if "/resources/" in line])
+
+    def test_invalid_bundle_resources_rejected(self):
+        for value in (None, "dialogs", ["a/b"], ["../up"], ["b", "a"], ["a", "a"],
+                      ["manifest.json"], ["trailing."], [".hidden"], [1]):
+            with self.subTest(value=value), self.assertRaisesRegex(ValueError, "bundle_resources|schema-1"):
+                generator.render({**self.config, "bundle_resources": value}, root=self.fixture)
+
+    def test_bundle_libraries_need_a_declared_component(self):
+        dependencies = {
+            "profile": "static", "windows": "none", "notices_dir": "THIRD-PARTY-NOTICES",
+            "allowed_licenses": ["MIT"], "copyleft_acknowledged": [],
+            "components": {"helper": {"license": "MIT", "notice": "helper.txt", "platforms": ["macos", "windows"]}}}
+        entry = {"component": "helper", "macos": {"name": "libhelper.dylib", "sha256": "a" * 64},
+                 "windows": {"name": "helper.dll", "sha256": "b" * 64}}
+        config = {**self.config, "dependencies": dependencies, "bundle_libraries": [entry]}
+        files = generator.render(config, root=self.fixture)
+        self.assertEqual(json.loads(files[".github/plugin-pipeline.json"])["bundle_libraries"], [entry])
+        for value in (None, "helper", [1], [entry, entry], [{**entry, "component": "other"}],
+                      [{"component": "helper", "macos": entry["macos"]}],
+                      [{**entry, "windows": {"name": "helper.exe", "sha256": "b" * 64}}],
+                      [{**entry, "macos": {"name": "libhelper.dylib", "sha256": "A" * 64}}]):
+            with self.subTest(value=value), self.assertRaisesRegex(ValueError, "bundle_libraries"):
+                generator.render({**config, "bundle_libraries": value}, root=self.fixture)
+        with self.assertRaisesRegex(ValueError, "bundle_libraries"):
+            generator.render({**config, "dependencies": []}, root=self.fixture)
+
+    def test_only_build_may_use_another_mac(self):
+        files = generator.render(self.config, root=self.fixture)
+        test = files[".github/workflows/test.yml"].decode()
+        release = files[".github/workflows/release.yml"].decode()
+        guard = ("github.workflow == 'Build' && github.event_name == 'workflow_dispatch'"
+                 " && vars.MACOS_RELEASE_RUNNER || ")
+        self.assertIn("runs-on: ${{ matrix.os == 'macos-latest' && " + guard + "matrix.os }}", test)
+        self.assertIn("runs-on: ${{ " + guard + "'macos-latest' }}", test)
+        self.assertEqual(test.count("vars.MACOS_RELEASE_RUNNER"), 2)
+        self.assertEqual(release.count("runs-on: ${{ vars.MACOS_RELEASE_RUNNER || 'macos-latest' }}"), 2)
+        self.assertEqual(release.count("vars.MACOS_RELEASE_RUNNER"), 2)
+        self.assertIn("name: Build\n", release)
+        self.assertNotIn("pull_request", release)
+
+    def test_layout_job_seals_libraries_before_the_bundle(self):
+        workflow = generator.render(self.config, root=self.fixture)[".github/workflows/test.yml"].decode()
+        self.assertLess(workflow.index("package.py assemble"), workflow.index("package.py signable-libraries"))
+        self.assertLess(workflow.index("package.py signable-libraries"), workflow.index("codesign --force --sign - \".package"))
+
+    def test_components_compile_and_ignore_outputs(self):
+        config = {**self.config, "components": ["Component/Kit"]}
+        files = generator.render(config, root=self.fixture)
+        workflow = files[".github/workflows/test.yml"].decode()
+        self.assertIn("python3 scripts/package.py compile-components --tool4d "
+                      ".local-tools/tool4d.app/Contents/MacOS/tool4d", workflow)
+        self.assertLess(workflow.index("compile-components"), workflow.index("Stage tested native input (macOS)"))
+        ignored = files[".gitignore"].decode().splitlines()
+        for line in ("/Component/Kit/Plugins/", "/Component/Kit/Libraries/", "/Component/Kit/Project/DerivedData/",
+                     "/Component/Kit/Resources/en.lproj/syntaxEN.json"):
+            self.assertIn(line, ignored)
+        plain = generator.render(self.config, root=self.fixture)
+        self.assertNotIn("compile-components", plain[".github/workflows/test.yml"].decode())
+        self.assertNotIn("Component/", plain[".gitignore"].decode())
+
+    def test_invalid_components_rejected(self):
+        for value in (None, "Component/Kit", ["../Kit"], ["b/Kit", "a/Kit"], ["a/Kit", "b/kit"],
+                      [".hidden/Kit"], ["x/1Kit"], ["a/Kit", "a/Kit"], [1]):
+            with self.subTest(value=value), self.assertRaisesRegex(ValueError, "components|schema-1"):
+                generator.render({**self.config, "components": value}, root=self.fixture)
+
     def test_symlinks_refused(self):
         self.output.mkdir()
         (self.output / "scripts").symlink_to(self.fixture / "scripts", target_is_directory=True)

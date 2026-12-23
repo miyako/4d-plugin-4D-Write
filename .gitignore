@@ -11,3 +11,36 @@ example/.vs/*
 example/example/x64/*
 **/__pycache__/
 references/*
+Write/Write-test/Data/
+Write/Write-test/Libraries/
+Write/Write-test/Project/DerivedData/
+Write/Write-test/userPreferences.*/
+Write/Write-test/Logs/
+Write/cmake-build*/
+/.pipeline-test-*/
+docs/brochure/.build/
+/Write/build/
+/Write/Write-test/Plugins/
+/Write/build-*/
+# BEGIN 4D PLUGIN PIPELINE (managed)
+/Write/build/
+/Write/Write-test/Plugins/
+/.local-tools/
+/.package-inputs/
+/.package-validation/
+/.release-package/
+/.signed-distribution/
+/.signed-extracted/
+/.central-signing/
+/.publish-extracted/
+/.draft-upload-check/
+/.draft-extracted/
+/.release-notes
+__pycache__/
+/Component/WriteKit/Plugins/
+/Component/WriteKit/Libraries/
+/Component/WriteKit/Project/DerivedData/
+/Component/WriteKit/Resources/en.lproj/syntaxEN.json
+/Component/WriteKit/userPreferences.*/
+/Component/WriteKit/Logs/
+# END 4D PLUGIN PIPELINE (managed)

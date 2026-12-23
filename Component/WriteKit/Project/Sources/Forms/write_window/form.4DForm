@@ -1,0 +1,40 @@
+{
+	"$4d": {
+		"version": "1",
+		"kind": "form"
+	},
+	"destination": "detailScreen",
+	"windowSizingX": "variable",
+	"windowSizingY": "variable",
+	"windowMinWidth": 320,
+	"windowMinHeight": 240,
+	"width": 900,
+	"height": 640,
+	"events": [
+		"onLoad",
+		"onCloseBox"
+	],
+	"pages": [
+		null,
+		{
+			"objects": {
+				"wr_window": {
+					"type": "plugin",
+					"left": 0,
+					"top": 0,
+					"width": 900,
+					"height": 640,
+					"sizingX": "grow",
+					"sizingY": "grow",
+					"pluginAreaKind": "%4D Write",
+					"focusable": true,
+					"borderStyle": "none",
+					"events": [
+						"onPluginArea"
+					]
+				}
+			}
+		}
+	],
+	"method": "method.4dm"
+}

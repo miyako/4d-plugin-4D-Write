@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE base SYSTEM "http://www.4d.com/dtd/2007/base.dtd" >
+<base name="WriteKit" uuid="878BA62433B0461BA682DD15EC4F38AC" collation_locale="en">
+	<schema name="DEFAULT_SCHEMA"/>
+</base>

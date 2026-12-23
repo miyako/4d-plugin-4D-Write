@@ -15,6 +15,7 @@ import re
 import shutil
 import struct
 import subprocess
+import zipfile
 import sys
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -83,7 +84,24 @@ def config():
               "release_branch", "signing_environment", "profile", "signing_policy",
               "native_tests", "dependencies"}
     require(isinstance(data, dict) and fields.issubset(data)
-            and not set(data) - fields - {"consumer_workflows"}, "Invalid pipeline config fields")
+            and not set(data) - fields - {"consumer_workflows", "bundle_resources", "bundle_libraries",
+                                   "components"},
+            "Invalid pipeline config fields")
+    components = data.get("components", [])
+    require(isinstance(components, list)
+            and all(isinstance(path, str) and COMPONENT_PATH.fullmatch(path)
+                    and COMPONENT_NAME.fullmatch(PurePosixPath(path).name)
+                    and not any(part.startswith((".", "-")) for part in path.split("/"))
+                    for path in components)
+            and components == sorted(set(components))
+            and len({PurePosixPath(path).name.casefold() for path in components}) == len(components),
+            "Invalid components")
+    resources = data.get("bundle_resources", [])
+    require(isinstance(resources, list)
+            and all(isinstance(name, str) and BUNDLE_RESOURCE.fullmatch(name)
+                    and not name.endswith((".", " ")) and name not in RESERVED_RESOURCES
+                    for name in resources)
+            and resources == sorted(set(resources)), "Invalid bundle_resources")
     consumer = data.get("consumer_workflows", [])
     require(isinstance(consumer, list)
             and all(isinstance(name, str) and re.fullmatch(r"[a-z][a-z0-9_-]*\.ya?ml", name)
@@ -125,7 +143,300 @@ def config():
     require(build != project and build not in project.parents and project not in build.parents,
             "build_dir must not overlap test_project")
     validate_dependencies(data)
+    validate_bundle_libraries(data)
     return data
+
+
+# Optional bundle_resources: sorted unique names of committed directories
+# <source_dir>/resources/<name> shipped as <bundle>/Contents/Resources/<name> on both platforms,
+# byte for byte. Mirrors generate_plugin_pipeline.validate_config.
+BUNDLE_RESOURCE = re.compile(r"[A-Za-z0-9][A-Za-z0-9 _.-]{0,63}")
+RESERVED_RESOURCES = {"manifest.json", "constants.xlf"}
+# 4D writes a project's DerivedData cache into a component it opens (as the 4D integration test
+# does in the test bundle). It is never staged: the payload holds the committed files only.
+DERIVED_DATA = re.compile(r"(?:.*/)?Project/DerivedData(?:/.*)?")
+
+
+# Optional bundle_libraries: prebuilt shared libraries that the plugin loads at run time from its
+# own bundle, never links. Each names a declared third-party component and, for each of that
+# component's platforms, the file name and the SHA-256 the build must have fetched. They ship as
+# Contents/Frameworks/<name>.dylib (Developer ID signed before the bundle) and
+# Contents/Windows64/<name>.dll. Mirrors generate_plugin_pipeline.validate_bundle_libraries.
+BUNDLE_LIBRARY = {"macos": re.compile(r"[A-Za-z0-9][A-Za-z0-9_-]{0,63}\.dylib"),
+                  "windows": re.compile(r"[A-Za-z0-9][A-Za-z0-9_-]{0,63}\.dll")}
+BUNDLE_LIBRARY_FOLDER = {"macos": "Frameworks", "windows": "Windows64"}
+
+
+def validate_bundle_libraries(data):
+    libraries = data.get("bundle_libraries", [])
+    require(isinstance(libraries, list)
+            and all(isinstance(item, dict) and isinstance(item.get("component"), str)
+                    for item in libraries), "Invalid bundle_libraries")
+    names = [item["component"] for item in libraries]
+    require(names == sorted(set(names)), "bundle_libraries must have sorted unique components")
+    declared = data["dependencies"]["components"] if isinstance(data["dependencies"], dict) else {}
+    seen = set()
+    for item in libraries:
+        require(item["component"] in declared,
+                f"bundle_libraries needs a declared dependency component: {item['component']}")
+        platforms = set(item) - {"component"}
+        require(platforms and platforms == set(declared[item["component"]]["platforms"]),
+                f"bundle_libraries platforms differ from the component's: {item['component']}")
+        for platform in platforms:
+            entry = item[platform]
+            require(isinstance(entry, dict) and set(entry) == {"name", "sha256"}
+                    and isinstance(entry["name"], str) and isinstance(entry["sha256"], str)
+                    and BUNDLE_LIBRARY[platform].fullmatch(entry["name"])
+                    and re.fullmatch(r"[0-9a-f]{64}", entry["sha256"])
+                    and (platform, entry["name"].casefold()) not in seen,
+                    f"Invalid {platform} entry in bundle_libraries: {item['component']}")
+            seen.add((platform, entry["name"].casefold()))
+
+
+def bundle_libraries(platform):
+    """{payload key: pinned SHA-256} of the platform's libraries."""
+    settings = config()
+    return {f'{settings["product"]}.bundle/Contents/{BUNDLE_LIBRARY_FOLDER[platform]}/{item[platform]["name"]}':
+            item[platform]["sha256"]
+            for item in settings.get("bundle_libraries", []) if platform in item}
+
+
+def validate_bundle_library_inputs(paths, platform):
+    """The unsigned libraries, {payload key: path}, are the pinned ones and need only the system."""
+    for key, digest in bundle_libraries(platform).items():
+        path = paths[key]
+        require(hashlib.sha256(path.read_bytes()).hexdigest() == digest,
+                f"Bundle library differs from its pinned SHA-256: {key}")
+        if platform == "windows":
+            validate_pe(path)
+        elif sys.platform == "darwin":
+            validate_macos(path, library=True)
+
+
+# Optional components: sorted unique repository paths of 4D component projects
+# (<path>/Project/<name>.4DProject). Each ships compiled beside the plugin as <name>.4dbase:
+# <name>.4DZ (the project with compiled code, no sources), Libraries/lib4d-arm64.dylib (Apple
+# silicon code, signed with the plugin), the committed Resources/ and Documentation/, and the
+# generated Resources/en.lproj/syntaxEN.json. Compiled on macOS by compile-components (Intel
+# code runs on Intel Macs and Windows). Mirrors generate_plugin_pipeline.validate_config.
+COMPONENT_PATH = re.compile(r"[A-Za-z0-9][A-Za-z0-9_-]*(?:/[A-Za-z0-9][A-Za-z0-9_.-]*)*")
+COMPONENT_NAME = re.compile(r"[A-Za-z][A-Za-z0-9_-]{0,63}")
+COMPONENT_LIBRARY = "Libraries/lib4d-arm64.dylib"
+COMPONENT_SYNTAX = "Resources/en.lproj/syntaxEN.json"
+COMPONENT_TARGETS = ["x86_64_generic", "arm64_macOS_lib"]
+COMPILER_METHOD = """//%attributes = {"invisible":true}
+var $ignored : Integer
+var $parameter : Text
+var $request; $status : Object
+$ignored:=Get database parameter(User param value; $parameter)
+$request:=JSON Parse(File($parameter; fk posix path).getText())
+$status:=Compile project(File($request.project; fk posix path); {targets: $request.targets; generateSyntaxFile: True})
+$status.targets:=$request.targets
+File($request.status; fk posix path).setText(JSON Stringify($status))
+QUIT 4D
+"""
+
+
+def components():
+    """{name: repository path} of the declared components."""
+    return {PurePosixPath(path).name: path for path in config().get("components", [])}
+
+
+def component_sources(name, path):
+    """Committed files a component ships as they are: {payload key: repository path}."""
+    files = {}
+    for folder in ("Resources", "Documentation"):
+        directory = f"{path}/{folder}"
+        listing = run(["git", "ls-tree", "-r", "-z", "--name-only", "HEAD", "--", directory]).decode()
+        for entry in (item for item in listing.split("\0") if item):
+            relative = entry[len(path) + 1:]
+            safe_path(relative)
+            require(relative != COMPONENT_SYNTAX, f"Committed generated syntax file: {entry}")
+            files[f"{name}.4dbase/{relative}"] = entry
+    return files
+
+
+def component_layout():
+    """Payload keys of every declared component."""
+    keys = set()
+    for name, path in components().items():
+        keys |= {f"{name}.4dbase/{name}.4DZ", f"{name}.4dbase/{COMPONENT_LIBRARY}",
+                 f"{name}.4dbase/{COMPONENT_SYNTAX}"} | set(component_sources(name, path))
+    return keys
+
+
+def signable_libraries(payload):
+    """Prints the payload's macOS libraries to sign before the bundle, NUL-separated."""
+    for key in bundle_libraries("macos"):
+        path = Path(payload) / key
+        no_symlink_path(path)
+        require(path.is_file(), f"Missing bundle library: {key}")
+        sys.stdout.write(str(path) + "\0")
+    for name in components():
+        path = Path(payload) / f"{name}.4dbase" / COMPONENT_LIBRARY
+        no_symlink_path(path)
+        require(path.is_file(), f"Missing component library: {name}")
+        sys.stdout.write(str(path) + "\0")
+
+
+def validate_component_archive(path, name):
+    """A compiled component .4DZ: its project file and compiled code, and no sources."""
+    with zipfile.ZipFile(path) as archive:
+        names = archive.namelist()
+    for entry in names:
+        safe_path(entry.rstrip("/"))
+    require(f"Project/{name}.4DProject" in names, f"{name}.4DZ has no Project/{name}.4DProject")
+    require(any(entry.startswith("Project/DerivedData/CompiledCode/") and not entry.endswith("/")
+                for entry in names), f"{name}.4DZ has no compiled code")
+    require(not any(entry.lower().endswith(".4dm") for entry in names), f"{name}.4DZ contains source code")
+
+
+def validate_component_library(path):
+    require(sys.platform == "darwin", "Mach-O validation requires native Apple tooling")
+    architectures = run(["lipo", "-archs", str(path)]).decode().split()
+    require(architectures == ["arm64"], "Component library must be arm64")
+
+
+def write_zip(destination, entries):
+    """A deterministic ZIP: sorted entries with their folders, fixed times and modes."""
+    folders = {parent.as_posix() + "/" for name in entries for parent in PurePosixPath(name).parents
+               if parent.as_posix() != "."}
+    with zipfile.ZipFile(destination, "w", compression=zipfile.ZIP_DEFLATED, compresslevel=9) as archive:
+        for name in sorted(folders | set(entries)):
+            info = zipfile.ZipInfo(name, date_time=(1980, 1, 1, 0, 0, 0))
+            info.create_system = 3
+            folder = name.endswith("/")
+            info.external_attr = ((0o40755 if folder else 0o100644) << 16)
+            info.compress_type = zipfile.ZIP_STORED if folder else zipfile.ZIP_DEFLATED
+            archive.writestr(info, b"" if folder else entries[name])
+
+
+def compiled_project_entries(component, name):
+    """The .4DZ entries: the project file, non-code sources, compiled code and attributes."""
+    entries = {}
+    project = component / "Project"
+    for path in sorted(project.rglob("*")):
+        no_symlink_path(path)
+        if not path.is_file():
+            continue
+        relative = PurePosixPath(path.relative_to(component).as_posix())
+        parts = relative.parts
+        if relative.suffix.lower() == ".4dm" or path.name == ".DS_Store":
+            continue
+        keep = (len(parts) == 2 and parts[1] == f"{name}.4DProject"
+                or len(parts) > 2 and parts[1] == "Sources"
+                and not any(part.lower() in ("classes", "methods") for part in parts[2:])
+                or len(parts) > 3 and parts[1:3] == ("DerivedData", "CompiledCode")
+                or len(parts) == 3 and parts[1] == "DerivedData"
+                and parts[2] in ("methodAttributes.json", "formAttributes.json", "webservices.json"))
+        if keep:
+            entries[relative.as_posix()] = path.read_bytes()
+    return entries
+
+
+def compile_components(tool4d):
+    """Compiles each declared component with tool4d and packs <build_dir>/components/<name>.4dbase."""
+    settings = config()
+    require(sys.platform == "darwin", "Components compile on macOS (Intel and Apple silicon code)")
+    tool4d = Path(tool4d).absolute()
+    no_symlink_path(tool4d)
+    require(tool4d.is_file(), f"Missing tool4d: {tool4d}")
+    plugins = ROOT / Path(settings["test_project"]).parent.parent / "Plugins"
+    bundle = plugins / layout()["bundle"]
+    require(bundle.is_dir(), f"Build the plugin first: {bundle}")
+    output = ROOT / settings["build_dir"] / "components"
+    no_symlink_path(output)
+    if output.exists():
+        shutil.rmtree(output)
+    output.mkdir(parents=True)
+    for name, path in components().items():
+        component = ROOT / path
+        no_symlink_path(component)
+        project = component / "Project" / f"{name}.4DProject"
+        require(project.is_file(), f"Missing component project: {path}/Project/{name}.4DProject")
+        for generated in (component / "Project" / "DerivedData", component / "Libraries", component / "Plugins"):
+            no_symlink_path(generated)
+            if generated.exists():
+                shutil.rmtree(generated)
+        (component / COMPONENT_SYNTAX).unlink(missing_ok=True)
+        # The compiler takes plugin commands from the compiled project's own Plugins folder.
+        shutil.copytree(bundle, component / "Plugins" / bundle.name, symlinks=True)
+        work = output / f".compiler-{name}"
+        compiler = work / "Project"
+        (compiler / "Sources" / "Methods").mkdir(parents=True)
+        compatibility = read_json(project).get("compatibilityVersion")
+        require(isinstance(compatibility, int), f"{name}: missing compatibilityVersion")
+        write_json(compiler / "compiler.4DProject", {"compatibilityVersion": compatibility})
+        (compiler / "Sources" / "Methods" / "Compile.4dm").write_text(COMPILER_METHOD, encoding="utf-8")
+        status_path = work / "status.json"
+        request = work / "request.json"
+        write_json(request, {"project": str(project), "status": str(status_path), "targets": COMPONENT_TARGETS})
+        try:
+            subprocess.run([str(tool4d), f"--project={compiler / 'compiler.4DProject'}", "--dataless",
+                            "--startup-method=Compile", f"--user-param={request}"],
+                           check=True, timeout=600)
+        finally:
+            shutil.rmtree(component / "Plugins")
+        require(status_path.is_file(), f"{name}: tool4d wrote no compile status")
+        status = read_json(status_path)
+        errors = [entry for entry in status.get("errors", []) if entry.get("isError")]
+        require(status.get("success") is True and not errors and status.get("targets") == COMPONENT_TARGETS,
+                f"{name}: compilation failed: " + "; ".join(
+                    f'{entry.get("code", {}).get("path", "")}:{entry.get("lineInFile", "")} {entry.get("message", "")}'
+                    for entry in errors[:20]))
+        shutil.rmtree(work)
+        destination = output / f"{name}.4dbase"
+        destination.mkdir()
+        archive = destination / f"{name}.4DZ"
+        write_zip(archive, compiled_project_entries(component, name))
+        validate_component_archive(archive, name)
+        for relative in (COMPONENT_LIBRARY, COMPONENT_SYNTAX):
+            source = component / relative
+            no_symlink_path(source)
+            require(source.is_file() and source.stat().st_size, f"{name}: the compiler did not write {relative}")
+            (destination / relative).parent.mkdir(parents=True, exist_ok=True)
+            shutil.copyfile(source, destination / relative)
+        validate_component_library(destination / COMPONENT_LIBRARY)
+        for key, entry in component_sources(name, path).items():
+            target = output / key
+            target.parent.mkdir(parents=True, exist_ok=True)
+            target.write_bytes(run(["git", "show", f"HEAD:{entry}"]))
+
+
+def stage_components(payload):
+    """Copies the compiled components into a macOS input payload, checked."""
+    built = ROOT / config()["build_dir"] / "components"
+    for name, path in components().items():
+        source = built / f"{name}.4dbase"
+        no_symlink_path(source)
+        require(source.is_dir(), f"Compile the components first (compile-components): {name}")
+        files = {f"{name}.4dbase/{key}": file for key, file in files_in(source).items()}
+        expected = {key for key in component_layout() if key.startswith(f"{name}.4dbase/")}
+        exact_files(files, expected, f"Component {name}")
+        exact_directories(source, {key[len(name) + 8:] for key in files})
+        validate_component_archive(source / f"{name}.4DZ", name)
+        validate_component_library(source / COMPONENT_LIBRARY)
+        for key, entry in component_sources(name, path).items():
+            require(files[key].read_bytes() == run(["git", "show", f"HEAD:{entry}"]),
+                    f"Component file differs from clean source: {key}")
+        shutil.copytree(source, payload / f"{name}.4dbase")
+
+
+def bundle_resources():
+    """Committed bundle resource files: {Contents-relative key: repository path}."""
+    settings = config()
+    files = {}
+    for name in settings.get("bundle_resources", []):
+        directory = f'{settings["source_dir"]}/resources/{name}'
+        listing = run(["git", "ls-tree", "-r", "-z", "--name-only", "HEAD", "--", directory]).decode()
+        names = [entry for entry in listing.split("\0") if entry]
+        require(names, f"Bundle resource {name} has no committed files")
+        for entry in names:
+            relative = entry[len(directory) + 1:]
+            safe_path(relative)
+            require(not DERIVED_DATA.fullmatch(relative), f"Committed 4D DerivedData: {entry}")
+            files[f"Resources/{name}/{relative}"] = entry
+    return files
 
 
 # Static third-party dependency profile; mirrors generate_plugin_pipeline.validate_dependencies.
@@ -376,6 +687,9 @@ def third_party_record(build):
             + (", resolved by the pinned vcpkg baseline and overrides" if profile["windows"] == "vcpkg"
                else "") + "; the same build relinks modified versions of statically linked components."),
     }
+    libraries = config().get("bundle_libraries", [])
+    if libraries:
+        record["bundled_libraries"] = libraries        # prebuilt, loaded at run time, not linked
     if profile["windows"] == "vcpkg":
         record["vcpkg"] = {**committed_vcpkg(commit), "triplet": VCPKG_TRIPLET,
                            "host_triplet": VCPKG_HOST_TRIPLET,
@@ -396,8 +710,11 @@ def layout():
 
 def layouts():
     p = layout()
-    return {"macos-universal": {p[k] for k in ("mac", "resource", "constants", "plist")},
-            "windows-x64": {p[k] for k in ("win", "resource", "constants")}}
+    extra = {f'{p["bundle"]}/Contents/{key}' for key in bundle_resources()}
+    return {"macos-universal": {p[k] for k in ("mac", "resource", "constants", "plist")} | extra
+            | set(bundle_libraries("macos")) | component_layout(),
+            "windows-x64": {p[k] for k in ("win", "resource", "constants")} | extra
+            | set(bundle_libraries("windows"))}
 
 
 def walk_error(error):
@@ -422,13 +739,14 @@ def files_in(root):
     return dict(sorted(result.items()))
 
 
-def exact_directories(root, paths):
+def exact_directories(root, paths, ignored=None):
     allowed = {p.as_posix() for key in paths for p in PurePosixPath(key).parents
                if p != PurePosixPath(".")}
     for directory, dirs, _ in os.walk(root, followlinks=False, onerror=walk_error):
         for name in dirs:
             key = portable_relative(Path(directory) / name, Path(root))
-            require(key in allowed, f"Unexpected directory: {key}")
+            require(key in allowed or (ignored is not None and ignored(key)),
+                    f"Unexpected directory: {key}")
 
 
 def hashes(root, exclude=()):
@@ -714,7 +1032,7 @@ def verify_central_output(inputs, signed):
     windows_signature_binding(original, result)
 
 
-def validate_macos(path):
+def validate_macos(path, library=False):
     require(sys.platform == "darwin", "Mach-O validation requires native Apple tooling")
     architectures = run(["lipo", "-archs", str(path)]).decode().split()
     require(len(architectures) == 2 and set(architectures) == {"arm64", "x86_64"},
@@ -725,6 +1043,8 @@ def validate_macos(path):
         if not line[:1].isspace():
             continue
         dependency = line.strip().split(" (", 1)[0]
+        if library and dependency == f"@rpath/{Path(path).name}":      # its own name, not a dependency
+            continue
         dependencies.append(dependency)
         require(dependency.startswith(("/System/Library/", "/usr/lib/"))
                 and ".." not in dependency.split("/"), f"Non-system Mach-O dependency: {dependency}")
@@ -772,16 +1092,18 @@ def stage(platform, output):
     target = {"macos": "macos-universal", "windows": "windows-x64"}[platform]
     source = ROOT / Path(settings["test_project"]).parent.parent / "Plugins"
     source /= p["bundle"] if platform == "macos" else settings["product"]
-    source_files = files_in(source)
+    source_files = {key: path for key, path in files_in(source).items()
+                    if not derived_data(key)}
     canonical = {f'{p["bundle"]}/{key}': path for key, path in source_files.items()}
-    exact_files(canonical, layouts()[target], target)
-    exact_directories(source, source_files)
+    exact_files(canonical, {key for key in layouts()[target] if key.startswith(p["bundle"] + "/")}, target)
+    exact_directories(source, source_files, derived_data)
     source_resources(canonical)
     if platform == "macos":
         validate_macos(canonical[p["mac"]])
         validate_plist(source.parent, expected["version"])
     else:
         validate_pe(canonical[p["win"]])
+    validate_bundle_library_inputs(canonical, platform)
     closure = None
     if dependency_profile():
         committed_notices(expected["source_commit"])
@@ -796,6 +1118,8 @@ def stage(platform, output):
         dest = payload / key
         dest.parent.mkdir(parents=True, exist_ok=True)
         shutil.copy2(path, dest)
+    if platform == "macos":
+        stage_components(payload)
     data = {"schema": 1, **expected, "platform": target, "toolchain": compiler, "files": hashes(payload)}
     if closure is not None:
         data["dependencies"] = closure
@@ -808,6 +1132,18 @@ def source_resources(paths):
     for key, name in (("resource", "manifest.json"), ("constants", "constants.xlf")):
         require(paths[p[key]].read_bytes() == (ROOT / config()["source_dir"] / name).read_bytes(),
                 f"Resource {name} differs from clean source")
+    for key, entry in bundle_resources().items():
+        require(paths[f'{p["bundle"]}/Contents/{key}'].read_bytes() == run(["git", "show", f"HEAD:{entry}"]),
+                f"Bundle resource {key} differs from clean source")
+
+
+def derived_data(key):
+    """A 4D DerivedData cache inside a declared bundle resource (Contents-relative key)."""
+    for name in config().get("bundle_resources", []):
+        prefix = f"Contents/Resources/{name}/"
+        if key.startswith(prefix) and DERIVED_DATA.fullmatch(key[len(prefix):]):
+            return True
+    return False
 
 
 def assemble(inputs, output, signed_windows=None):
@@ -826,6 +1162,8 @@ def assemble(inputs, output, signed_windows=None):
     mac_payload, win_payload = inputs / "macos/payload", inputs / "windows/payload"
     validate_plist(mac_payload, expected["version"])
     validate_pe(win_payload / p["win"])
+    validate_bundle_library_inputs(files_in(mac_payload), "macos")
+    validate_bundle_library_inputs(files_in(win_payload), "windows")
     if sys.platform == "darwin":
         validate_macos(mac_payload / p["mac"])
     license_bytes = run(["git", "show", f'{expected["source_commit"]}:LICENSE'])
@@ -844,6 +1182,8 @@ def assemble(inputs, output, signed_windows=None):
     (payload / p["win"]).parent.mkdir(parents=True)
     shutil.copy2(signed_windows if signed_windows is not None else win_payload / p["win"],
                  payload / p["win"])
+    for key in bundle_libraries("windows"):
+        shutil.copy2(win_payload / key, payload / key)
     (payload / "LICENSE").write_bytes(license_bytes)
     (payload / "SDK-LICENSE.md").write_bytes(sdk_license)
     if record is not None:
@@ -913,9 +1253,19 @@ def validate_payload_content(payload, build):
         verify_windows_signature_binding((payload / p["win"]).read_bytes(),
                                          build["windows_signing"],
                                          build["inputs"]["windows"]["files"][p["win"]])
+    libraries = {f"{name}.4dbase/{COMPONENT_LIBRARY}" for name in components()} | set(bundle_libraries("macos"))
+    validate_bundle_library_inputs(files_in(payload), "windows")
+    if sys.platform == "darwin":
+        for key in bundle_libraries("macos"):
+            validate_macos(payload / key, library=True)
+    for name in components():
+        validate_component_archive(payload / f"{name}.4dbase" / f"{name}.4DZ", name)
+        if sys.platform == "darwin":
+            validate_component_library(payload / f"{name}.4dbase" / COMPONENT_LIBRARY)
     for platform in ("macos", "windows"):
         for key, digest in build["inputs"][platform]["files"].items():
-            if key != p["mac"] and not (key == p["win"] and "windows_signing" in build):
+            # The plugin, bundle libraries and component libraries are signed after assembly.
+            if key != p["mac"] and key not in libraries and not (key == p["win"] and "windows_signing" in build):
                 require(current[key] == digest, f"Pre-sign input differs: {key}")
 
 
@@ -971,6 +1321,10 @@ def main(argv=None):
     command = commands.add_parser("verify")
     command.add_argument("--payload", type=Path, required=True)
     command.add_argument("--manifest", type=Path, required=True)
+    command = commands.add_parser("compile-components")
+    command.add_argument("--tool4d", type=Path, required=True)
+    command = commands.add_parser("signable-libraries")
+    command.add_argument("--payload", type=Path, required=True)
     commands.add_parser("config")
     commands.add_parser("vcpkg-baseline")
     args = vars(parser.parse_args(argv))

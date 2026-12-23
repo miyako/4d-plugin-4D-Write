@@ -1,0 +1,39 @@
+---
+title: Editor
+description: "A word processor inside your 4D form: menus, tools, a ruler, style sheets, tables, footnotes, finding and undo, with menus you control."
+---
+
+import Figure from '../../../components/Figure.astro';
+
+Add a plug-in area of the type **4D Write** to a form. People can type at once.
+
+<Figure name="en-editor" eager />
+
+## For the people who use it
+
+- Fonts, paragraphs, bullets, tabs and borders, from the tools or a panel
+- Style sheets, so that all headings change together
+- Tables, pictures, columns, footnotes and a table of contents
+- Headers and footers, with a different first page
+- Find and replace, spelling and word count
+- Copy and paste with the look of the text
+
+<Figure name="en-character" />
+
+## For the developer
+
+- Show or hide menus, bars and rulers
+- Replace or grey out a menu item
+- Lock the text, or make the area a letter that nobody can change
+- Run a method when someone types, clicks, selects or drops
+
+```4d
+WR LOCK COMMAND($area; wr cmd open; 1)
+WR ON EVENT($area; wr on key; "check_key")
+```
+
+## Languages and appearance
+
+Menus, panels and messages are in English, Japanese, French, German and Spanish. The bars follow the system's light and dark appearance.
+
+<Figure name="en-dark" />

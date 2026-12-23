@@ -1,0 +1,52 @@
+var writeArea; second : Integer
+var $e; $x; $y; $h; $l; $t; $r; $b; $same : Integer
+Case of 
+	: (Form event code=On Load)
+		SET TIMER(Bool(Form.ime) ? 40 : 15)
+	: (Form event code=On Timer)
+		Form.step+=1
+		Case of 
+			: (Form.mode="full")
+				EXECUTE METHOD("gui_full_step")
+			: (Form.step=1)
+				Form.areas:=[writeArea; second]
+				For each ($e; [-1; 101; 102])
+					WR ON EVENT(writeArea; $e; "write_on_event")
+					WR ON EVENT(second; $e; "write_on_event")
+				End for each 
+				Form.error1:=WR Error number(writeArea)
+				WR SET DOC PROPERTY(second; wr view mode; 1)
+			: (Form.step=2)
+				If (Not(Bool(Form.ime)))
+					gui_type("Hello 4D")
+				End if 
+			: (Form.step=6)
+				gui_shot("gui_form_1")
+				Form.typed:=WR Get text(writeArea; 0; 100)
+				WR GET CURSOR COORDINATES(second; $x; $y; $h)
+				OBJECT GET COORDINATES(*; "second"; $l; $t; $r; $b)
+				Form.caret:=[$x; $y; $h; $l; $t]
+				POST CLICK($l+250; $b-30; Current process)  // into the second area
+			: (Form.step=8)
+				If (Not(Bool(Form.ime)))
+					gui_type("Two")
+					POST KEY(Carriage return; 0; Current process)
+					gui_type("lines")
+				End if 
+			: (Form.step=11)
+				gui_shot("gui_form_2")
+				Form.second:=WR Get text(second; 0; 100)
+				Form.first:=WR Get text(writeArea; 0; 100)  // the first is left alone
+				POST KEY(Backspace; 0; Current process)
+			: (Form.step=13)
+				Form.deleted:=WR Get text(second; 0; 100)
+				WR EXECUTE COMMAND(second; 1)
+				Form.undone:=WR Get text(second; 0; 100)
+				WR SET SELECTION(second; 0; 3)
+				POST KEY(Character code("b"); Is macOS ? Command key mask : Control key mask; Current process)
+			: (Form.step=15)
+				Form.bold:=WR Get text property(second; wr bold; $same)
+				Form.error2:=WR Error number(second)
+				CANCEL
+		End case 
+End case 

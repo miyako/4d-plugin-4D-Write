@@ -86,7 +86,7 @@ jobs:
   sign-package:
     needs: [build, prepare-windows, sign-windows]
     if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/@@RELEASE_BRANCH@@'
-    runs-on: macos-latest
+    runs-on: ${{ vars.MACOS_RELEASE_RUNNER || 'macos-latest' }}
     environment: @@SIGNING_ENVIRONMENT@@
     steps:
       - uses: actions/checkout@v4
@@ -187,7 +187,7 @@ jobs:
           "checksums-sha256=$digest" >> $env:GITHUB_OUTPUT
   publish:
     needs: [sign-package, verify-windows]
-    runs-on: macos-latest
+    runs-on: ${{ vars.MACOS_RELEASE_RUNNER || 'macos-latest' }}
     permissions:
       contents: write
     steps:

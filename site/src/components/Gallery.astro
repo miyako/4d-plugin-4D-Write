@@ -1,0 +1,101 @@
+---
+// The gallery: every image is drawn by the plug-in (tools/render_images.py).
+// Clicking a picture opens it in a dialog; without JavaScript the link opens the PNG.
+import data from '../generated/site.json';
+import { href } from './url';
+interface Props { groups?: string[]; limit?: number }
+const { groups = ['sheet'], limit } = Astro.props;
+let items = data.gallery.filter((g) => groups.includes(g.group));
+if (limit) items = items.slice(0, limit);
+---
+<ul class="gallery" role="list">
+  {items.map((g) => (
+    <li>
+      <a href={href(`gallery/${g.name}.png`)} class="tile" data-title={g.title} data-caption={g.caption}>
+        <img src={href(`gallery/${g.name}.png`)} width={g.width / 2} height={g.height / 2} loading="lazy" decoding="async"
+          alt={`${g.title}, drawn by 4D Write`} />
+        <span class="meta"><strong>{g.title}</strong><span>{g.caption}</span></span>
+      </a>
+    </li>
+  ))}
+</ul>
+<dialog class="lightbox" aria-label="Picture">
+  <form method="dialog"><button class="close" aria-label="Close">×</button></form>
+  <img alt="" />
+  <p class="cap"></p>
+</dialog>
+
+<script>
+  for (const gallery of document.querySelectorAll<HTMLElement>('.gallery')) {
+    const dialog = gallery.nextElementSibling as HTMLDialogElement;
+    const img = dialog.querySelector('img')!;
+    const cap = dialog.querySelector('.cap')!;
+    gallery.addEventListener('click', (e) => {
+      const a = (e.target as HTMLElement).closest<HTMLAnchorElement>('a.tile');
+      if (!a || e.metaKey || e.ctrlKey || e.shiftKey) return;
+      e.preventDefault();
+      img.src = a.href;
+      img.alt = a.querySelector('img')!.alt;
+      cap.innerHTML = '';
+      const b = document.createElement('strong');
+      b.textContent = a.dataset.title + '. ';
+      cap.append(b, a.dataset.caption ?? '');
+      dialog.showModal();
+    });
+    dialog.addEventListener('click', (e) => { if (e.target === dialog) dialog.close(); });
+  }
+</script>
+
+<style>
+  .gallery {
+    list-style: none;
+    padding: 0;
+    margin: 2rem 0 0;
+    display: grid;
+    gap: 1rem;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 19rem), 1fr));
+  }
+  .gallery li { margin: 0 !important; }
+  .tile {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    border-radius: var(--ct-radius);
+    overflow: hidden;
+    background: var(--ct-surface);
+    border: 1px solid var(--sl-color-hairline);
+    text-decoration: none !important;
+    color: inherit;
+    transition: border-color 0.15s ease, transform 0.15s ease;
+  }
+  .tile:hover { border-color: var(--sl-color-accent); transform: translateY(-2px); }
+  @media (prefers-reduced-motion: reduce) { .tile, .tile:hover { transition: none; transform: none; } }
+  .tile img { display: block; width: 100%; height: auto; background: #fff; aspect-ratio: 4 / 3; object-fit: cover; object-position: 0 0; }
+  .meta { display: block; padding: 0.8rem 1rem 1rem; font-size: 0.88rem; color: var(--sl-color-gray-3); line-height: 1.45; }
+  .meta strong { display: block; color: var(--sl-color-white); font-size: 0.95rem; margin-bottom: 0.2rem; }
+  .lightbox {
+    max-width: min(92vw, 70rem);
+    width: 100%;
+    padding: 1rem;
+    border: none;
+    border-radius: var(--ct-radius);
+    background: var(--ct-surface);
+    color: var(--sl-color-gray-2);
+  }
+  .lightbox::backdrop { background: rgb(10 12 24 / 0.75); }
+  .lightbox img { display: block; width: 100%; height: auto; background: #fff; border-radius: 0.5rem; }
+  .lightbox .cap { margin: 0.75rem 0 0; font-size: 0.9rem; }
+  .lightbox .cap strong { color: var(--sl-color-white); }
+  .lightbox form { display: flex; justify-content: flex-end; margin: 0 0 0.5rem; }
+  .close {
+    font-size: 1.5rem;
+    line-height: 1;
+    width: 2.25rem;
+    height: 2.25rem;
+    border-radius: 50%;
+    border: 1px solid var(--sl-color-gray-5);
+    background: transparent;
+    color: var(--sl-color-white);
+    cursor: pointer;
+  }
+</style>

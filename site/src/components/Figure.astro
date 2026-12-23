@@ -1,0 +1,17 @@
+---
+// One image drawn by the plug-in (tools/render_images.py), with its caption from gallery.json.
+import data from '../generated/site.json';
+import { href } from './url';
+interface Props { name: string; alt?: string; caption?: string; eager?: boolean }
+const { name, alt, caption, eager = false } = Astro.props;
+const g = data.gallery.find((x) => x.name === name);
+---
+{g && (
+  <figure class="ct-figure">
+    <a href={href(`gallery/${g.name}.png`)}>
+      <img class="ct-shot" src={href(`gallery/${g.name}.png`)} width={g.width / 2} height={g.height / 2}
+        alt={alt ?? `${g.title}: ${g.caption}`} loading={eager ? 'eager' : 'lazy'} decoding="async" />
+    </a>
+    <figcaption><strong>{g.title}.</strong> {caption ?? g.caption}</figcaption>
+  </figure>
+)}

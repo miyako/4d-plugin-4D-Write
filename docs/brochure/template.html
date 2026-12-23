@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="{{lang}}">
+<head>
+<meta charset="utf-8">
+<title>4D Write {{version}}</title>
+<link rel="stylesheet" href="brochure.css">
+</head>
+<body>
+<!-- build.py fills each placeholder from strings/<lang>.json and prints each edition to a PDF. -->
+
+<section class="page cover">
+  <img src="images/art/cover.jpg" alt="">
+  <div class="top">
+    <div class="kicker">{{kicker}}</div>
+    <h1>4D Write<span>.</span></h1>
+    <div class="tag" style="max-width: 112mm">{{tag}}</div>
+  </div>
+  <div class="bottom">
+    <div class="pills"><span class="pill">{{pill_mac}}</span><span class="pill">{{pill_win}}</span><span class="pill">{{pill_mit}}</span></div>
+    <div class="version"><b>{{version}}</b>4D 21 LTS</div>
+  </div>
+</section>
+
+<section class="page">
+  <div class="inner">
+    <div class="banner" style="height: 98mm">
+      <img src="images/art/overview.jpg" alt="">
+      <div class="over"><div class="eyebrow">{{ov_eyebrow}}</div><h2>{{ov_title}}</h2></div>
+    </div>
+    <p class="lead" style="margin-top: 6mm">{{ov_lead}}</p>
+    <div class="stats">
+      <div class="stat"><b>173</b><span>{{stat_commands}}</span></div>
+      <div class="stat"><b>9</b><span>{{stat_classes}}</span></div>
+      <div class="stat"><b>5</b><span>{{stat_formats}}</span></div>
+      <div class="stat"><b>5</b><span>{{stat_languages}}</span></div>
+    </div>
+    <div class="cards">
+      <div class="card"><h4><i></i>{{c1_h}}</h4><p>{{c1}}</p></div>
+      <div class="card"><h4><i style="background: var(--teal)"></i>{{c2_h}}</h4><p>{{c2}}</p></div>
+      <div class="card"><h4><i style="background: var(--amber)"></i>{{c3_h}}</h4><p>{{c3}}</p></div>
+      <div class="card"><h4><i style="background: var(--coral)"></i>{{c4_h}}</h4><p>{{c4}}</p></div>
+      <div class="card"><h4><i style="background: var(--navy)"></i>{{c5_h}}</h4><p>{{c5}}</p></div>
+      <div class="card"><h4><i style="background: var(--blue)"></i>{{c6_h}}</h4><p>{{c6}}</p></div>
+    </div>
+  </div>
+  <div class="folio"><span><b>4D Write</b> · {{version}}</span><span>2</span></div>
+</section>
+
+<section class="page">
+  <div class="inner">
+    <div class="eyebrow">{{ed_eyebrow}}</div>
+    <h2>{{ed_title}}</h2>
+    <figure style="margin-top: 5mm"><div class="shot shadow" style="height: 104mm"><img src="images/product/{{lang}}/editor.png" alt=""></div><figcaption>{{ed_cap}}</figcaption></figure>
+    <div class="two" style="margin-top: 5mm">
+      <div><p>{{ed_intro}}</p><ul class="ticks">{{ed_list}}</ul></div>
+      <div class="box" style="background: var(--navy); color: #DDE5F2; font-size: 9.6pt; padding: 6mm"><h4 style="color: #fff; font-size: 12pt; margin-bottom: 2mm">{{ed_control_h}}</h4>{{ed_control}}</div>
+    </div>
+    <div class="panels">
+      <figure><div class="shot shadow"><img src="images/product/{{lang}}/character.png" alt=""></div><figcaption>{{ed_panel}}</figcaption></figure>
+      <figure><div class="shot shadow"><img src="images/product/{{lang}}/dark.png" alt=""></div><figcaption>{{ed_dark}}</figcaption></figure>
+    </div>
+  </div>
+  <div class="folio"><span><b>4D Write</b> · {{version}}</span><span>3</span></div>
+</section>
+
+<section class="page">
+  <div class="inner">
+    <div class="banner strong" style="height: 84mm">
+      <img src="images/art/merge.jpg" alt="">
+      <div class="over"><div class="eyebrow">{{data_eyebrow}}</div><h2>{{data_title}}</h2></div>
+    </div>
+    <p class="lead" style="margin-top: 7mm">{{data_lead}}</p>
+    <div class="grid3" style="margin-top: 5mm">
+      <figure><div class="shot shadow"><img src="images/product/letter1.png" alt=""></div></figure>
+      <figure><div class="shot shadow"><img src="images/product/letter2.png" alt=""></div></figure>
+      <figure><div class="shot shadow"><img src="images/product/letter3.png" alt=""></div></figure>
+    </div>
+    <p class="muted" style="font-size: 7.4pt; margin-top: 1.5mm">{{letters_cap}}</p>
+    <div class="two" style="margin-top: 7mm">
+      <div><h3>{{ref_h}}</h3><p>{{ref}}</p><h3 style="margin-top: 5mm">{{field_h}}</h3><p>{{field}}</p></div>
+      <div><h3>{{merge_h}}</h3><p>{{merge}}</p>
+<pre class="code">$letter:=<span class="k">cs.Write.Document.new</span>()
+$letter.paragraph(<span class="s">"Dear "</span>) \
+  .expression(<span class="s">"name"</span>).text(<span class="s">","</span>)
+$letter.merge($people; \
+  {folder: $out; name: <span class="s">"id"</span>})
+$letter.close()</pre></div>
+    </div>
+  </div>
+  <div class="folio"><span><b>4D Write</b> · {{version}}</span><span>4</span></div>
+</section>
+
+<section class="page">
+  <div class="inner">
+    <div class="banner strong" style="height: 72mm">
+      <img src="images/art/vertical.jpg" alt="">
+      <div class="over"><div class="eyebrow">{{ja_eyebrow}}</div><h2>{{ja_title}}</h2></div>
+    </div>
+    <figure style="margin-top: 7mm"><div class="shot shadow" style="height: 104mm"><img src="images/product/vertical.png" alt="" style="margin-top: -4mm"></div><figcaption>{{ja_cap}}</figcaption></figure>
+    <div class="two" style="margin-top: 7mm">
+      <div><h3>{{vert_h}}</h3><p>{{vert}}</p><ul class="ticks">{{ja_list}}</ul></div>
+      <div><h3>{{type_h}}</h3><p>{{type}}</p><h3 style="margin-top: 5mm">{{lang_h}}</h3><p>{{langs}}</p></div>
+    </div>
+  </div>
+  <div class="folio"><span><b>4D Write</b> · {{version}}</span><span>5</span></div>
+</section>
+
+<section class="page">
+  <div class="inner">
+    <div class="eyebrow">{{file_eyebrow}}</div>
+    <h2>{{file_title}}</h2>
+    <div class="two" style="margin-top: 6mm">
+      <div>
+        <h3>{{xl_h}}</h3><p>{{xl}}</p>
+        <div class="formats">
+          <div class="format"><b>4WW</b><span>{{both}}</span></div>
+          <div class="format"><b>DOCX</b><span>{{both}}</span></div>
+          <div class="format"><b>RTF</b><span>{{both}}</span></div>
+          <div class="format"><b>HTML</b><span>{{both}}</span></div>
+          <div class="format"><b>TXT</b><span>{{both}}</span></div>
+          <div class="format"><b>PDF</b><span>{{vector}}</span></div>
+        </div>
+        <ul class="ticks" style="margin-top: 5mm">{{file_list}}</ul>
+      </div>
+      <figure><div class="shot shadow" style="height: 82mm"><img src="images/product/{{offer}}.png" alt=""></div><figcaption>{{print_cap}}</figcaption></figure>
+    </div>
+    <div class="two" style="margin-top: 8mm">
+      <div><h3>{{srv_h}}</h3><p>{{srv}}</p>
+<pre class="code" style="font-size: 7.6pt">$doc:=<span class="k">cs.Write.Document.new</span>(<span class="k">File</span>(<span class="s">"/DATA/offer.docx"</span>))
+$doc.paragraph(<span class="s">"Valid until 28 February."</span>)
+$doc.footer(<span class="s">"Page {page}"</span>)
+$doc.exportPDF(<span class="k">File</span>(<span class="s">"/DATA/offer.pdf"</span>))
+$doc.close()</pre></div>
+      <div><h3>{{safe_h}}</h3><p>{{safe}}</p></div>
+    </div>
+    <figure style="margin-top: 6mm"><div class="shot shadow" style="height: 82mm"><img src="images/product/news.png" alt="" style="width: 84%; margin: -12mm auto 0"></div><figcaption>{{news_cap}}</figcaption></figure>
+  </div>
+  <div class="folio"><span><b>4D Write</b> · {{version}}</span><span>6</span></div>
+</section>
+
+<section class="page">
+  <div class="inner">
+    <div class="banner strong" style="height: 86mm">
+      <img src="images/art/continuity.jpg" alt="">
+      <div class="over"><div class="eyebrow">{{compat_eyebrow}}</div><h2>{{compat_title}}</h2></div>
+    </div>
+    <div class="split" style="margin-top: 6mm">
+      <div><h3>{{same_h}}</h3><ul class="ticks">{{same_list}}</ul></div>
+      <div class="box"><h4>{{changed_h}}</h4><p>{{changed}}</p></div>
+    </div>
+    <div class="eyebrow" style="margin-top: 13mm">{{kit_eyebrow}}</div>
+    <h2>{{kit_title}}</h2>
+    <div class="split" style="margin-top: 5mm">
+      <div>
+        <p>{{kit}}</p>
+<pre class="code"><span class="k">var</span> $doc : <span class="k">cs.Write.Document</span>
+$doc:=<span class="k">cs.Write.Document.new</span>()
+$doc.addStyle(<span class="s">"Title"</span>; {size: 20; bold: <span class="k">True</span>})
+$doc.paragraph(<span class="s">"Offer"</span>).style(<span class="s">"Title"</span>)
+$table:=$doc.table(3; 2)
+$table.cell(1; 1).text(<span class="s">"Item"</span>).bold() \
+  .fill(<span class="s">"#EAF2FB"</span>)
+$table.fill($items; [<span class="s">"name"</span>; <span class="s">"price"</span>]; 2)
+$doc.save(<span class="k">File</span>(<span class="s">"/DATA/offer.docx"</span>))</pre>
+      </div>
+      <table class="classes">
+        <tr><td>cs.Write.Document</td><td>{{cls_document}}</td></tr>
+        <tr><td>cs.Write.Area</td><td>{{cls_area}}</td></tr>
+        <tr><td>cs.Write.Section</td><td>{{cls_section}}</td></tr>
+        <tr><td>cs.Write.Paragraph</td><td>{{cls_paragraph}}</td></tr>
+        <tr><td>cs.Write.Run</td><td>{{cls_run}}</td></tr>
+        <tr><td>cs.Write.Table, Cell</td><td>{{cls_table}}</td></tr>
+        <tr><td>cs.Write.Style</td><td>{{cls_style}}</td></tr>
+        <tr><td>cs.Write.Window</td><td>{{cls_window}}</td></tr>
+      </table>
+    </div>
+  </div>
+  <div class="folio"><span><b>4D Write</b> · {{version}}</span><span>7</span></div>
+</section>
+
+<section class="page back">
+  <img class="bg" src="images/art/cover.jpg" alt="">
+  <div class="inner">
+    <div class="banner" style="height: 60mm; border: 0.3mm solid rgba(255,255,255,0.2)"><img src="images/art/merge.jpg" alt=""></div>
+    <div class="eyebrow" style="margin-top: 9mm">{{plat_eyebrow}}</div>
+    <h2>{{plat_title}}</h2>
+    <div class="split" style="margin-top: 6mm">
+      <div><ul class="ticks">{{plat_list}}</ul></div>
+      <div class="box"><h4>{{req_h}}</h4><p style="margin: 0">{{req}}</p></div>
+    </div>
+    <div class="split" style="margin-top: 12mm">
+      <div><h3>{{learn_h}}</h3><p>{{learn}}</p></div>
+      <div><h3>{{src_h}}</h3><p class="url"><a href="https://github.com/miyako/4d-plugin-4D-Write">github.com/miyako/4d-plugin-4D-Write</a></p></div>
+    </div>
+    <p class="fine">{{fine}}</p>
+  </div>
+  <div class="folio"><span><b>4D Write</b> · {{version}} · {{date}}</span><span>8</span></div>
+</section>
+</body>
+</html>

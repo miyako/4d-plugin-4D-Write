@@ -1,0 +1,57 @@
+{
+	"Lessons": {
+		"methods": [
+			"lesson1_text",
+			"lesson1_commands",
+			"lesson1_read",
+			"lesson2_characters",
+			"lesson2_paragraphs",
+			"lesson2_tabs",
+			"lesson2_styles",
+			"lesson3_headers",
+			"lesson3_columns",
+			"lesson3_sections",
+			"lesson3_contents",
+			"lesson4_table",
+			"lesson4_look",
+			"lesson4_picture",
+			"lesson5_fields",
+			"lesson5_letters",
+			"lesson5_merge",
+			"lesson5_freeze",
+			"lesson6_horizontal",
+			"lesson6_vertical",
+			"lesson7_editor",
+			"lesson7_viewer",
+			"lesson7_limits",
+			"lesson8_events",
+			"lesson8_commands",
+			"lesson9_save",
+			"lesson9_open",
+			"lesson9_field",
+			"lesson9_print",
+			"lesson10_errors",
+			"lesson10_trust",
+			"lesson10_speed"
+		]
+	},
+	"Tutorial": {
+		"methods": [
+			"Compiler_variables",
+			"tutorial_check",
+			"tutorial_code",
+			"tutorial_command",
+			"tutorial_event",
+			"tutorial_form_check",
+			"tutorial_form_probe",
+			"tutorial_lessons",
+			"tutorial_open",
+			"tutorial_output",
+			"tutorial_reset",
+			"tutorial_run",
+			"tutorial_seed",
+			"tutorial_show",
+			"tutorial_words"
+		]
+	}
+}

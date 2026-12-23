@@ -1,0 +1,165 @@
+{
+  "build_dir": "Write/build",
+  "bundle_identifier": "com.4d.write",
+  "bundle_resources": [
+    "Internal Components"
+  ],
+  "components": [
+    "Component/WriteKit"
+  ],
+  "consumer_workflows": [
+    "canonical-checks.yml",
+    "pages.yml"
+  ],
+  "dependencies": {
+    "allowed_licenses": [
+      "Apache-2.0",
+      "BSD-3-Clause",
+      "IJG",
+      "LicenseRef-Adobe-DNG-SDK",
+      "MIT",
+      "MIT-Modern-Variant",
+      "Unicode-3.0",
+      "Zlib",
+      "libpng-2.0"
+    ],
+    "components": {
+      "dng-sdk": {
+        "license": "LicenseRef-Adobe-DNG-SDK",
+        "notice": "dng-sdk.txt",
+        "platforms": [
+          "macos",
+          "windows"
+        ]
+      },
+      "expat": {
+        "license": "MIT",
+        "notice": "expat.txt",
+        "platforms": [
+          "macos",
+          "windows"
+        ]
+      },
+      "four-d-chart": {
+        "license": "MIT",
+        "notice": "4D-Chart.txt",
+        "platforms": [
+          "macos",
+          "windows"
+        ]
+      },
+      "four-d-draw": {
+        "license": "MIT",
+        "notice": "4D-Draw.txt",
+        "platforms": [
+          "macos",
+          "windows"
+        ]
+      },
+      "four-d-view": {
+        "license": "MIT",
+        "notice": "4D-View.txt",
+        "platforms": [
+          "macos",
+          "windows"
+        ]
+      },
+      "harfbuzz": {
+        "license": "MIT-Modern-Variant",
+        "notice": "harfbuzz.txt",
+        "platforms": [
+          "macos",
+          "windows"
+        ]
+      },
+      "icu": {
+        "license": "Unicode-3.0",
+        "notice": "icu.txt",
+        "platforms": [
+          "macos",
+          "windows"
+        ]
+      },
+      "lexbor": {
+        "license": "Apache-2.0",
+        "notice": "lexbor.txt",
+        "platforms": [
+          "macos",
+          "windows"
+        ]
+      },
+      "libjpeg-turbo": {
+        "license": "IJG AND BSD-3-Clause AND Zlib",
+        "notice": "libjpeg-turbo.txt",
+        "platforms": [
+          "macos",
+          "windows"
+        ]
+      },
+      "libpng": {
+        "license": "libpng-2.0",
+        "notice": "libpng.txt",
+        "platforms": [
+          "macos",
+          "windows"
+        ]
+      },
+      "libwebp": {
+        "license": "BSD-3-Clause",
+        "notice": "libwebp.txt",
+        "platforms": [
+          "macos",
+          "windows"
+        ]
+      },
+      "piex": {
+        "license": "Apache-2.0",
+        "notice": "piex.txt",
+        "platforms": [
+          "macos",
+          "windows"
+        ]
+      },
+      "skia": {
+        "license": "BSD-3-Clause",
+        "notice": "skia.txt",
+        "platforms": [
+          "macos",
+          "windows"
+        ]
+      },
+      "wuffs": {
+        "license": "Apache-2.0",
+        "notice": "wuffs.txt",
+        "platforms": [
+          "macos",
+          "windows"
+        ]
+      },
+      "zlib": {
+        "license": "Zlib",
+        "notice": "zlib.txt",
+        "platforms": [
+          "macos",
+          "windows"
+        ]
+      }
+    },
+    "copyleft_acknowledged": [],
+    "notices_dir": "THIRD-PARTY-NOTICES",
+    "profile": "static",
+    "windows": "none"
+  },
+  "macos_deployment_target": "14.0",
+  "native_tests": true,
+  "product": "Write",
+  "profile": "macos-universal-windows-x64",
+  "release_branch": "main",
+  "schema": 1,
+  "sdk_dir": "4D-Plugin-SDK",
+  "signing_environment": "release-signing",
+  "signing_policy": "developer-id",
+  "source_dir": "Write",
+  "startup_method": "test_all",
+  "test_project": "Write/Write-test/Project/Write.4DProject"
+}

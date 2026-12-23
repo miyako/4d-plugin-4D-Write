@@ -1,0 +1,14 @@
+# Build products and per-user files: never committed
+/Plugins/
+/Components/
+/Data/
+/*.4DD
+/*.4DIndx
+/*.Match
+/*.journal
+/Logs/
+/Output/
+/Libraries/
+/Project/DerivedData/
+/userPreferences.*/
+/Resources/en.lproj/syntaxEN.json

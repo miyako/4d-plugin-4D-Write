@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE base SYSTEM "http://www.4d.com/dtd/2007/base.dtd" >
+<base name="Write" uuid="5059DF6259624FB2B1DC884BC05318BF" collation_locale="en">
+	<schema name="DEFAULT_SCHEMA"/>
+	<table name="Companies" uuid="E882C455D73E4BECBE050F1FFCD163BF" id="1">
+		<field name="ID" uuid="82089CF4A1FE49DDA3FD4E3B800AEDEB" type="4" unique="true" autosequence="true" not_null="true" id="1"/>
+		<field name="name" uuid="813EEFE765F34DDB915D0BBBAC3F2294" type="10" limiting_length="80" id="2"/>
+		<field name="city" uuid="3A953C43F22D45E4A96A0A5978C5DB3C" type="10" limiting_length="80" id="3"/>
+		<primary_key field_name="ID" field_uuid="82089CF4A1FE49DDA3FD4E3B800AEDEB"/>
+	</table>
+	<table name="People" uuid="F560007A3F4A432A8E7D8E9C722D5936" id="2">
+		<field name="ID" uuid="8D4BAB08FA334FA9A74C7BA1E3BDE75C" type="4" unique="true" autosequence="true" not_null="true" id="1"/>
+		<field name="firstname" uuid="F31553F3955F4D9DBB5333DC93AB2D19" type="10" limiting_length="40" id="2"/>
+		<field name="name" uuid="43499120D21741429933D44838061029" type="10" limiting_length="80" id="3"/>
+		<field name="salary" uuid="8E5339BAB1594FA6B30E46158B56510D" type="6" id="4"/>
+		<field name="born" uuid="B716D355FC5E4BB8A9A7F6DA1FD29D58" type="8" id="5"/>
+		<field name="starts" uuid="6EFF54AA88714EAC874E0EBA4A61EE23" type="9" id="6"/>
+		<field name="active" uuid="C753F09CF7904EBBBA0C8349F615F3EE" type="1" id="7"/>
+		<field name="level" uuid="C39E9032761A4B63ABF1083C9DC45492" type="3" id="8"/>
+		<field name="photo" uuid="6748BC4F07BC4583AECA175C05DDB62E" type="12" id="9"/>
+		<field name="company_id" uuid="67E15247CD0A481A818662C7983687CD" type="4" id="10"/>
+		<primary_key field_name="ID" field_uuid="8D4BAB08FA334FA9A74C7BA1E3BDE75C"/>
+	</table>
+	<table name="Letters" uuid="C6E5B1D704134660B100F4B6EFBB769D" id="3">
+		<field name="ID" uuid="BF6BBB27AB1742189D632DC30E54E679" type="4" unique="true" autosequence="true" not_null="true" id="1"/>
+		<field name="name" uuid="EBD5F5FD40AD4BBC93A3FBE328FC9D68" type="10" limiting_length="80" id="2"/>
+		<field name="letter_" uuid="E9B6D6C70DD04331AB73471AF508939E" type="18" id="3"/>
+		<primary_key field_name="ID" field_uuid="BF6BBB27AB1742189D632DC30E54E679"/>
+	</table>
+	<relation uuid="75F6C5DCBAB442229A9033A2D68DADD2" name_Nto1="company" name_1toN="people" auto_load_Nto1="true" state="1">
+		<related_field kind="source">
+			<field_ref uuid="67E15247CD0A481A818662C7983687CD" name="company_id">
+				<table_ref uuid="F560007A3F4A432A8E7D8E9C722D5936" name="People"/>
+			</field_ref>
+		</related_field>
+		<related_field kind="destination">
+			<field_ref uuid="82089CF4A1FE49DDA3FD4E3B800AEDEB" name="ID">
+				<table_ref uuid="E882C455D73E4BECBE050F1FFCD163BF" name="Companies"/>
+			</field_ref>
+		</related_field>
+	</relation>
+	<index kind="regular" unique_keys="true" uuid="254902E3AF7247309A15C48598C92662" type="1">
+		<field_ref uuid="82089CF4A1FE49DDA3FD4E3B800AEDEB" name="ID">
+			<table_ref uuid="E882C455D73E4BECBE050F1FFCD163BF" name="Companies"/>
+		</field_ref>
+	</index>
+	<index kind="regular" unique_keys="true" uuid="6CC4993723C1496C91FEC4498E485EDF" type="1">
+		<field_ref uuid="8D4BAB08FA334FA9A74C7BA1E3BDE75C" name="ID">
+			<table_ref uuid="F560007A3F4A432A8E7D8E9C722D5936" name="People"/>
+		</field_ref>
+	</index>
+	<index kind="regular" unique_keys="true" uuid="9DEE2A6BCE6742B58652C9B7548D4366" type="1">
+		<field_ref uuid="BF6BBB27AB1742189D632DC30E54E679" name="ID">
+			<table_ref uuid="C6E5B1D704134660B100F4B6EFBB769D" name="Letters"/>
+		</field_ref>
+	</index>
+	<base_extra>
+		<journal_file journal_file_enabled="false"/>
+	</base_extra>
+</base>

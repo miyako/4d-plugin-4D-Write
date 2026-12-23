@@ -1,0 +1,266 @@
+{
+	"$4d": {
+		"version": "1",
+		"kind": "form"
+	},
+	"windowTitle": "4D Write Tutorial",
+	"windowSizingX": "variable",
+	"windowSizingY": "variable",
+	"windowMinWidth": 1260,
+	"windowMinHeight": 780,
+	"width": 1260,
+	"height": 780,
+	"events": [
+		"onLoad",
+		"onTimer",
+		"onClick",
+		"onSelectionChange"
+	],
+	"method": "method.4dm",
+	"pages": [
+		null,
+		{
+			"objects": {
+				"lessons": {
+					"type": "listbox",
+					"left": 10,
+					"top": 10,
+					"width": 240,
+					"height": 760,
+					"listboxType": "collection",
+					"dataSource": "Form.lessons",
+					"currentItemSource": "Form.lesson",
+					"selectionMode": "single",
+					"sizingY": "grow",
+					"movableRows": false,
+					"sortable": false,
+					"hideFocusRing": true,
+					"rowHeight": "28px",
+					"verticalLineStroke": "transparent",
+					"horizontalLineStroke": "transparent",
+					"scrollbarHorizontal": "hidden",
+					"fontSize": 13,
+					"events": [
+						"onSelectionChange"
+					],
+					"columns": [
+						{
+							"name": "lessonTitle",
+							"dataSource": "This.title",
+							"width": 224,
+							"enterable": false,
+							"header": {
+								"name": "lessonsHeader",
+								"text": "Lessons",
+								"fontWeight": "bold"
+							},
+							"footer": {
+								"name": "lessonsFooter"
+							}
+						}
+					]
+				},
+				"title": {
+					"type": "input",
+					"left": 265,
+					"top": 10,
+					"width": 985,
+					"height": 30,
+					"dataSource": "Form.lesson.title",
+					"enterable": false,
+					"focusable": false,
+					"borderStyle": "none",
+					"fill": "transparent",
+					"fontSize": 20,
+					"fontWeight": "bold",
+					"sizingX": "grow"
+				},
+				"text": {
+					"type": "input",
+					"left": 265,
+					"top": 44,
+					"width": 985,
+					"height": 64,
+					"dataSource": "Form.lesson.text",
+					"enterable": false,
+					"focusable": false,
+					"multiline": "yes",
+					"borderStyle": "none",
+					"fill": "transparent",
+					"fontSize": 13,
+					"sizingX": "grow"
+				},
+				"step1": {
+					"type": "button",
+					"left": 265,
+					"top": 114,
+					"width": 105,
+					"height": 26,
+					"text": "Step 1",
+					"focusable": false,
+					"events": [
+						"onClick"
+					]
+				},
+				"step2": {
+					"type": "button",
+					"left": 374,
+					"top": 114,
+					"width": 105,
+					"height": 26,
+					"text": "Step 2",
+					"focusable": false,
+					"events": [
+						"onClick"
+					]
+				},
+				"step3": {
+					"type": "button",
+					"left": 483,
+					"top": 114,
+					"width": 105,
+					"height": 26,
+					"text": "Step 3",
+					"focusable": false,
+					"events": [
+						"onClick"
+					]
+				},
+				"step4": {
+					"type": "button",
+					"left": 592,
+					"top": 114,
+					"width": 105,
+					"height": 26,
+					"text": "Step 4",
+					"focusable": false,
+					"events": [
+						"onClick"
+					]
+				},
+				"step5": {
+					"type": "button",
+					"left": 701,
+					"top": 114,
+					"width": 105,
+					"height": 26,
+					"text": "Step 5",
+					"focusable": false,
+					"events": [
+						"onClick"
+					]
+				},
+				"step6": {
+					"type": "button",
+					"left": 810,
+					"top": 114,
+					"width": 105,
+					"height": 26,
+					"text": "Step 6",
+					"focusable": false,
+					"events": [
+						"onClick"
+					]
+				},
+				"step7": {
+					"type": "button",
+					"left": 919,
+					"top": 114,
+					"width": 105,
+					"height": 26,
+					"text": "Step 7",
+					"focusable": false,
+					"events": [
+						"onClick"
+					]
+				},
+				"step8": {
+					"type": "button",
+					"left": 1028,
+					"top": 114,
+					"width": 105,
+					"height": 26,
+					"text": "Step 8",
+					"focusable": false,
+					"events": [
+						"onClick"
+					]
+				},
+				"step9": {
+					"type": "button",
+					"left": 1137,
+					"top": 114,
+					"width": 105,
+					"height": 26,
+					"text": "Step 9",
+					"focusable": false,
+					"events": [
+						"onClick"
+					]
+				},
+				"writeArea": {
+					"type": "plugin",
+					"left": 265,
+					"top": 150,
+					"width": 600,
+					"height": 560,
+					"pluginAreaKind": "%4D Write",
+					"dataSource": "writeArea",
+					"focusable": true,
+					"borderStyle": "solid",
+					"sizingX": "grow",
+					"sizingY": "grow",
+					"events": [
+						"onPluginArea"
+					]
+				},
+				"code": {
+					"type": "input",
+					"left": 875,
+					"top": 150,
+					"width": 375,
+					"height": 560,
+					"dataSource": "Form.code",
+					"enterable": false,
+					"multiline": "yes",
+					"fontFamily": "Menlo",
+					"fontSize": 11,
+					"borderStyle": "solid",
+					"scrollbarVertical": "automatic",
+					"sizingX": "move",
+					"sizingY": "grow"
+				},
+				"status": {
+					"type": "input",
+					"left": 265,
+					"top": 720,
+					"width": 860,
+					"height": 50,
+					"dataSource": "Form.status",
+					"enterable": false,
+					"focusable": false,
+					"multiline": "yes",
+					"borderStyle": "none",
+					"fill": "transparent",
+					"fontSize": 12,
+					"sizingX": "grow",
+					"sizingY": "move"
+				},
+				"output": {
+					"type": "button",
+					"left": 1135,
+					"top": 720,
+					"width": 115,
+					"height": 26,
+					"text": "Output folder",
+					"focusable": false,
+					"events": [
+						"onClick"
+					],
+					"sizingX": "move",
+					"sizingY": "move"
+				}
+			}
+		}
+	]
+}

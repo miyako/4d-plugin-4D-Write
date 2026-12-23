@@ -1,0 +1,67 @@
+{
+  "$comment": "Illustrations generated through OpenRouter's Images API for the brochure and the site. They are decoration only: every picture of the product is drawn by the plug-in (tools/render_images.py). The banners were scaled to 2200 pixels and the site's picture to 2560, and each image was encoded again as JPEG (quality 84); nothing else was edited. Generated on 2026-12-24.",
+  "service": "OpenRouter Images API (POST /api/v1/images)",
+  "images": [
+    {
+      "file": "cover.jpg",
+      "used_on": "page 1, cover; page 8, background",
+      "model": "black-forest-labs/flux-3-1-image",
+      "aspect_ratio": "5:7",
+      "resolution": "2K",
+      "delivered": "1690x2366 JPEG",
+      "cost_usd": 0.045,
+      "prompt": "Editorial 3D illustration for a software product brochure cover, portrait. In the lower half, a single long ribbon of translucent frosted glass, glowing softly royal blue and teal, flows in from the left in a calm wave like a line of handwriting, and toward the right it folds itself into a neat fanned stack of ivory paper sheets with perfectly aligned edges. One thin sheet in the stack is warm amber and one small bookmark ribbon is soft coral. The upper left half is calm, almost plain deep navy, empty space for a title. All sheets are completely blank and smooth. Materials: fine matte paper with soft edges and frosted glass with subtle inner glow. Color palette strictly limited to warm ivory paper, royal blue (#2563EB), teal (#0EA5A4), warm amber (#F59E0B), soft coral (#EF6F51) on a deep navy (#1B2A4A) background with gentle gradient lighting and soft depth of field. Clean, premium, minimal. Absolutely no text, no letters, no numbers, no symbols, no writing, no logos, no user interface, no screens, no keyboards, no pens, no people."
+    },
+    {
+      "file": "overview.jpg",
+      "used_on": "page 2, overview",
+      "model": "black-forest-labs/flux-3-1-image",
+      "aspect_ratio": "16:9",
+      "resolution": "2K",
+      "delivered": "2666x1500 JPEG",
+      "cost_usd": 0.045,
+      "prompt": "Editorial 3D illustration, wide banner. On the right, several large ivory paper pages float one behind the other in gentle perspective, slightly curved as if lifted by air; on each page only a few slim rounded horizontal bars of frosted glass in royal blue, teal and warm amber lie in tidy columns like abstract paragraphs, and one small rounded square block in soft coral stands for a picture. The left third is calm, almost plain deep navy, empty space for a title. All sheets are completely blank and smooth. Materials: fine matte paper with soft edges and frosted glass with subtle inner glow. Color palette strictly limited to warm ivory paper, royal blue (#2563EB), teal (#0EA5A4), warm amber (#F59E0B), soft coral (#EF6F51) on a deep navy (#1B2A4A) background with gentle gradient lighting and soft depth of field. Clean, premium, minimal. Absolutely no text, no letters, no numbers, no symbols, no writing, no logos, no user interface, no screens, no keyboards, no pens, no people."
+    },
+    {
+      "file": "merge.jpg",
+      "used_on": "page 4, merge",
+      "model": "black-forest-labs/flux-3-1-image",
+      "aspect_ratio": "21:9",
+      "resolution": "2K",
+      "delivered": "3055x1309 JPEG",
+      "cost_usd": 0.045,
+      "prompt": "Editorial 3D illustration, very wide banner, about one letter for many people. In the center one single ivory paper sheet with a softly glowing amber edge; from it a long orderly row of identical paper sheets fans out to the right in gentle perspective, each carrying one small rounded glass tile of a different color, royal blue, teal, amber or coral, at the same place. Placed in the middle of the picture height. The left third is calm, almost plain deep navy, empty space for a title. All sheets are completely blank and smooth. Materials: fine matte paper with soft edges and frosted glass with subtle inner glow. Color palette strictly limited to warm ivory paper, royal blue (#2563EB), teal (#0EA5A4), warm amber (#F59E0B), soft coral (#EF6F51) on a deep navy (#1B2A4A) background with gentle gradient lighting and soft depth of field. Clean, premium, minimal. Absolutely no text, no letters, no numbers, no symbols, no writing, no logos, no user interface, no screens, no keyboards, no pens, no people."
+    },
+    {
+      "file": "vertical.jpg",
+      "used_on": "page 5, Japanese",
+      "model": "black-forest-labs/flux-3-1-image",
+      "aspect_ratio": "21:9",
+      "resolution": "2K",
+      "delivered": "3055x1309 JPEG",
+      "cost_usd": 0.045,
+      "prompt": "Editorial 3D illustration, very wide banner, about vertical composition. From the center to the right edge, tall narrow vertical strips of frosted glass in royal blue, teal and ivory hang side by side in an even rhythm like folded paper screens, with slim small companion strips in warm amber beside a few of them, and one strip in soft coral. Soft light passes through. The left third is calm, almost plain deep navy, empty space for a title. All sheets are completely blank and smooth. Materials: fine matte paper with soft edges and frosted glass with subtle inner glow. Color palette strictly limited to warm ivory paper, royal blue (#2563EB), teal (#0EA5A4), warm amber (#F59E0B), soft coral (#EF6F51) on a deep navy (#1B2A4A) background with gentle gradient lighting and soft depth of field. Clean, premium, minimal. Absolutely no text, no letters, no numbers, no symbols, no writing, no logos, no user interface, no screens, no keyboards, no pens, no people."
+    },
+    {
+      "file": "continuity.jpg",
+      "used_on": "page 7, compatibility",
+      "model": "black-forest-labs/flux-3-1-image",
+      "aspect_ratio": "21:9",
+      "resolution": "2K",
+      "delivered": "3055x1309 JPEG",
+      "cost_usd": 0.045,
+      "prompt": "Editorial 3D illustration, very wide banner, about old work continuing in a new version. One continuous long paper scroll runs from the center to the right edge in a gentle wave, placed in the middle of the picture height. In the center the paper is old, yellowed and slightly worn at its edges; toward the right it changes smoothly into sleek frosted glass in royal blue and teal with a soft inner glow. A thin line of warm amber light runs along the middle of the scroll from the old part into the new part without a break. The left third is calm, almost plain deep navy, empty space for a title. All sheets are completely blank and smooth. Materials: fine matte paper with soft edges and frosted glass with subtle inner glow. Color palette strictly limited to warm ivory paper, royal blue (#2563EB), teal (#0EA5A4), warm amber (#F59E0B), soft coral (#EF6F51) on a deep navy (#1B2A4A) background with gentle gradient lighting and soft depth of field. Clean, premium, minimal. Absolutely no text, no letters, no numbers, no symbols, no writing, no logos, no user interface, no screens, no keyboards, no pens, no people."
+    },
+    {
+      "file": "site/src/assets/cover-wide.jpg",
+      "used_on": "the site's home page, behind the title",
+      "model": "black-forest-labs/flux-3-1-image",
+      "aspect_ratio": "16:9",
+      "resolution": "2.5K",
+      "delivered": "3771x2121 JPEG",
+      "cost_usd": 0.0975,
+      "prompt": "Editorial 3D illustration, wide website background. A gentle stream of ivory paper sheets and slim ribbons of frosted glass drifts across the right two thirds of the picture from the far distance toward the viewer, seen from a low angle; the sheets settle into one neat stack at the right, lit from inside in royal blue and teal, a few edges warm amber, one ribbon soft coral. The left third fades into calm, almost plain very dark navy (#171A2B), empty space for a title. All sheets are completely blank and smooth. Materials: fine matte paper with soft edges and frosted glass with subtle inner glow. Color palette strictly limited to warm ivory paper, royal blue (#2563EB), teal (#0EA5A4), warm amber (#F59E0B), soft coral (#EF6F51) on a deep navy (#1B2A4A) background with gentle gradient lighting and soft depth of field. Clean, premium, minimal. Absolutely no text, no letters, no numbers, no symbols, no writing, no logos, no user interface, no screens, no keyboards, no pens, no people."
+    }
+  ],
+  "total_cost_usd": 0.3225
+}

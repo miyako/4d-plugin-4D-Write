@@ -1,0 +1,15 @@
+---
+title: Documentation
+description: "The 4D Write manual, command reference, migration guide and tutorial."
+---
+
+import Icon from '../../../components/Icon.astro';
+import { href } from '../../../components/url';
+
+<div class="ct-grid">
+  <a class="ct-card" href={href('docs/manual/')}><span class="ct-icon"><Icon name="book" /></span><h3>Manual</h3><p>From the first document to merge, files and events.</p></a>
+  <a class="ct-card" href={href('docs/manual/reference/')}><span class="ct-icon"><Icon name="code" /></span><h3>Commands</h3><p>All 173, with parameters and errors.</p></a>
+  <a class="ct-card" href={href('docs/migration/')}><span class="ct-icon"><Icon name="compass" /></span><h3>Migration guide</h3><p>For projects with 4D Write 2004.</p></a>
+  <a class="ct-card" href={href('docs/reference/compatibility/')}><span class="ct-icon"><Icon name="shield" /></span><h3>Compatibility</h3><p>What each 2004 command does now.</p></a>
+  <a class="ct-card" href={href('tutorial/')}><span class="ct-icon"><Icon name="cursor" /></span><h3>Tutorial</h3><p>Ten lessons to run and change.</p></a>
+</div>
