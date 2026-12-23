@@ -24,6 +24,14 @@
   "height": 1520
  },
  {
+  "name": "en-find",
+  "group": "screen",
+  "title": "Find",
+  "caption": "A text, or a pattern as a regular expression.",
+  "width": 2000,
+  "height": 1520
+ },
+ {
   "name": "ja-editor",
   "group": "screen",
   "title": "Japanese",
@@ -59,7 +67,7 @@
   "name": "news",
   "group": "sheet",
   "title": "A newsletter",
-  "caption": "A title across the page, and two columns below it.",
+  "caption": "Two columns with divided words, below a title across the page.",
   "width": 1191,
   "height": 940
  },
@@ -67,7 +75,7 @@
   "name": "vertical",
   "group": "sheet",
   "title": "A page of prose",
-  "caption": "Vertical text with ruby.",
+  "caption": "Vertical text with ruby. A full stop may stand outside a full line.",
   "width": 1190,
   "height": 840
  },
@@ -78,6 +86,14 @@
   "caption": "The same offer in Japanese.",
   "width": 1191,
   "height": 1684
+ },
+ {
+  "name": "news-ja",
+  "group": "sheet",
+  "title": "中庭だより",
+  "caption": "The newsletter in Japanese.",
+  "width": 1191,
+  "height": 940
  },
  {
   "name": "lesson4_picture",
