@@ -27,9 +27,17 @@ Case of
 	: (Form.step=7)
 		WR GET SELECTION(writeArea; $first; $last)
 		Form.click:=[$first; $last]
-		GET WINDOW RECT($l; $t; $r; $b)  // POST EVENT counts from the corner of the screen
-		POST EVENT(Mouse down event; 0; Tickcount; $l+Form.at[0]; $t+Form.at[1]+(2*12); Shift key mask; Current process)
-		POST EVENT(Mouse up event; 0; Tickcount; $l+Form.at[0]; $t+Form.at[1]+(2*12); Shift key mask; Current process)
+		$x:=Form.at[0]
+		$y:=Form.at[1]+(2*12)
+		If (Is Windows)  // POST EVENT counts from the corner of the screen, GET WINDOW RECT from that of 4D's main window
+			CONVERT COORDINATES($x; $y; XY Current form; XY Screen)
+		Else 
+			GET WINDOW RECT($l; $t; $r; $b)
+			$x+=$l
+			$y+=$t
+		End if 
+		POST EVENT(Mouse down event; 0; Tickcount; $x; $y; Shift key mask; Current process)
+		POST EVENT(Mouse up event; 0; Tickcount; $x; $y; Shift key mask; Current process)
 	: (Form.step=9)
 		WR GET SELECTION(writeArea; $first; $last)
 		Form.shiftClick:=[$first; $last]

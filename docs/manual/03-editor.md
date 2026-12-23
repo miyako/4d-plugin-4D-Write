@@ -100,4 +100,4 @@ WR SET AREA PROPERTY(0; wr allow drag; 0)
 - The ruler does not move the page margins. Use Page setup.
 - There are no selection handles for touch screens.
 - Screen readers get the text only while the area has the keyboard, and not its formatting. VoiceOver itself was not tried.
-- Typing Japanese was tested with a script in a form, not by hand with an input method.
+- Only the Japanese input methods of macOS and Windows were tried.

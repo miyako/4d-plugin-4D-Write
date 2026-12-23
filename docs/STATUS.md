@@ -55,20 +55,22 @@ Memory is over the budget of `DESIGN.md`: about 94 MB for 10,000 paragraphs. `wr
 
 ## Windows
 
-> The results below are from before the merge of 24 December. Test again on Windows: the keys, which now follow the system, `gui_vertical`, `gui_window` and the changes to `HostWin.cpp`. See the [hand-off](WINDOWS-HANDOVER.md).
+> **Test again on Windows**: the keys, which now follow the system, and `gui_window`, the question to save. Both came after the results below. See the [hand-off](WINDOWS-HANDOVER.md).
 
 24 December 2026. Windows 11 Home 10.0.26300 for ARM, in a virtual machine with two processors on Apple silicon, so
 the x64 plugin ran under emulation. 4D 21.2 (x64), Visual Studio 2022 with ClangCL, display at 200%.
-**Not tested on an x64 computer.**
+By hand it was **not tested on an x64 computer**; the
+Build and Test workflow passed the native and 4D tests on one, without windows, for commit b98c5ff.
 
 | Check | Result |
 |:--|:--|
 | Build, `link_closure`, system DLLs only | Pass |
-| `ctest` | Pass, 92 of 92 in `write_tests`. The slowest case of `html_bombs` takes 7 to 8 s here |
+| `ctest` | Pass, 98 of 98 in `write_tests`. The slowest case of `html_bombs` takes 7 to 8 s here |
 | 4D tests, interpreted and compiled | Pass |
-| `gui_form`, `gui_ime`, `gui_record`, `gui_full`, `gui_print` | Pass at 200%. `gui_form` also at 100% (`__COMPAT_LAYER=DpiUnaware`) |
+| `gui_form`, `gui_ime`, `gui_vertical`, `gui_record`, `gui_full`, `gui_print` | Pass at 200%. `gui_form` also at 100% (`__COMPAT_LAYER=DpiUnaware`) |
 | Tutorial in tool4d, interpreted and compiled, and in the window (`tutorial_form_check`) | 32 of 32 steps |
 | The eight menus and the Find and Link panels, in Japanese, with real keys | Pass. The first menu needs a click: see below |
+| **Microsoft IME**, typed with real key presses, vertical and horizontal: convert, candidates, commit, Escape, Undo; a composition of two columns; a click elsewhere, then Shift and the arrows, and dragging; typing after a button and after a menu; a field of 4D, then the area again; the form closed while composing | Pass, after a fix: 4D gives its windows no input context, so no input method could be opened in the area before. The candidates are vertical beside a column |
 | Drag and drop with the real mouse: a selection within the area; a picture and a DOCX from Explorer; text, RTF and HTML from another program | Pass, after a fix |
 | `package.py stage` | Pass in a scratch clone with these changes committed |
 | UI Automation | Checked with a .NET client: tree, names, toggles, menus, panels, text by character, word, line and paragraph, selection, search, points, events, a locked document, and a form closed while the client held on |
@@ -98,7 +100,7 @@ the x64 plugin ran under emulation. 4D 21.2 (x64), Visual Studio 2022 with Clang
 - **Narrator** and Accessibility Insights: not tried. UI Automation gives no formatting, and the items of an open
   menu can be read but not invoked: the arrow keys and Enter work. The tree exists while the area has the keyboard.
 - 150% scaling, a second display, Fluent UI, a contrast theme.
-- Microsoft IME by hand. `gui_ime` sends the messages of a composition; no real input method was used.
+- Other input methods than that of Microsoft for Japanese, and the candidate window at 150%.
 - Clipboard with Word, and Word opening an exported document: Word is not installed.
 - **No key opens the menu bar**, on macOS either: people need the mouse for the first menu, then the arrow keys work.
   The owner decided on 24 December 2026 to leave it so.

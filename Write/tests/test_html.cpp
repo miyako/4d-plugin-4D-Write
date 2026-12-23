@@ -329,11 +329,7 @@ TEST(html_soup) {                                 // tags, styles and attributes
 #endif
 #endif
 TEST(html_bombs) {
-#ifdef SLOW_BUILD
-    const double most = 60;                       // the sanitizers cost about ten times
-#else
-    const double most = 20;                       // 1 to 10 s, by the computer: what never ends is what this must find
-#endif
+    const double most = 60;                       // 1 to 20 s, by the computer and its load; the sanitizers cost more. This must find what never ends
     auto many = [](const char* s, int n) { std::string r; for (int i = 0; i < n; ++i) r += s; return r; };
     auto timed = [&](const char* name, const std::string& s, Err want, const char* limit = "") {
         auto t = std::chrono::steady_clock::now();

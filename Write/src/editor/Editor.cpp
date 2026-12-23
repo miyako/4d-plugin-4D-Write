@@ -96,7 +96,7 @@ void EditorImpl::updateSlots() {
             Rect part = pages ? Rect{0, 0, p.width, p.height} : Rect{p.text.x - 40, p.text.y - 2, p.text.width + 80, p.text.height + 4};
             if (!pages) {                         // only as far down as there is text
                 double low = p.text.y + 14;
-                for (const LineBox& l : p.lines) low = std::max(low, l.v + l.height);
+                for (const LineBox& l : p.lines) low = std::max(low, l.writing == Writing::horizontal ? l.v + l.height : l.box1);     // a column may reach the foot of the page
                 part.height = std::min(part.height, low - part.y + 2);
             }
             bool second = facing && i > 0 && (p.right != leftward) && !slots.empty() && layout->page(slots.back().page).right == leftward && slots.back().page == i - 1;

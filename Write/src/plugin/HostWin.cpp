@@ -483,9 +483,15 @@ void learn(const std::string& word) { runOnMainThread([&] { if (ISpellChecker* c
 // window follows the caret. Other keys keep arriving through 4D's area events.
 
 namespace {
-struct Hook { TextInputClient* client = nullptr; HWND window = nullptr; WNDPROC previous = nullptr; Rect area; bool resting = false; } hook;
+struct Hook { TextInputClient* client = nullptr; HWND window = nullptr; WNDPROC previous = nullptr; Rect area; bool resting = false, lent = false; int tall = -1; } hook;
 struct Script { bool on = false; std::wstring composition, result; } script;     // WR_IME_TEST
 
+// 4D takes the input context away from a window while none of its own fields is edited: without one no input method opens.
+void lendContext(HWND w) {
+    if (HIMC c = ImmGetContext(w)) { ImmReleaseContext(w, c); return; }
+    hook.lent = ImmAssociateContextEx(w, nullptr, IACE_DEFAULT);
+}
+void takeContextBack(HWND w) { hook.tall = -1; if (std::exchange(hook.lent, false)) ImmAssociateContextEx(w, nullptr, 0); }
 double scaleOf(HWND w) { UINT d = GetDpiForWindow(w); return d ? d / 96.0 : 1; }
 std::wstring composed(HIMC c, DWORD kind) {
     if (script.on) return kind == GCS_RESULTSTR ? script.result : script.composition;
@@ -560,6 +566,7 @@ void CALLBACK testTick(HWND, UINT, UINT_PTR id, DWORD) {
     HWND w = hook.window;
     auto compose = [&](const wchar_t* composition, const wchar_t* result, LPARAM flags) { script = {true, composition, result}; SendMessageW(w, WM_IME_COMPOSITION, 0, flags); script = {}; };
     if (!hook.client || !IsWindow(w)) { KillTimer(nullptr, id); return; }
+    if (HIMC c = ImmGetContext(w)) ImmReleaseContext(w, c); else if (t > 200) { if (tracing()) std::fprintf(stderr, "WR no input context\n"); KillTimer(nullptr, id); return; }     // a real input method could not open
     if (stage == 0 && t > 200) { for (wchar_t k : {L'A', L'B'}) { PostMessageW(w, WM_KEYDOWN, k, 1); PostMessageW(w, WM_KEYUP, k, LPARAM(0xC0000001)); } stage = 1; }
     else if (stage == 1 && t > 600) { SendMessageW(w, WM_IME_STARTCOMPOSITION, 0, 0); compose(L"\u306B\u307B\u3093", L"", GCS_COMPSTR | GCS_CURSORPOS); stage = 2; }
     else if (stage == 2 && t > 1200) {
@@ -576,11 +583,14 @@ public:
     bool begin(TextInputClient& client, const Rect& area) override {
         if (!attach(client, area)) return false;
         hook.resting = false;
+        lendContext(hook.window);
+        if (int tall = client.vertical(); std::exchange(hook.tall, tall) != tall) place(hook.window);    // the input method asks for the direction before the first key
         return true;
     }
     void rest(TextInputClient& client, const Rect& area) override {               // a screen reader still reads the menu or the document
         if (!attach(client, area) || std::exchange(hook.resting, true)) return;
         cancel();
+        takeContextBack(hook.window);
     }
     void end() override {
         if (!active()) return;
@@ -589,6 +599,7 @@ public:
         hook.client = nullptr;
         if (!IsWindow(hook.window)) { hook = {}; return; }
         cancel();
+        takeContextBack(hook.window);
         // When someone subclassed after us, stay in the chain and pass everything through.
         if (GetWindowLongPtrW(hook.window, GWLP_WNDPROC) == reinterpret_cast<LONG_PTR>(inputProc)) {
             SetWindowLongPtrW(hook.window, GWLP_WNDPROC, reinterpret_cast<LONG_PTR>(hook.previous));
