@@ -41,6 +41,7 @@ struct View final : TextInputClient {
     char16_t high = 0;                            // first half of a surrogate pair
     Bytes pixels;
     std::string title;                            // that the window has
+    std::optional<Clock::time_point> asked;       // for a frame, which has not come yet
     std::weak_ptr<View> over;                     // the other area that dragged text is above
     FormPages printed;                            // the whole document at the width of the object
     decltype(Area::version) printedVersion{};     // of the document that was laid out
@@ -237,6 +238,7 @@ void* contextOf(PA_PluginParameters p) {
 void update(PA_PluginParameters p, View& v) {
     void* c = contextOf(p);
     if (!c) return;
+    v.asked.reset();
     v.rect = rectOf(p);
     DrawTarget t{c, v.rect, portHeight(p)};
     double scale = backingScale(t);
@@ -672,7 +674,14 @@ void areaEvent(PA_PluginParameters p) {
     if (!open(*v)) return;                                                       // closed by a method
     syncTextInput(*v);
     if (v->external) nameWindow(*v);
-    if (redraw || v->editor->wantsFrame()) PA_RequestRedraw(p);
+    if (!redraw && !v->editor->wantsFrame()) return;
+    PA_RequestRedraw(p);
+    // 4D takes that only at the end of an execution cycle, and none follows these events: a caret that blinks, a button under
+    // the pointer and a tooltip would stay as they are. A hidden area gets no frame: it must not ask all the time.
+    if ((event == eAE_Idle || event == eAE_Cursor) && !(v->asked && Clock::now() - *v->asked < std::chrono::milliseconds(500))) {
+        v->asked = Clock::now();
+        PA_RedrawArea(p, 0, nullptr);
+    }
 }
 
 Err SdkHost::fullWindow(const AreaPtr& area) {

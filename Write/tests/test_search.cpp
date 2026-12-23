@@ -71,6 +71,7 @@ TEST(regex_like_std) {
         auto mine = r ? r->find(Regex::Subject(u, true), 0, true) : std::nullopt;
         bool ok = r && have == mine.has_value() && (!have || (mine->groups[0].first == m.position(0) && mine->groups[0].length() == m.length(0)));
         if (!ok && r && !have && mine && mine->groups[0].last == std::int32_t(t.size()) && p.find("\\b") != std::string::npos) ok = true;       // libc++ finds no \b at the end of a text
+        if (!ok && r && have && t.empty() && p.find("\\b") != std::string::npos) ok = true;       // that of Microsoft finds \b in an empty text
         if (!ok) std::printf("  /%s/ on '%s'\n", p.c_str(), t.c_str());
         CHECK(ok);
         same += ok;

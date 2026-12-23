@@ -86,7 +86,7 @@ python tools/run_gui_tests.py --engine "C:\Program Files\4D\<version>\4D\4D.exe"
 
 | Command | Expected |
 |:--|:--|
-| `ctest` | `write_tests` (103), `fuzz`, `sources`, `contract`, `dialogs`, `test_methods`, `cli`, `link_closure` |
+| `ctest` | `write_tests` (118), `fuzz`, `sources`, `contract`, `dialogs`, `test_methods`, `cli`, `link_closure` |
 | `run_4d_tests.py test_component_compile` | `PASS`: WriteKit compiles. Run it first: a compiled project cannot load WriteKit before that |
 | `run_4d_tests.py` | One `ok` line for each of 9 tests, then `PASS` |
 | `run_4d_tests.py test_compile`, then `--compiled` | `PASS` both times. Warnings 533.4 (a parameter left out) are normal |
@@ -230,13 +230,16 @@ the next paragraph, Ctrl+Y, L, E, R, J and H, F3, Ctrl+Insert, Shift+Insert, Shi
 - A document from 4D Write Pro (`.docx` saved by it), and one with tracked changes, a table across pages and footnotes.
 - A clean Windows computer without Visual Studio: text must lay out, which proves the ICU data is found.
 
-### Added on macOS on 24 December 2026, not tried on Windows
+### Added on macOS on 24 December 2026
+
+Tried on Windows the same day, at 200%, but for client/server.
 
 `tools/run_gui_tests.py` has three new tests: `gui_tooltip`, `gui_template`, `gui_print_vertical`.
 
 - **Tooltips** are drawn by the editor. `eAE_Idle` asks 4D for the pointer, to take the tooltip away when it left the area.
-  `gui_pointer` moves the pointer through PowerShell, in 4D's screen coordinates: at 200% these may need scaling.
-- **Printing a form** draws one picture for each 2,000 points on Windows. Look for a seam between them, and at vertical text.
+  `gui_pointer` moves the pointer through PowerShell, in 4D's screen coordinates; right at 200%. Its picture makes 4D draw
+  the form, so the test passed while no tooltip came to the screen. `PA_RedrawArea` corrected that.
+- **Printing a form** draws one picture for each 2,000 points on Windows. No seam with bands of 130 points; an area of more than 2,000 was not printed.
 - **Hyphenation**: `resources/hyphenation` is compiled in. German is the largest, 270 KB in short strings.
 - **Templates**: `gui_template` writes `writeArea_.4wwt` beside the structure file and removes it.
 - **Client/server**: templates go through `PA_SendDocumentToServer`. Nobody tried that yet, on either system.

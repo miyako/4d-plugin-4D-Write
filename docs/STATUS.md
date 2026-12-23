@@ -28,6 +28,10 @@ The Windows work was merged on 24 December and all of this ran again on the merg
 
 All twelve window tests ran again on 24 December on commit `eed20c9`, with the change to Page Up and Page Down from the Windows work.
 
+> **Test macOS again**: `plugin/PluginArea.cpp` calls `PA_RedrawArea` when a frame is due in `eAE_Idle` or `eAE_Cursor`, because
+> `PA_RequestRedraw` only works in `eAE_EndExecutionCycle`. Look at tooltips, buttons under the pointer and the caret on the screen
+> of the Mac: `gui_tooltip` cannot tell, because its picture makes 4D draw the form.
+
 ### Other programs
 
 34 documents, among them those of the tutorial, went as DOCX through **Word 16.118** and **Pages 16.0** on macOS: opened, saved again as DOCX and read back.
@@ -66,9 +70,9 @@ Build and Test workflow passed the native and 4D tests on one, without windows, 
 | Check | Result |
 |:--|:--|
 | Build, `link_closure`, system DLLs only | Pass |
-| `ctest` | Pass, 103 of 103 in `write_tests`. The slowest case of `html_bombs` takes 7 to 8 s here |
+| `ctest` | Pass, 118 of 118 in `write_tests`. The slowest case of `html_bombs` takes 7 to 8 s here |
 | 4D tests, interpreted and compiled | Pass |
-| `gui_form`, `gui_ime`, `gui_vertical`, `gui_window`, `gui_record`, `gui_full`, `gui_print` | Pass at 200%. `gui_form` also at 100% (`__COMPAT_LAYER=DpiUnaware`) |
+| `gui_form`, `gui_ime`, `gui_vertical`, `gui_window`, `gui_record`, `gui_full`, `gui_print`, `gui_print_vertical`, `gui_print_record`, `gui_template`, `gui_tooltip` | Pass at 200%. `gui_form` also at 100% (`__COMPAT_LAYER=DpiUnaware`) |
 | Tutorial in tool4d, interpreted and compiled, and in the window (`tutorial_form_check`) | 32 of 32 steps |
 | The eight menus and the Find and Link panels, in Japanese, with real keys | Pass. The first menu needs a click: see below |
 | **Microsoft IME**, typed with real key presses, vertical and horizontal: convert, candidates, commit, Escape, Undo; a composition of two columns; a click elsewhere, then Shift and the arrows, and dragging; typing after a button and after a menu; a field of 4D, then the area again; the form closed while composing | Pass, after a fix: 4D gives its windows no input context, so no input method could be opened in the area before. The candidates are vertical beside a column |
@@ -76,6 +80,9 @@ Build and Test workflow passed the native and 4D tests on one, without windows, 
 | `package.py stage` | Pass in a scratch clone with these changes committed |
 | UI Automation | Checked with a .NET client: tree, names, toggles, menus, panels, text by character, word, line and paragraph, selection, search, points, events, a locked document, and a form closed while the client held on |
 | Keys, with real key presses: Home, End, the arrows and Page Up and Down, with Ctrl and Shift where they apply; Ctrl+Backspace and Delete; Ctrl+Insert, Shift+Insert, Shift+Delete; Ctrl+A, B, C, E, F, G, H, I, J, L, R, U, Y, Z, Shift+Z; F3; Enter on the keypad; Ctrl+Enter; a drag with Ctrl | Pass, after a fix to Page Up and Down. 4D's menus took none of them |
+| Tooltips on toolbars and the ruler, buttons under the pointer, the caret that blinks, with the real pointer and on the real screen | Pass, after a fix: nothing was drawn for the pointer or the time alone |
+| The page margin on the ruler and Undo, a pattern in Find, hyphenation in English | Pass |
+| A printed form with vertical text and a picture, in Microsoft Print to PDF; and with bands of 130 points instead of 2,000 | Pass, no seam |
 | A click on the close box of a `cs.Write.Window`: Escape, Save and Cancel in the file dialog, Don't Save | Pass |
 | ＭＳ 明朝, Yu Mincho and Meiryo, horizontal and vertical; ruby, emphasis marks, tate-chu-yoko, 𠮷 and an emoji | Right, by eye, in pictures from `writectl` |
 | BMP, TIFF and PDF pictures | Drawn |
