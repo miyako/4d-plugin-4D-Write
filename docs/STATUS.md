@@ -26,11 +26,11 @@ The package is universal and signed, but **not notarized**: Gatekeeper rejects a
 
 The Windows work was merged on 24 December and all of this ran again on the merged code, except the tutorial in the window. A real drop from another program was not tried on macOS.
 
-All twelve window tests ran again on 24 December on commit `eed20c9`, with the change to Page Up and Page Down from the Windows work.
+All twelve window tests ran again on 24 December on commit `592edf9`, with the redraw that the Windows work added.
 
-> **Test macOS again**: `plugin/PluginArea.cpp` calls `PA_RedrawArea` when a frame is due in `eAE_Idle` or `eAE_Cursor`, because
-> `PA_RequestRedraw` only works in `eAE_EndExecutionCycle`. Look at tooltips, buttons under the pointer and the caret on the screen
-> of the Mac: `gui_tooltip` cannot tell, because its picture makes 4D draw the form.
+That redraw (`PA_RedrawArea` in `eAE_Idle` and `eAE_Cursor`) was compared on macOS by logging each `eAE_Update`, not by eye. The tooltip
+and the button under the pointer were drawn without it too. The caret could stay as it was for about 2 seconds; now it blinks about every half second,
+with single gaps of up to 1.6 seconds.
 
 ### Other programs
 
