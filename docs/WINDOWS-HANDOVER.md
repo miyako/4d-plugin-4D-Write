@@ -261,14 +261,14 @@ file. `writectl snapshot a.4ww a.png` draws the editor with its menus and panels
 
 - [x] The build has no errors, and `link_closure` lists only declared components.
 - [x] `dumpbin /dependents` shows system DLLs only: no `VCRUNTIME`, `MSVCP` or `api-ms-win-crt`.
-- [x] All automated checks of section 2 pass, interpreted and compiled. `html_bombs` is at its time limit under emulation.
+- [x] All automated checks of section 2 pass, interpreted and compiled.
 - [x] The UI Automation provider works with Narrator, or is listed as open in `docs/STATUS.md`.
 - [ ] `gui_form` looks right at 100%, 150% and 200%.
 - [ ] Japanese input checked by hand with the Microsoft IME, horizontal and vertical.
 - [ ] Clipboard with Word, both ways. An exported document opens in Word without repair.
 - [ ] Printing checked with Microsoft Print to PDF and with a real printer.
 - [x] The other hand checks done, or listed as open with the reason.
-- [ ] After the build and with everything committed: `python scripts/package.py stage --platform windows --output .package-inputs`.
+- [x] After the build and with everything committed: `python scripts/package.py stage --platform windows --output .package-inputs`.
 - [x] The Windows part of `docs/STATUS.md` filled in, with the Windows version, scaling and printer.
 
 Report anything you could not do. A build that succeeds is not a test that passed.

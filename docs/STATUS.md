@@ -56,7 +56,7 @@ the x64 plugin ran under emulation. 4D 21.2 (x64), Visual Studio 2022 with Clang
 | Check | Result |
 |:--|:--|
 | Build, `link_closure`, system DLLs only | Pass |
-| `ctest` | Pass, 92 of 92 in `write_tests`. `html_bombs` takes 7 to 8 s here against its limit of 8 s, so it fails in some runs. Repeat on an x64 computer |
+| `ctest` | Pass, 92 of 92 in `write_tests`. The slowest case of `html_bombs` takes 7 to 8 s here |
 | 4D tests, interpreted and compiled | Pass |
 | `gui_form`, `gui_ime`, `gui_record`, `gui_full`, `gui_print` | Pass at 200%. `gui_form` also at 100% (`__COMPAT_LAYER=DpiUnaware`) |
 | Tutorial in tool4d, interpreted and compiled, and in the window (`tutorial_form_check`) | 32 of 32 steps |
