@@ -33,6 +33,10 @@ def form(first, second):
 TESTS = {
     "gui_form": ({}, form("Hello 4D", "Two\rlines")),
     "gui_ime": ({"WR_IME_TEST": "1"}, lambda r: {"composition": "日本" in r["typed"]}),
+    "gui_ime_system": ({"WR_IME_TEST": "system"}, lambda r: {"vertical": r["writing"] == 1, "Japanese before and after the switch": len(r["typed"]) >= 2 and not any("!" <= c <= "~" for c in r["typed"]),
+                                                                   "a click, then Shift with one up and two down": r["selected"] == [1, 2]}),
+    "gui_vertical": ({}, lambda r: {"vertical": r["writing"] == 1 and r["error1"] == 0, "Shift and the up arrow": r["arrows"] == [5, 8], "a click in a column": r["click"] == [6, 6],
+                                    "Shift and a click": r["shiftClick"] == [2, 6], "typing over the selection": r["typed"] == "吾輩abる。"}),
     "gui_record": ({}, lambda r: {"documents follow the record": [v.rstrip() for v in r["values"]] == ["", "", "Letter 1"], "records": r["records"] == 1, "document": r["size"] > 500}),
     "gui_full": ({}, lambda r: {"no error": r["error"] == 0, "same document": r["after"].startswith("Before inside")}),
     "gui_print": ({}, lambda r: {"height": r["height"] > 0, "no error": r["error"] == 0, "PDF": r["exists"] and r["size"] > 3000}),
@@ -133,7 +137,7 @@ def main():
     if a.keep:
         Path(a.keep).mkdir(parents=True, exist_ok=True)
     failed = 0
-    for name in a.tests or TESTS:
+    for name in a.tests or [t for t in TESTS if t != "gui_ime_system" or sys.platform == "darwin"]:
         for attempt in range(3):
             away = []
             wrong = run(engine, name, a.keep, a.timeout, away)

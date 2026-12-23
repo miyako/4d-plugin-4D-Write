@@ -32,6 +32,7 @@ struct View final : TextInputClient {
     bool picture = false, legacy = false;         // the field is a picture; it holds an original 4D Write document (REC-4)
     std::int32_t window = 0, process = 0;
     bool external = false, fullWindow = false, printing = false, reading = false, buttonDown = false, right = false, focused = false;
+    bool selected = false;                        // 4D sees the area as the one with the focus, whatever the input view knows
     int clicks = 0;
     Clock::time_point clicked{};
     Point at, clickedAt;
@@ -45,10 +46,12 @@ struct View final : TextInputClient {
     ~View() override { if (input) input->end(); }
     void send(ui::Input e) { editor->handle(e); }
     void insertText(std::u16string_view s) override { ui::Input e{ui::Input::Type::text}; e.text = s; send(std::move(e)); }
-    void setMarkedText(std::u16string_view s, std::int32_t caret) override { ui::Input e{ui::Input::Type::marked}; e.text = s; e.caretInMarked = caret; send(std::move(e)); }
-    void unmarkText() override { setMarkedText({}, 0); }
+    void setMarkedText(std::u16string_view s, std::int32_t caret, Range clause) override { ui::Input e{ui::Input::Type::marked}; e.text = s; e.caretInMarked = caret; e.clause = clause; send(std::move(e)); }
+    void unmarkText() override { setMarkedText({}, 0, {}); }
     void key(ui::Key k, std::uint32_t m) override { ui::Input e{ui::Input::Type::key}; e.key = k; e.modifiers = m; send(std::move(e)); }
     std::optional<Rect> caret() override { return editor->caret(); }
+    std::optional<Rect> composed(std::int32_t at) override { return editor->composed(at); }
+    bool vertical() override { return editor->vertical(); }
     void focusLost() override { focused = false; send(ui::Input{ui::Input::Type::focusOut}); }
     ui::Accessible accessible() override { return editor->accessible(); }
     void press(int id) override { editor->press(id); }                            // the next idle event runs what it asked for
@@ -571,6 +574,14 @@ void areaEvent(PA_PluginParameters p) {
         case eAE_Scroll: case eAE_ShowHide: case eAE_PageChange: v->rect = rectOf(p); redraw = true; break;
         case eAE_MouseDown: {
             ui::Input e = mouse(T::mouseDown);
+            // On macOS a click makes 4D's own view the first responder, and the input view detaches. The area
+            // still has the focus for 4D, which sends no eAE_Select, so it is taken back here.
+            if (v->selected && !v->focused) {
+                v->focused = true;
+                v->send(ui::Input{T::focusIn});
+                v->editor->run(host());           // a composition that was open is committed where it was, before the click moves the caret
+                if (!open(*v)) return;
+            }
             auto now = Clock::now();
             bool near = std::fabs(e.at.x - v->clickedAt.x) < 4 && std::fabs(e.at.y - v->clickedAt.y) < 4 && now - v->clicked < std::chrono::milliseconds(450);
             v->clicks = near ? v->clicks + 1 : 1;
@@ -583,7 +594,9 @@ void areaEvent(PA_PluginParameters p) {
 #endif
             );
             v->buttonDown = true;
+            bool composing = v->editor->composing();
             v->send(e);
+            if (composing) v->input->discard();
             redraw = true;
             break;
         }
@@ -595,9 +608,10 @@ void areaEvent(PA_PluginParameters p) {
             break;
         case eAE_MouseWheel: { ui::Input e = mouse(T::wheel); (e.modifiers & ui::shift ? e.dx : e.dy) = PA_GetMouseWheelIncrement(p) * 30.0; v->send(e); redraw = true; break; }
         case eAE_KeyDown: case eAE_AutoKey: keyDown(p, *v); redraw = true; break;
-        case eAE_Select: if (!v->focused) { v->focused = true; v->send(ui::Input{T::focusIn}); } redraw = true; break;
+        case eAE_Select: v->selected = true; if (!v->focused) { v->focused = true; v->send(ui::Input{T::focusIn}); } redraw = true; break;
         case eAE_Deselect:
             if (v->input->ownsFocus()) break;                                    // our own input view took the focus
+            v->selected = false;
             if (v->focused) { v->focused = false; v->send(ui::Input{T::focusOut}); }
             redraw = true;
             break;

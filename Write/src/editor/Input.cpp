@@ -93,7 +93,16 @@ bool EditorImpl::handle(const Input& e) {
     held = e.modifiers;
     if (e.type != T::mouseMove) dirty = true;
     switch (e.type) {
-        case T::mouseDown: pointer = pressed = e.at; lastBlink = Clock::now(); down(e); return true;
+        case T::mouseDown:
+            pointer = pressed = e.at;
+            lastBlink = Clock::now();
+            if (!marked.empty()) {                // the composition is kept where it is (IME-5), then the click counts
+                type(std::exchange(marked, {}), true);
+                post([this, e](Host&) { std::lock_guard g(area->mutex); arrange(); down(e); });
+                return true;
+            }
+            down(e);
+            return true;
         case T::mouseMove: move(e); return true;
         case T::mouseUp: up(e); return true;
         case T::wheel: {
@@ -123,7 +132,7 @@ bool EditorImpl::handle(const Input& e) {
             tellActive = true; active = false;
             menus.clear();
             return true;
-        case T::marked: marked = e.text; markedCaret = e.caretInMarked; lastBlink = Clock::now(); return true;
+        case T::marked: marked = e.text; markedCaret = e.caretInMarked; clause = {std::max(0, e.clause.first), std::min(e.clause.last, std::int32_t(marked.size()))}; if (clause.last < clause.first) clause = {}; lastBlink = Clock::now(); if (!marked.empty() && !panel) reveal(); return true;
         case T::text: {
             lastBlink = Clock::now();
             if (!menus.empty()) return menuKey(e);
@@ -508,13 +517,13 @@ void EditorImpl::type(const std::u16string& s, bool composed) {
 void EditorImpl::moveCaret(Key k, std::uint32_t m) {
     Selection& s = area->selection;
     const Flat& f = area->flat();
-    bool extend = m & shift, far = m & (command | option), tall = vertical();
+    bool extend = m & shift, far = m & (command | option), tall = writingAtCaret() != Writing::horizontal;
     s.picture.clear();
     std::int32_t at = s.caret, n = f.length();
     bool end = false;
     // Along the line or across it: in vertical text the arrows turn (JPN-3).
     if (tall) {
-        bool rl = layout->page(0).writing == Writing::verticalRl;
+        bool rl = writingAtCaret() == Writing::verticalRl;
         k = k == Key::up ? Key::left : k == Key::down ? Key::right : k == Key::left ? (rl ? Key::down : Key::up) : k == Key::right ? (rl ? Key::up : Key::down) : k;
     }
     if (k == Key::left || k == Key::right) {
@@ -702,7 +711,7 @@ void EditorImpl::notify(Host& h) {
         if (std::int32_t z = a.options.get(areaProp::zoom); z != seenZoom) { tell.push_back({tellPinch ? event::pinch : event::zoom, z}); seenZoom = z; }
         tellPinch = false;
         if (Point p{pane().x, pane().y}; !(p == seenScroll)) { tell.push_back({event::scroll, 0}); seenScroll = p; }
-        if (std::exchange(tellActive, false)) tell.push_back({event::activate, active});
+        if (std::exchange(tellActive, false) && std::exchange(toldActive, active) != active) tell.push_back({event::activate, active});
         if (bool now = !marked.empty(); now != seenComposing) { if (now) tell.push_back({event::composition, 1}); seenComposing = now; }
         if (auto ticks = a.options.get(areaProp::timer); ticks > 0 && Clock::now() - lastTimer >= std::chrono::milliseconds(std::int64_t(ticks) * 1000 / 60)) { lastTimer = Clock::now(); tell.push_back({event::timer, 0}); }
         if (auto s = a.options.get(areaProp::autosave); s > 0 && Clock::now() - lastSave >= std::chrono::seconds(s)) { lastSave = Clock::now(); save = a.options.get(areaProp::modified) != 0; }
@@ -746,6 +755,7 @@ void EditorImpl::run(Host& h) {
         arrange();
         known.words = language = interfaceLanguage(h, *area);
         if (std::int32_t p = takePanel(*area)) openPanel(p);
+        if (Writing w = layout && layout->pages() ? layout->page(0).writing : Writing::horizontal; w != seenWriting) { seenWriting = w; ++area->scrolls; }          // the caret is somewhere else now
         if (area->scrolls != seenScrolls) { seenScrolls = area->scrolls; reveal(); }
         if (area->redraws != seenRedraws) { seenRedraws = area->redraws; dirty = true; }
         if (area->version != seenWords && Clock::now() - wordsAt > std::chrono::milliseconds(700)) { words = countOf(*area, 1); seenWords = area->version; wordsAt = Clock::now(); dirty = true; }

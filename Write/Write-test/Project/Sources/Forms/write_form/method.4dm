@@ -8,6 +8,19 @@ Case of
 		Case of 
 			: (Form.mode="full")
 				EXECUTE METHOD("gui_full_step")
+			: (Form.mode="vertical")
+				EXECUTE METHOD("gui_vertical_step")
+			: (Form.mode="system")  // the plug-in types
+				If (Form.step>=4) & (Form.step<=10)
+					gui_shot("gui_ime_system_"+String(Form.step))
+				End if 
+				If (Form.step=12)
+					WR GET SELECTION(writeArea; $l; $r)
+					Form.selected:=[$l; $r]
+					Form.typed:=WR Get text(writeArea; 0; 100)
+					Form.writing:=WR Get section property(writeArea; 1; wr section writing mode)
+					CANCEL
+				End if 
 			: (Form.step=1)
 				Form.areas:=[writeArea; second]
 				For each ($e; [-1; 101; 102])

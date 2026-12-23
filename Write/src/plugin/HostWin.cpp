@@ -494,7 +494,7 @@ std::wstring composed(HIMC c, DWORD kind) {
     return s;
 }
 void place(HWND w) {
-    auto r = hook.client ? hook.client->caret() : std::nullopt;
+    auto r = hook.client ? hook.client->composed(0) : std::nullopt;
     HIMC c = r ? ImmGetContext(w) : nullptr;
     if (!c) return;
     double k = scaleOf(w);
@@ -503,6 +503,13 @@ void place(HWND w) {
     f.dwStyle = CFS_POINT;
     f.ptCurrentPos = at;
     ImmSetCompositionWindow(c, &f);
+    LOGFONTW font{};                              // tells the input method the direction (IME-3)
+    bool tall = hook.client->vertical();
+    font.lfHeight = -LONG(std::max(8.0, tall ? r->width : r->height) * k);
+    font.lfCharSet = DEFAULT_CHARSET;
+    font.lfEscapement = font.lfOrientation = tall ? 2700 : 0;
+    wcscpy_s(font.lfFaceName, tall ? L"@Yu Gothic" : L"Yu Gothic");
+    ImmSetCompositionFontW(c, &font);
     CANDIDATEFORM d{};
     d.dwStyle = CFS_EXCLUDE;
     d.ptCurrentPos = at;
@@ -525,7 +532,11 @@ LRESULT CALLBACK inputProc(HWND w, UINT m, WPARAM a, LPARAM b) {
             if (b & GCS_COMPSTR) {
                 std::wstring s = composed(c, GCS_COMPSTR);
                 LONG caret = (b & GCS_CURSORPOS) && c ? ImmGetCompositionStringW(c, GCS_CURSORPOS, nullptr, 0) : LONG(s.size());
-                client->setMarkedText(view(s), std::int32_t(std::clamp<LONG>(caret, 0, LONG(s.size()))));
+                Range clause;                     // the target of the conversion
+                std::vector<BYTE> kinds(s.size());
+                LONG n = c && !kinds.empty() ? ImmGetCompositionStringW(c, GCS_COMPATTR, kinds.data(), DWORD(kinds.size())) : 0;
+                for (LONG i = 0; i < n; ++i) if (kinds[std::size_t(i)] == ATTR_TARGET_CONVERTED || kinds[std::size_t(i)] == ATTR_TARGET_NOTCONVERTED) { if (clause.empty()) clause.first = std::int32_t(i); clause.last = std::int32_t(i) + 1; }
+                client->setMarkedText(view(s), std::int32_t(std::clamp<LONG>(caret, 0, LONG(s.size()))), clause);
             }
             if (c) ImmReleaseContext(w, c);
             place(w);
@@ -591,6 +602,12 @@ public:
             hook = {};
         }
         if (tracing()) std::fprintf(stderr, "WR text input ends\n");
+    }
+    void discard() override {
+        if (!active()) return;
+        TextInputClient* c = std::exchange(hook.client, nullptr);                       // the messages of the cancellation are not for the editor
+        if (HIMC h = ImmGetContext(hook.window)) { ImmNotifyIME(h, NI_COMPOSITIONSTR, CPS_CANCEL, 0); ImmReleaseContext(hook.window, h); }
+        hook.client = c;
     }
     bool active() const override { return client_ && hook.client == client_; }
     bool ownsFocus() const override { return false; }

@@ -143,12 +143,72 @@ const Slot* EditorImpl::slotAt(const Pane& p, Point at, Point& onPage) const {
     if (best) onPage = {d.x - best->at.x + best->part.x, d.y - best->at.y + best->part.y};
     return best;
 }
+std::int32_t EditorImpl::nearPage(const Pane& p) const {                               // headers and notes are on many pages: the one in view
+    const StoryRef& r = area->selection.story;
+    Point q;
+    if (r.frame == frameText && r.note.empty()) return -1;
+    const Slot* here = slotAt(p, {p.rect.x + p.rect.width / 2, p.rect.y + p.rect.height / 2}, q);
+    return here ? here->page : -1;
+}
+Writing EditorImpl::writingAtCaret() const {
+    if (!layout || !layout->pages()) return Writing::horizontal;
+    const Selection& s = area->selection;
+    auto spot = layout->find(s.story, s.caret, s.lineEnd, nearPage(pane()));
+    return spot.page < 0 ? layout->page(0).writing : layout->line(spot).writing;
+}
+std::optional<EditorImpl::Composition> EditorImpl::composition(const Pane& p) const {
+    if (marked.empty() || !layout || outlineView() || (panel && panel->focus >= 0)) return {};
+    const Selection& s = area->selection;
+    auto spot = layout->find(s.story, s.caret, s.lineEnd, nearPage(p));
+    if (spot.page < 0) return {};
+    Composition c;
+    c.slot = slotOf(spot.page);
+    if (!c.slot) return {};
+    c.page = spot.margin ? layout->margins(spot.page) : layout->bodyOf(spot.page);
+    c.line = c.page->lines[std::size_t(spot.line)];
+    const LineBox& l = c.line;
+    const Paragraph& paragraph = *area->flat().entries()[area->flat().indexAt(s.caret)].paragraph;
+    auto run = area->look();
+    c.look = lookOf(effective(area->document, paragraph, run.props ? &run : nullptr));
+    const bool tall = l.writing != Writing::horizontal;
+    Rect k = layout->caretOn(spot, s.caret - layout->startOf(spot)).rect;
+    double u = (tall ? k.y : k.x) + 0.5, v = 0;
+    const std::int32_t n = std::int32_t(marked.size());
+    for (std::int32_t from = 0; from < n;) {
+        std::u16string rest = marked.substr(std::size_t(from));
+        ShapedPtr all = shapeText(rest, c.look, tall);
+        double w = 0;
+        std::int32_t to = n;
+        for (const Cluster& x : all->clusters) {
+            if (u + w + x.advance > l.box1 + 0.5 && (w > 0 || u > l.box0 + 0.5)) { to = from + x.from; break; }
+            w += x.advance;
+        }
+        if (to > from) c.parts.push_back({from, to, u, v, to == n ? all : shapeText(marked.substr(std::size_t(from), std::size_t(to - from)), c.look, tall)});
+        from = to;
+        if (from < n) { u = l.box0; v += std::max(1.0, l.height); }
+    }
+    return c;
+}
+Rect EditorImpl::Composition::caret(std::int32_t at) const {
+    const Part* p = &parts.front();
+    for (const Part& x : parts) if (at >= x.from) p = &x;
+    double w = 0;
+    for (const Cluster& x : p->shaped->clusters) if (p->from + x.from < at) w += x.advance;
+    return Layout::physical(line.writing, page->width, p->u + w - 0.5, line.v + p->v + line.baseline - line.ascent, 1, line.ascent + line.descent);
+}
+Rect EditorImpl::Composition::cell(std::int32_t at) const {
+    Rect r = caret(at);
+    for (const Part& p : parts) for (const Cluster& x : p.shaped->clusters) if (at >= p.from + x.from && at < p.from + x.from + x.length) (line.writing == Writing::horizontal ? r.width : r.height) = x.advance;
+    return r;
+}
+std::optional<Rect> EditorImpl::typingRect(const Pane& p) const {
+    if (auto c = composition(p)) return screen(p, *c->slot, c->caret(markedCaret));
+    return caretRect(p);
+}
 std::optional<Rect> EditorImpl::caretRect(const Pane& p) const {
     if (!layout || outlineView()) return {};
     const Selection& s = area->selection;
-    std::int32_t near = -1;
-    if (s.story.frame != frameText || !s.story.note.empty()) { Point q; if (const Slot* here = slotAt(p, {p.rect.x + p.rect.width / 2, p.rect.y + p.rect.height / 2}, q)) near = here->page; }
-    auto c = layout->caret(s.story, s.caret, s.lineEnd, near);
+    auto c = layout->caret(s.story, s.caret, s.lineEnd, nearPage(p));
     const Slot* t = c.page >= 0 ? slotOf(c.page) : nullptr;
     if (!t) return {};
     return screen(p, *t, c.rect);
@@ -156,7 +216,7 @@ std::optional<Rect> EditorImpl::caretRect(const Pane& p) const {
 void EditorImpl::reveal() {
     if (outlineView()) return;
     Pane& p = pane();
-    auto r = caretRect(p);
+    auto r = typingRect(p);
     if (!r) return;
     // A pane with no room for a line yet (4D sizes areas in steps) stays where it is.
     double m = 24;
@@ -245,27 +305,18 @@ std::optional<Rect> EditorImpl::selectedBox(const Pane& p, bool& inPage, std::in
     return screen(p, *s, b);
 }
 void EditorImpl::paintCaret(Pen& p, const Pane& q) {
-    auto r = caretRect(q);
+    auto r = typingRect(q);
     if (!r) return;
-    bool tall = layout->caret(area->selection.story, area->selection.caret, area->selection.lineEnd).vertical;
+    bool tall = writingAtCaret() != Writing::horizontal;
     std::uint32_t ink = theme.dark && area->options.get(areaProp::dimPage) ? 0xFFFFFF : 0x000000;
-    if (!marked.empty()) {                        // an overlay: nothing of it is in the document yet (IME-2)
-        Look l = lookOf(effective(area->document, *area->flat().entries()[area->flat().indexAt(area->selection.caret)].paragraph, nullptr));
-        if (auto run = area->look(); run.props) l = lookOf(effective(area->document, *area->flat().entries()[area->flat().indexAt(area->selection.caret)].paragraph, &run));
-        ShapedPtr s = shapeText(marked, l, tall);
-        double w = s->width() * zoom, to = shapeText(marked.substr(0, std::size_t(std::clamp<std::int32_t>(markedCaret, 0, std::int32_t(marked.size())))), l, tall)->width() * zoom;
-        Rect box = tall ? Rect{r->x, r->y, r->width, w} : Rect{r->x, r->y, w, r->height};
-        p.fill(box, look().dark ? theme.pageDimmed : theme.pageBackground);
+    if (auto k = composition(q)) {                // an overlay: nothing of it is in the document yet (IME-2)
+        Rect o = screen(q, *k->slot, {0, 0, 0, 0});
         p.c.save();
-        if (tall) { p.c.translate(float(r->right()), float(r->y)); p.c.rotate(90); } else p.c.translate(float(r->x), float(r->y));
+        p.c.translate(float(o.x), float(o.y));
         p.c.scale(float(zoom), float(zoom));
-        double line = (tall ? r->width : r->height) / zoom;
-        paintShaped(p.c, *s, 0, line * 0.8, opaque(ink));
-        SkPaint u;
-        u.setColor(opaque(ink));
-        p.c.drawRect(SkRect::MakeXYWH(0, float(line - 1), float(s->width()), 1), u);
+        for (const Composition::Part& x : k->parts) paintComposition(p.c, *layout, *k->page, look(), *x.shaped, k->line, x.u, x.v, {clause.first - x.from, clause.last - x.from});
         p.c.restore();
-        if (tall) r->y += to; else r->x += to;
+        if (!clause.empty()) return;              // candidates are being chosen
     }
     if (!focused || panel || !menus.empty() || !area->selection.empty() || !area->selection.picture.empty()) return;
     auto ms = std::chrono::duration_cast<std::chrono::milliseconds>(Clock::now() - lastBlink).count();
@@ -400,8 +451,15 @@ std::optional<Rect> Editor::caret() const {
     EditorImpl& i = *impl_;
     std::lock_guard g(i.area->mutex);
     if (i.panel && i.panel->focus >= 0) { const Control& c = i.panel->controls[std::size_t(i.panel->focus)]; Rect r = i.controlRect(c); return c.role == Control::Role::field ? std::optional<Rect>{{r.x + fieldOffset(c, c.caret), r.y, 1, r.height}} : std::nullopt; }
-    return i.caretRect(i.pane());
+    return i.typingRect(i.pane());
 }
+std::optional<Rect> Editor::composed(std::int32_t at) const {
+    EditorImpl& i = *impl_;
+    { std::lock_guard g(i.area->mutex); if (auto c = i.composition(i.pane())) return i.screen(i.pane(), *c->slot, c->cell(at)); }
+    return caret();
+}
+bool Editor::composing() const { return !impl_->marked.empty(); }
+bool Editor::vertical() const { EditorImpl& i = *impl_; std::lock_guard g(i.area->mutex); return !(i.panel && i.panel->focus >= 0) && i.writingAtCaret() != Writing::horizontal; }
 std::string Editor::cursor() const { return impl_->cursor.empty() ? "arrow" : impl_->cursor; }
 std::string Editor::tooltip() const { return impl_->tip; }
 Rect Editor::textRect() const { return impl_->canvas; }

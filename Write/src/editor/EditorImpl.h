@@ -68,6 +68,7 @@ struct EditorImpl {
     bool focused = false;
     std::u16string marked;
     std::int32_t markedCaret = 0;
+    Range clause;                                 // being converted: the caret is hidden
     Point pointer;
     std::uint32_t held = 0;
     enum class Drag { none, select, words, paragraphs, lines, maybeText, text, picture, sizePicture, sizeObject, tab, leftMargin, indent, rightMargin, column, splitX, splitY, vThumb, hThumb, field, slider, list, outline, button } drag = Drag::none;
@@ -88,9 +89,10 @@ struct EditorImpl {
     std::uint64_t seenVersion = 0, seenWords = 0;
     Selection seenSelection;
     std::uint32_t seenScrolls = 0, seenRedraws = 0;
+    Writing seenWriting = Writing::horizontal;
     std::int32_t seenZoom = 0, words = 0;
     Point seenScroll;
-    bool seenComposing = false, tellActive = false, active = false, tellPinch = false;
+    bool seenComposing = false, tellActive = false, toldActive = false, active = false, tellPinch = false;
     Clock::time_point lastTimer = Clock::now(), lastBlink = Clock::now(), wordsAt{}, lastSave = Clock::now();
     std::unordered_map<const Paragraph*, std::pair<ParagraphPtr, std::vector<Range>>> spelled;
     std::set<std::string> ignoredWords;
@@ -118,6 +120,21 @@ struct EditorImpl {
     void paintOutline(Pen&);
     void paintCaret(Pen&, const Pane&);
     std::optional<Rect> caretRect(const Pane&) const;
+    // What the input method has not committed yet, laid over the lines of the document from the caret on (IME-2).
+    struct Composition {
+        struct Part { std::int32_t from = 0, to = 0; double u = 0, v = 0; ShapedPtr shaped; };                // one line; v: below the line of the caret
+        const Slot* slot = nullptr;
+        PagePtr page;
+        LineBox line;                             // that the caret is in
+        Look look;
+        std::vector<Part> parts;
+        Rect cell(std::int32_t at) const;         // of a character on the page; at the end, the caret
+        Rect caret(std::int32_t at) const;
+    };
+    std::optional<Composition> composition(const Pane&) const;
+    std::optional<Rect> typingRect(const Pane&) const;                                 // the caret, in the composition when there is one
+    std::int32_t nearPage(const Pane&) const;
+    Writing writingAtCaret() const;               // of the line of the caret: a section or a header may differ from the first page
     PageLook look() const;
     bool outlineView() const { return area->view[docProp::viewMode] == 2; }
     struct Heading { std::int32_t position, end, level; std::string text; };

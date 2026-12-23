@@ -327,3 +327,131 @@ TEST(ui_grows_from_nothing) {                         // 4D gives an area its si
     Point p = s.at(0);
     CHECK(p.y > s.e.textRect().y && p.y < s.e.textRect().y + 150);
 }
+
+// ---- vertical text ---------------------------------------------------------------------------------------------------------------
+static Document verticalSample(Writing w, bool mixed = false) {
+    Document d = Document::blank();
+    std::u16string text;
+    for (int k = 0; k < 24; ++k) { for (int j = 0; j <= k % 5; ++j) text += u"\u543E\u8F29\u306F\u732B\u3067\u3042\u308B\u3002\u5E73\u621012\u5E74 ABC "; text += u"\r"; }
+    insertFragment(d, {}, 0, fragmentOfText(text, Run{}, share(Props())));
+    if (mixed) insertSection(d, 40, 1);           // horizontal, then vertical
+    mutableSection(d, mixed ? 1 : 0).writing = w;
+    return d;
+}
+static bool inside(const Rect& a, const Rect& b) { return a.x >= b.x - 1 && a.right() <= b.right() + 1 && a.y >= b.y - 1 && a.bottom() <= b.bottom() + 1; }
+TEST(ui_vertical_selection) {                     // the caret at each character, and the mouse and the arrows over it (JPN-3, JPN-6)
+    for (Writing w : {Writing::verticalRl, Writing::verticalLr}) for (bool mixed : {false, true}) for (int view : {0, 1}) for (auto [width, height] : {std::pair{960.0, 400.0}, {600.0, 300.0}}) {
+        Document d = verticalSample(w, mixed);
+        Screen s(width, height, &d);
+        { std::lock_guard g(s.area->mutex); setDocumentProperty(*s.area, docProp::viewMode, view); ++s.area->version; }
+        s.e.run(s.host);
+        std::int32_t n = s.area->length(), bad = 0, seen = 0;
+        for (std::int32_t p = mixed ? 45 : 0; p + 1 < n; p += 7) {
+            s.select(p, p);
+            auto a = s.e.rectOf(p), b = s.e.rectOf(p + 1);
+            if (!a || !b || std::fabs(a->x - b->x) > 3 || b->y - a->y < 3) continue;                   // the last of a column
+            Point top{a->x + a->width / 2, a->y + 1}, low{b->x + b->width / 2, b->y};
+            if (!s.e.textRect().contains({low.x, low.y + 1})) { s.select(p + 1, p + 1); continue; }
+            ++seen;
+            bool ok = inside(*a, s.e.textRect());
+            s.dragTo(top, low);
+            Range r = s.range();
+            ok = ok && r.first == p && r.last == p + 1;
+            s.select(p, p); s.key(Key::down, ui::shift); r = s.range();
+            ok = ok && r.first == p && r.last == p + 1;
+            s.select(p + 1, p + 1); s.key(Key::up, ui::shift); r = s.range();
+            ok = ok && r.first == p && r.last == p + 1;
+            // The next column is at the left, or at the right in vertical-lr.
+            s.select(p, p); auto from = s.e.rectOf(p); s.key(w == Writing::verticalRl ? Key::left : Key::right, ui::shift); r = s.range();
+            ok = ok && r.first == p && r.last > p;
+            (void)from;
+            if (!ok) { ++bad; std::printf("  writing %d mixed %d view %d at %d\n", int(w), mixed, view, p); }
+        }
+        CHECK_EQ(bad, 0);
+        CHECK(seen > 50);
+    }
+}
+TEST(ui_vertical_arrows_follow_the_caret) {       // not the first page: a horizontal section before a vertical one
+    Document d = verticalSample(Writing::verticalRl, true);
+    Screen s(960, 400, &d);
+    s.select(3, 3); s.key(Key::right); CHECK_EQ(s.range().first, 4);
+    s.select(60, 60); s.key(Key::down); CHECK_EQ(s.range().first, 61);
+    s.key(Key::up); CHECK_EQ(s.range().first, 60);
+}
+TEST(ui_vertical_switch_shows_the_caret) {
+    for (auto [w, h] : {std::pair{960.0, 400.0}, {600.0, 300.0}}) for (double zoom : {100.0, 200.0}) for (bool typed : {false, true}) {
+        Screen s(w, h);
+        { std::lock_guard g(s.area->mutex); s.area->options.set(areaProp::zoom, zoom); ++s.area->version; }
+        if (typed) s.type("some text that goes over more than one line of the page when it is as long as this, or longer still");
+        for (int i = 0; i < 2; ++i) {             // and back
+            CHECK(runCommand(s.host, s.area, 9001) == Err::ok);
+            s.e.run(s.host);
+            auto c = s.e.caret();
+            CHECK(c && inside(*c, s.e.textRect()));
+        }
+    }
+}
+TEST(ui_vertical_composition) {
+    Document d = Document::blank();
+    mutableSection(d, 0).writing = Writing::verticalRl;
+    Screen s(960, 400, &d);
+    auto compose = [&](const std::u16string& t) { Input i{Input::Type::marked}; i.text = t; i.caretInMarked = std::int32_t(t.size()); s.send(i); };
+    CHECK(s.e.vertical());
+    auto c0 = s.e.caret();
+    compose(u"\u306B\u307B\u3093");
+    s.snap("vertical-compose");
+    auto c1 = s.e.caret(), a = s.e.composed(0), b = s.e.composed(2);
+    CHECK(c0 && c1 && a && b);
+    CHECK_NEAR(c1->x, c0->x, 1);
+    CHECK_NEAR(c1->y - c0->y, 36, 1);             // three characters further down
+    CHECK_NEAR(a->height, 12, 0.5);               // a character, not a line: the candidates open beside it (IME-3)
+    CHECK_NEAR(b->y - a->y, 24, 1);
+    // A long one goes on in the next column, and the view follows it.
+    std::u16string longer;
+    for (int i = 0; i < 80; ++i) {
+        longer += u'\u3042';
+        compose(longer);
+        auto c = s.e.caret();
+        CHECK(c && inside(*c, s.e.textRect()));
+    }
+    s.snap("vertical-compose-long");
+    CHECK(s.e.composed(79)->x < s.e.composed(0)->x - 5);
+    Input t{Input::Type::text};
+    t.text = longer;
+    s.send(t);
+    CHECK_EQ(s.area->length(), 80);
+    // A click ends a composition where it is, and what follows selects.
+    s.select(5, 5);
+    compose(u"\u306B\u307B\u3093");
+    auto to = s.e.rectOf(2);
+    CHECK(to.has_value());
+    s.click({to->x + 6, to->y});
+    CHECK(!s.e.composing());
+    CHECK_EQ(s.area->length(), 83);
+    CHECK_EQ(s.range().first, 2);
+    s.key(Key::down, ui::shift); s.key(Key::down, ui::shift);
+    CHECK_EQ(s.range().length(), 2);
+}
+TEST(ui_long_composition_wraps) {                 // in horizontal text as well
+    Screen s(600, 400);
+    std::u16string t(120, u'\u3042');
+    Input i{Input::Type::marked}; i.text = t; i.caretInMarked = 120; s.send(i);
+    s.snap("compose-long");
+    auto a = s.e.composed(0), b = s.e.caret();
+    CHECK(a && b && b->y > a->y + 10 && inside(*b, s.e.textRect()));
+}
+TEST(ui_no_caret_while_converting) {
+    for (bool tall : {false, true}) {
+        Document d = Document::blank();
+        if (tall) mutableSection(d, 0).writing = Writing::verticalRl;
+        Screen s(960, 400, &d);
+        auto compose = [&](std::int32_t caret, Range clause) { Input i{Input::Type::marked}; i.text = u"\u65E5\u672C\u8A9E"; i.caretInMarked = caret; i.clause = clause; s.send(i); s.snap(tall ? "convert-vertical" : "convert"); return s.bits; };
+        // At the start, across the line: dark with a caret there, light without.
+        auto dark = [&](const std::vector<std::uint8_t>& b, Rect r) { int n = 0; for (int y = int(r.y * 2) - 2; y < int(r.bottom() * 2) + 2; ++y) for (int x = int(r.x * 2) - 2; x < int(r.right() * 2) + 2; ++x) n += b[std::size_t((y * int(s.w * 2) + x) * 4)] < 60; return n; };
+        auto with = compose(0, {});
+        Rect at = *s.e.caret();
+        auto without = compose(0, {0, 3});
+        CHECK(dark(with, at) > dark(without, at) + 20);
+        CHECK(s.e.composed(0).has_value());       // the candidates still have their place
+    }
+}

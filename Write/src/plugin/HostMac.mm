@@ -444,11 +444,15 @@ static WRElement* elementOf(WRTextInputView* v, const wr::ui::Accessible& a, id 
     if (!marked.length) {                                                         // the original's keys: Home and End for lines, Command for words and paragraphs
         using wr::ui::Key;
         Key direct = event.keyCode == 115 ? Key::home : event.keyCode == 119 ? Key::end : Key::none;
-        if (with & wr::ui::command) switch (event.keyCode) {
+        // The arrows as they are: in vertical text the key bindings turn them, and the editor does that itself (JPN-3).
+        if (!(event.modifierFlags & NSEventModifierFlagControl)) switch (event.keyCode) {
             case 123: direct = Key::left; break;
             case 124: direct = Key::right; break;
             case 125: direct = Key::down; break;
             case 126: direct = Key::up; break;
+            default: break;
+        }
+        if (with & wr::ui::command) switch (event.keyCode) {
             case 51: direct = Key::backspace; break;
             case 117: direct = Key::del; break;
             default: break;
@@ -470,6 +474,7 @@ static WRElement* elementOf(WRTextInputView* v, const wr::ui::Accessible& a, id 
     if (!client) return;
     [marked release];
     marked = nil;
+    if (wr::plugin::tracing()) std::fprintf(stderr, "WR input inserts %lu\n", static_cast<unsigned long>(toUtf16(string).size()));
     client->insertText(toUtf16(string));
     [self changed];
 }
@@ -478,7 +483,17 @@ static WRElement* elementOf(WRTextInputView* v, const wr::ui::Accessible& a, id 
     std::u16string w = toUtf16(string);
     [marked release];
     marked = w.empty() ? nil : [[NSString alloc] initWithCharacters:reinterpret_cast<const unichar*>(w.data()) length:w.size()];
-    client->setMarkedText(w, std::int32_t(std::min<NSUInteger>(selected.location, w.size())));
+    // While candidates are chosen the clause is selected, or only underlined with a thick line.
+    const NSUInteger n = w.size(), at = std::min<NSUInteger>(selected.location, n);
+    NSRange clause = NSMakeRange(at, std::min<NSUInteger>(selected.length, n - at));
+    if (!clause.length && [string isKindOfClass:NSAttributedString.class]) for (NSUInteger i = at; i < n;) {
+        NSRange r;
+        NSInteger line = [[(NSAttributedString*)string attribute:NSUnderlineStyleAttributeName atIndex:i effectiveRange:&r] integerValue];
+        if ((line & 0xF) >= NSUnderlineStyleThick && r.location <= at) clause = NSMakeRange(at, std::min(NSMaxRange(r), n) - at);
+        break;
+    }
+    if (wr::plugin::tracing()) std::fprintf(stderr, "WR marked '%s' caret %d clause %d,%d %s\n", wr::plugin::textOf([string isKindOfClass:NSAttributedString.class] ? [(NSAttributedString*)string string] : (NSString*)string).c_str(), int(at), int(clause.location), int(clause.length), client->vertical() ? "vertical" : "horizontal");
+    client->setMarkedText(w, std::int32_t(at), {std::int32_t(clause.location), std::int32_t(NSMaxRange(clause))});
     [self changed];
 }
 - (void)unmarkText {
@@ -492,11 +507,13 @@ static WRElement* elementOf(WRTextInputView* v, const wr::ui::Accessible& a, id 
 - (BOOL)hasMarkedText { return marked.length > 0; }
 - (NSRange)markedRange { return marked.length ? NSMakeRange(0, marked.length) : NSMakeRange(NSNotFound, 0); }
 - (NSRange)selectedRange { return NSMakeRange(marked.length, 0); }
-- (NSArray<NSAttributedStringKey>*)validAttributesForMarkedText { return @[]; }
+- (NSArray<NSAttributedStringKey>*)validAttributesForMarkedText { return @[ NSUnderlineStyleAttributeName, NSMarkedClauseSegmentAttributeName ]; }
 - (NSAttributedString*)attributedSubstringForProposedRange:(NSRange)range actualRange:(NSRangePointer)actual { return nil; }
+- (BOOL)drawsVerticallyForCharacterAtIndex:(NSUInteger)index { return client && client->vertical(); }      // the candidates open beside the column (IME-3)
 - (NSUInteger)characterIndexForPoint:(NSPoint)point { return NSNotFound; }
 - (NSRect)firstRectForCharacterRange:(NSRange)range actualRange:(NSRangePointer)actual {
-    auto r = client ? client->caret() : std::nullopt;
+    auto r = client ? marked.length && range.location != NSNotFound ? client->composed(std::int32_t(std::min(range.location, marked.length))) : client->caret() : std::nullopt;
+    if (actual) *actual = range;
     NSView* host = self.superview;
     if (!r || !host || !self.window) return NSZeroRect;
     NSRect n = NSMakeRect(area.x + r->x, area.y + r->y, std::max(1.0, r->width), std::max(1.0, r->height));
@@ -530,6 +547,7 @@ static WRElement* elementOf(WRTextInputView* v, const wr::ui::Accessible& a, id 
         {"insertNewline:", Key::enter, 0}, {"insertLineBreak:", Key::enter, kShift}, {"insertNewlineIgnoringFieldEditor:", Key::enter, 0},
         {"insertTab:", Key::tab, 0}, {"insertBacktab:", Key::tab, kShift}, {"cancelOperation:", Key::escape, 0},
     };
+    if (wr::plugin::tracing()) std::fprintf(stderr, "WR input command %s\n", sel_getName(selector));
     for (const Map& m : map) if (!std::strcmp(sel_getName(selector), m.name)) { client->key(m.key, m.modifiers); return; }
 }
 @end
@@ -559,6 +577,74 @@ void selfTest(WRTextInputView* view) {
     });
 }
 
+// WR_IME_TEST=system: the Japanese input method of the system. Types, commits, turns the text through the menu with
+// the mouse, types and converts. The input source that was selected comes back at the end.
+WRTextInputView* gInput = nil;                    // not retained: the one attached now
+void systemTest() {
+    static bool done = false;
+    if (std::exchange(done, true)) return;
+    auto after = [](double seconds, void (^block)(void)) { dispatch_after(dispatch_time(DISPATCH_TIME_NOW, int64_t(seconds * NSEC_PER_SEC)), dispatch_get_main_queue(), block); };
+    auto type = [](std::initializer_list<int> keys, std::uint64_t flags = 0) {
+        for (int k : keys) for (bool down : {true, false}) {
+            CGEventRef e = CGEventCreateKeyboardEvent(nullptr, CGKeyCode(k), down);
+            CGEventSetFlags(e, CGEventFlags(flags));
+            [NSApp postEvent:[NSEvent eventWithCGEvent:e] atStart:NO];
+            CFRelease(e);
+        }
+    };
+    auto click = [](NSArray<NSString*>* names) {
+        if (!gInput && !NSApp.keyWindow) return;
+        static WRTextInputView* seen = nil;       // a menu takes the view away, its client stays
+        static TextInputClient* client = nullptr;
+        if (gInput && gInput->client) { [seen release]; seen = [gInput retain]; client = gInput->client; }
+        std::function<const ui::Accessible*(const ui::Accessible&)> find = [&](const ui::Accessible& a) -> const ui::Accessible* {
+            if (a.role == ui::Accessible::Role::menu || a.role == ui::Accessible::Role::menuItem) for (NSString* n in names) if (a.name == textOf(n) && a.rect.width > 0) return &a;
+            for (const auto& c : a.children) if (auto* x = find(c)) return x;
+            return nullptr;
+        };
+        if (!client) return;
+        ui::Accessible all = client->accessible();
+        const ui::Accessible* a = find(all);
+        std::fprintf(stderr, "WR system test: %s %s\n", textOf(names.firstObject).c_str(), a ? "found" : "NOT FOUND");
+        if (!a) return;
+        NSWindow* w = NSApp.keyWindow;
+        NSPoint p = NSMakePoint(seen->area.x + a->rect.x + std::min(12.0, a->rect.width / 2), seen->area.y + a->rect.y + a->rect.height / 2);
+        if (!w.contentView.isFlipped) p.y = w.contentView.bounds.size.height - p.y;
+        p = [w.contentView convertPoint:p toView:nil];
+        for (NSEventType t : {NSEventTypeLeftMouseDown, NSEventTypeLeftMouseUp})
+            [NSApp postEvent:[NSEvent mouseEventWithType:t location:p modifierFlags:0 timestamp:NSProcessInfo.processInfo.systemUptime windowNumber:w.windowNumber context:nil eventNumber:0 clickCount:1 pressure:1] atStart:NO];
+    };
+    auto state = [](const char* when) {
+        NSTextInputContext* c = NSTextInputContext.currentInputContext;
+        std::fprintf(stderr, "WR system test: %s: input %s, first responder %d, context %s, source %s\n", when, gInput ? "attached" : "none", gInput && gInput.window.firstResponder == gInput, !c ? "none" : gInput && c.client == gInput ? "ours" : "other", c.selectedKeyboardInputSource.UTF8String);
+    };
+    static NSString* before = nil;
+    after(0.3, ^{ NSTextInputContext* c = gInput.inputContext; before = [c.selectedKeyboardInputSource copy]; c.selectedKeyboardInputSource = @"com.apple.inputmethod.Kotoeri.RomajiTyping.Japanese"; });
+    after(1.0, ^{ state("horizontal"); type({40, 0}); });                                 // k a
+    after(1.7, ^{ type({36}); });
+    after(2.3, ^{ click(@[ @"書式", @"Format" ]); });
+    after(2.9, ^{ click(@[ @"縦書き", @"Vertical Text" ]); });
+    after(3.7, ^{ state("after the switch"); type({40, 0}); });
+    after(4.3, ^{ type({49}); });                                                          // the space bar, and the candidates
+    after(4.9, ^{ type({49}); });
+    after(5.5, ^{ type({36}); });
+    after(6.1, ^{                                 // a click between the characters, and Shift with the up arrow
+        auto r = gInput && gInput->client ? gInput->client->rectOf(1) : std::nullopt;
+        std::fprintf(stderr, "WR system test: click at the second character: %s\n", r ? "found" : "NOT FOUND");
+        if (!r) return;
+        NSWindow* w = gInput.window;
+        NSPoint p = NSMakePoint(gInput->area.x + r->x + r->width / 2, gInput->area.y + r->y + 1);
+        if (!w.contentView.isFlipped) p.y = w.contentView.bounds.size.height - p.y;
+        p = [w.contentView convertPoint:p toView:nil];
+        for (NSEventType t : {NSEventTypeLeftMouseDown, NSEventTypeLeftMouseUp})
+            [NSApp postEvent:[NSEvent mouseEventWithType:t location:p modifierFlags:0 timestamp:NSProcessInfo.processInfo.systemUptime windowNumber:w.windowNumber context:nil eventNumber:0 clickCount:1 pressure:1] atStart:NO];
+    });
+    after(6.6, ^{ type({126}, kCGEventFlagMaskShift | kCGEventFlagMaskSecondaryFn | kCGEventFlagMaskNumericPad); });
+    after(6.8, ^{ if (gInput && gInput->client) { Range r = gInput->client->document().second; std::fprintf(stderr, "WR system test: Shift and up selects %d-%d\n", r.first, r.last); } });
+    after(6.9, ^{ type({125, 125}, kCGEventFlagMaskShift | kCGEventFlagMaskSecondaryFn | kCGEventFlagMaskNumericPad); });
+    after(7.2, ^{ state("end"); if (before) { [NSTextInputContext.currentInputContext setSelectedKeyboardInputSource:before]; [before release]; before = nil; } });
+}
+
 class MacTextInput final : public TextInput {
 public:
     ~MacTextInput() override { end(); [view_ release]; }
@@ -581,13 +667,15 @@ public:
             [content addSubview:view_];
             if (![window makeFirstResponder:view_]) { view_->client = nullptr; [view_ removeFromSuperview]; return false; }
             if (tracing()) std::fprintf(stderr, "WR text input begins\n");
-            if (std::getenv("WR_IME_TEST")) selfTest(view_);
+            gInput = view_;
+            if (const char* test = std::getenv("WR_IME_TEST")) { if (std::strcmp(test, "system")) selfTest(view_); else systemTest(); }
             return true;
         }
     }
     void end() override {
         @autoreleasepool {
             if (!active()) return;
+            if (gInput == view_) gInput = nil;
             view_->client = nullptr;
             NSWindow* window = view_.window;
             if (window && window.firstResponder == view_) {
@@ -599,6 +687,13 @@ public:
             [view_ removeFromSuperview];
             if (tracing()) std::fprintf(stderr, "WR text input ends\n");
         }
+    }
+    void discard() override {
+        if (!active()) return;
+        [view_->marked release];
+        view_->marked = nil;
+        WRTextInputView* v = [view_ retain];      // not in 4D's process context
+        dispatch_async(dispatch_get_main_queue(), ^{ if (v->client && !v->marked) [v.inputContext discardMarkedText]; [v release]; });
     }
     bool active() const override { return view_ && view_->client; }
     bool ownsFocus() const override { return active(); }

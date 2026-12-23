@@ -356,6 +356,19 @@ void paintPage(SkCanvas& c, const Layout& l, std::int32_t i, const PageLook& loo
     if (tags) SkPDF::SetNodeId(&c, 0);
     c.restore();
 }
+void paintComposition(SkCanvas& c, const Layout& l, const Page& p, const PageLook& look, const Shaped& s, const LineBox& in, double u, double v, Range clause) {
+    Painter a{c, l, look, nullptr, p.width};
+    const bool vertical = in.writing != Writing::horizontal;
+    double top = in.v + v + in.baseline - in.ascent, high = in.ascent + in.descent, w = s.width();
+    a.box(in.writing, u, top, w, high, look.dark ? 0x1E1E1E : look.paper >= 0 ? std::uint32_t(look.paper) : 0xFFFFFF);
+    a.text(s, Painter::plain(s), in.writing, u, in.v + v + in.baseline, -2);
+    // Under the text, and in vertical text at its right.
+    double at = !vertical ? top + high - 0.5 : in.writing == Writing::verticalRl ? top + 0.5 : top + high - 0.5;
+    a.rule(in.writing, u, at, u + w, at, 1, a.ink(-1));
+    double from = u, to = u;
+    for (const Cluster& k : s.clusters) { if (k.from < clause.first) from += k.advance; if (k.from < clause.last) to += k.advance; }
+    if (to > from) a.rule(in.writing, from, at + (in.writing == Writing::verticalRl ? 0.5 : -0.5), to, at + (in.writing == Writing::verticalRl ? 0.5 : -0.5), 2, a.ink(-1));
+}
 void paintShaped(SkCanvas& c, const Shaped& s, double x, double baseline, SkColor color) {
     SkPaint p;
     p.setAntiAlias(true);

@@ -34,10 +34,12 @@ class TextInputClient {                           // called by the platform inpu
 public:
     virtual ~TextInputClient() = default;
     virtual void insertText(std::u16string_view) = 0;
-    virtual void setMarkedText(std::u16string_view, std::int32_t caret) = 0;
+    virtual void setMarkedText(std::u16string_view, std::int32_t caret, Range clause) = 0;      // clause: being converted, or empty
     virtual void unmarkText() = 0;
     virtual void key(ui::Key, std::uint32_t modifiers) = 0;
     virtual std::optional<Rect> caret() = 0;
+    virtual std::optional<Rect> composed(std::int32_t at) = 0;                         // a character of the composition, or the caret
+    virtual bool vertical() = 0;                  // the text at the caret
     virtual void focusLost() = 0;
     // For screen readers, on the main thread. The rectangles are those of the area.
     virtual ui::Accessible accessible() = 0;
@@ -52,6 +54,7 @@ public:
     virtual ~TextInput() = default;
     virtual bool begin(TextInputClient&, const Rect& areaInWindow) = 0;   // also moves an input that is active
     virtual void end() = 0;                       // restores the host window procedure or responder
+    virtual void discard() = 0;                   // the composition: the editor has taken it already
     virtual bool active() const = 0;
     virtual bool ownsFocus() const = 0;
 };

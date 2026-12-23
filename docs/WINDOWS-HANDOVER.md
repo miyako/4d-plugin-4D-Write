@@ -87,13 +87,13 @@ python tools/run_gui_tests.py --engine "C:\Program Files\4D\<version>\4D\4D.exe"
 
 | Command | Expected |
 |:--|:--|
-| `ctest` | `write_tests` (92), `fuzz`, `sources`, `contract`, `dialogs`, `test_methods`, `cli`, `link_closure` |
+| `ctest` | `write_tests` (98), `fuzz`, `sources`, `contract`, `dialogs`, `test_methods`, `cli`, `link_closure` |
 | `run_4d_tests.py test_component_compile` | `PASS`: WriteKit compiles. Run it first: a compiled project cannot load WriteKit before that |
 | `run_4d_tests.py` | One `ok` line for each of 9 tests, then `PASS` |
 | `run_4d_tests.py test_compile`, then `--compiled` | `PASS` both times. Warnings 533.4 (a parameter left out) are normal |
-| `run_gui_tests.py` | `ok` for `gui_form`, `gui_ime`, `gui_record`, `gui_full`, `gui_print` |
+| `run_gui_tests.py` | `ok` for `gui_form`, `gui_ime`, `gui_vertical`, `gui_record`, `gui_full`, `gui_print` |
 
-All five pass on macOS ([STATUS.md](STATUS.md)).
+All of these pass on macOS, and `gui_ime_system`, which is for macOS only ([STATUS.md](STATUS.md)).
 
 These messages belong to tests and are not errors: `-10508 Project method not found`,
 `1078 No style sheet is called Missing`, `1032 This file does not exist`.
@@ -177,6 +177,13 @@ Fluent UI. Look at dark appearance (`AppsUseLightTheme`) and at a contrast theme
 `nihon`, convert, commit. The first key must not be lost, and the candidate window must be beside the
 text, also in vertical writing, at 150% and after scrolling. Escape cancels. Close the form while
 composing: no crash, and the window works normally (its procedure is restored). Undo removes the whole word.
+
+In vertical writing also check, by hand: the composition stands upright, goes on in the next column when it is long, and the view
+follows its caret. A click elsewhere commits it once, not twice (`WinTextInput::discard`), and the arrows and dragging select after that.
+`place()` tells the input method the direction with a font turned by 270°. That part was only checked for syntax.
+
+While candidates are chosen there is no caret, and the clause has a thick line (`GCS_COMPATTR`). Click a menu or a button of the area, then
+type at once: the input method must still work. On macOS it did not, because the click took the focus from the input view.
 
 This differs from macOS: there a hidden view takes the keys, here 4D sends key events to the area and only
 the composition is caught.

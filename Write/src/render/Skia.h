@@ -15,6 +15,7 @@ struct Tags { std::map<std::string, int> ids; };  // of paragraphs and pictures,
 void paintPage(SkCanvas&, const Layout&, std::int32_t page, const PageLook&, const Tags* = nullptr);
 bool paintAsset(SkCanvas&, const AssetPtr&, const Rect& box, std::int32_t mode = 3, const std::array<double, 4>& crop = {}, double rotation = 0);
 void paintShaped(SkCanvas&, const Shaped&, double x, double baseline, SkColor);      // one line, for the interface
+void paintComposition(SkCanvas&, const Layout&, const Page&, const PageLook&, const Shaped&, const LineBox& in, double u, double v, Range clause = {});      // over a line of the page; v: how far it is below the line it starts in; clause: underlined twice as thick
 sk_sp<SkImage> image(const AssetPtr&);            // cached; null for SVG, PDF and bad data
 Bytes withResolution(const Bytes& png, double pixelsPerPoint);
 

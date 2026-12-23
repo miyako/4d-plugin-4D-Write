@@ -64,6 +64,7 @@ public:
     std::int32_t pages() const { return std::int32_t(refs_.size()); }
     const Page& page(std::int32_t i) const { return *refs_[std::size_t(i)].page; }
     std::int32_t shift(std::int32_t i) const { return refs_[std::size_t(i)].shift; }
+    PagePtr bodyOf(std::int32_t i) const { return refs_[std::size_t(i)].page; }
     PagePtr margins(std::int32_t i) const;        // headers and footers, composed when asked for
     const Document& document() const { return document_; }
     bool references() const { return references_; }

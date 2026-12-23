@@ -19,6 +19,7 @@ struct Input {
     int number = 0;                               // of a function key
     std::u16string text{};                        // committed text, or the marked composition
     std::int32_t caretInMarked = 0;
+    Range clause{};                               // of the composition: what is being converted. There is no caret then
 };
 
 // What assistive technology sees (ACC-3). Rectangles are area-local.
@@ -49,7 +50,10 @@ public:
 
     bool takesText() const;                       // keys go through the input method
     bool inPanel() const;                         // a panel or a menu has the keyboard
-    std::optional<Rect> caret() const;            // for the candidate window of the input method
+    std::optional<Rect> caret() const;            // in the composition when there is one
+    std::optional<Rect> composed(std::int32_t at) const;                               // a character of the composition, for the candidate window (IME-3)
+    bool composing() const;
+    bool vertical() const;                        // the text at the caret
     std::string cursor() const;                   // arrow, ibeam, move, resize-ew, resize-ns, hand
     std::string tooltip() const;
     Rect textRect() const;                        // where the pages are, area-local
