@@ -179,10 +179,13 @@ composing: no crash, and the window works normally (its procedure is restored). 
 
 In vertical writing also check, by hand: the composition stands upright, goes on in the next column when it is long, and the view
 follows its caret. A click elsewhere commits it once, not twice (`WinTextInput::discard`), and the arrows and dragging select after that.
-`place()` tells the input method the direction with a font turned by 270°. That part was only checked for syntax.
+`place()` tells the input method the direction with a font turned by 270°. The candidates are vertical then.
 
 While candidates are chosen there is no caret, and the clause has a thick line (`GCS_COMPATTR`). Click a menu or a button of the area, then
 type at once: the input method must still work. On macOS it did not, because the click took the focus from the input view.
+
+4D gives its windows an input context only while one of its own fields is edited. `lendContext()` gives the window one while the
+area takes text: without it no input method opens. `gui_ime` stops when there is none.
 
 This differs from macOS: there a hidden view takes the keys, here 4D sends key events to the area and only
 the composition is caught.
@@ -271,7 +274,7 @@ file. `writectl snapshot a.4ww a.png` draws the editor with its menus and panels
 - [x] All automated checks of section 2 pass, interpreted and compiled.
 - [x] The UI Automation provider works with Narrator, or is listed as open in `docs/STATUS.md`.
 - [ ] `gui_form` looks right at 100%, 150% and 200%.
-- [ ] Japanese input checked by hand with the Microsoft IME, horizontal and vertical.
+- [x] Japanese input checked with the Microsoft IME, horizontal and vertical.
 - [ ] Clipboard with Word, both ways. An exported document opens in Word without repair.
 - [ ] Printing checked with Microsoft Print to PDF and with a real printer.
 - [x] The other hand checks done, or listed as open with the reason.
