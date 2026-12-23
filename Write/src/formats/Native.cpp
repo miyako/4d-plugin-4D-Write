@@ -334,7 +334,7 @@ Document documentFromJson(const Value& j) {
     Settings& t = d.settings;
     t.firstPage = s["firstPage"].integer(1); t.language = s["languageCode"].integer(1033); t.defaultTab = std::clamp(s["defaultTab"].number(36), 1.0, 14400.0);
     for (int k = 0; k < 5; ++k) if (s["unit"].string() == kUnits[k]) t.unit = k;
-    t.widow = s["widowControl"].boolean(true); t.strictKinsoku = s["strictKinsoku"].boolean(true); t.hyphenation = s["hyphenation"].boolean(); t.oppositePages = s["oppositePages"].boolean(); t.rightFirst = s["rightFirst"].boolean(true); t.locked = s["locked"].boolean();
+    t.widow = s["widowControl"].boolean(true); t.strictKinsoku = s["strictKinsoku"].boolean(true); t.hyphenation = s["hyphenation"].boolean(); t.hanging = s["hangingPunctuation"].boolean(); t.oppositePages = s["oppositePages"].boolean(); t.rightFirst = s["rightFirst"].boolean(true); t.locked = s["locked"].boolean();
     if (s.has("linkColor")) t.linkColor = std::int32_t(colorOf(s["linkColor"]));
     if (s.has("visitedLinkColor")) t.visitedColor = std::int32_t(colorOf(s["visitedLinkColor"]));
     t.pageOrder = s["pageOrder"].integer(-1);
@@ -405,6 +405,7 @@ Value documentToJson(const Document& d) {
     const Settings& s = d.settings;
     v = Value::object();
     v.set("firstPage", s.firstPage); v.set("unit", kUnits[std::clamp(s.unit, 0, 4)]); v.set("languageCode", s.language); v.set("defaultTab", s.defaultTab); v.set("widowControl", s.widow); v.set("strictKinsoku", s.strictKinsoku); v.set("hyphenation", s.hyphenation);
+    if (s.hanging) v.set("hangingPunctuation", true);
     v.set("oppositePages", s.oppositePages); v.set("rightFirst", s.rightFirst); v.set("locked", s.locked); v.set("linkColor", colorText(s.linkColor)); v.set("visitedLinkColor", colorText(s.visitedColor));
     if (s.pageOrder >= 0) v.set("pageOrder", s.pageOrder);
     v.set("defaults", propsToJson(s.defaults));

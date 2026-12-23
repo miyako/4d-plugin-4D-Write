@@ -71,7 +71,7 @@ struct EditorImpl {
     Range clause;                                 // being converted: the caret is hidden
     Point pointer;
     std::uint32_t held = 0;
-    enum class Drag { none, select, words, paragraphs, lines, maybeText, text, picture, sizePicture, sizeObject, tab, leftMargin, indent, rightMargin, column, splitX, splitY, vThumb, hThumb, field, slider, list, outline, button } drag = Drag::none;
+    enum class Drag { none, select, words, paragraphs, lines, maybeText, text, picture, sizePicture, sizeObject, tab, leftMargin, indent, rightMargin, pageStart, pageEnd, column, splitX, splitY, vThumb, hThumb, field, slider, list, outline, button } drag = Drag::none;
     Point pressed;                                // where the drag began
     std::int32_t dragId = 0, dragIndex = 0, grip = 0;
     Range dragRange;                              // the first word, line or paragraph
@@ -80,7 +80,14 @@ struct EditorImpl {
     std::optional<std::int32_t> dropAt;
     StoryRef dropStory;
     std::int32_t hot = 0, pressedId = 0;
-    std::string tip;
+    std::string tip;                              // under the pointer; shown after a while
+    Clock::time_point tipSince{};
+    Point tipPoint;
+    bool tipOff = false, tipPainted = false, moving = false;                             // moving: a page margin has left its place
+    void setTip(std::string);
+    bool tipVisible() const;
+    void paintTip(Pen&);
+    std::string hover(const Input&);              // sets the cursor; what the tooltip says
     std::optional<double> goal;                   // where up and down want to be along the line
     std::int32_t linkUnder = -1;
     int clicks = 0;
@@ -173,7 +180,11 @@ struct EditorImpl {
     void choose(MenuItem);
     bool rulerDown(const Input&);
     void rulerMove(const Input&);
-    struct RulerScale { double origin = 0, length = 0, left = 0, indent = 0, right = 0; bool valid = false; };        // screen; the paragraph's in points
+    struct RulerPart { Drag kind = Drag::none; std::int32_t index = -1; double at = 0; };                            // at: from the start of the column
+    RulerPart rulerPart(Point) const;
+    std::string rulerTip(const RulerPart&, bool withValue) const;
+    std::pair<double*, double> pageMargin(Section&, const Page&, bool end) const;                                    // the margin at that end of the ruler, and the binding that comes on top
+    struct RulerScale { double origin = 0, length = 0, left = 0, indent = 0, right = 0, page = 0, from = 0, to = 0; std::int32_t index = 0; bool valid = false; };        // screen; the paragraph's in points. page: where the paper starts; from, to: its text, in points
     RulerScale rulerScale(bool vertical) const;
     double snap(double points, std::uint32_t modifiers) const;
     Rect thumb(const Pane&, bool vertical) const;

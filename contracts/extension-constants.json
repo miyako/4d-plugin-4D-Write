@@ -15,6 +15,7 @@
     {"theme": "WR Document properties", "name": "wr line grid", "value": 104},
     {"theme": "WR Document properties", "name": "wr page order", "value": 106},
     {"theme": "WR Document properties", "name": "wr hyphenation", "value": 107},
+    {"theme": "WR Document properties", "name": "wr hanging punctuation", "value": 108},
     {"theme": "WR Text properties", "name": "wr highlight color", "value": 100},
     {"theme": "WR Text properties", "name": "wr space before", "value": 101},
     {"theme": "WR Text properties", "name": "wr space after", "value": 102},

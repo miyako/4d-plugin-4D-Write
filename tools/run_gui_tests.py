@@ -41,6 +41,9 @@ TESTS = {
     "gui_record": ({}, lambda r: {"documents follow the record": [v.rstrip() for v in r["values"]] == ["", "", "Letter 1"], "records": r["records"] == 1, "document": r["size"] > 500}),
     "gui_full": ({}, lambda r: {"no error": r["error"] == 0, "same document": r["after"].startswith("Before inside")}),
     "gui_print": ({}, lambda r: {"height": r["height"] > 0, "no error": r["error"] == 0, "PDF": r["exists"] and r["size"] > 3000}),
+    "gui_print_vertical": ({}, lambda r: {"height": r["height"] > 0, "no error": r["error"] == 0, "PDF": r["exists"] and r["size"] > 3000}),
+    "gui_template": ({}, lambda r: {"no template there before": not r["before"], "saved": r["error"] == 0 and r["file1"], "the next area starts with it": r["text"].startswith("From the template"), "only that area": r["other"] == ""}),
+    "gui_tooltip": ({}, lambda r: {"ran (see the two screenshots)": "at" in r}),
 }
 
 

@@ -31,7 +31,16 @@ $type:="4WWT"
 WR SAVE DOCUMENT(letter; $path; $type)
 ```
 
-Reading and writing templates on a 4D Server through `wr load template on server` and `wr save template on server` was not tested. Saving there is not implemented.
+With `wr save template on server`, File > Save as template keeps the document as the template of its area, without asking for a file. With `wr load template on server`, new records look for it there:
+
+```4d
+WR SET AREA PROPERTY(0; wr save template on server; 1)
+WR SET AREA PROPERTY(0; wr load template on server; 1)
+```
+
+A client of 4D Server then uses the template on the server. In single user it is the file beside the structure file. `WR SAVE DOCUMENT` with a bare name such as `letter_` and the type `4WWT` does the same.
+
+The way to a real 4D Server was not tried yet.
 
 ## References
 

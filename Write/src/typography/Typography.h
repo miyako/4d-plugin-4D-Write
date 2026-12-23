@@ -39,6 +39,7 @@ struct Cluster {
     bool ideograph : 1 = false;                   // justified text may widen the gap after it
     bool tate : 1 = false;                        // digits set across a vertical line; run is an index in Shaped::insides
     bool decimal : 1 = false;                     // the decimal separator
+    bool hyphenAfter : 1 = false;                 // a word may be divided here
     std::uint16_t length = 1, look = 0;           // look: index in Shaped::looks
     std::int16_t object = -1;                     // index in Paragraph::objects
     std::uint16_t glyphs = 0;
@@ -63,7 +64,7 @@ struct Shaped {
 using ShapedPtr = std::shared_ptr<const Shaped>;
 
 struct ShapeOptions {
-    bool vertical = false, references = false, strict = true;
+    bool vertical = false, references = false, strict = true, hyphenate = false;
     char16_t decimal = u'.';
     // What a page number, page count, footnote mark or table of contents shows now.
     std::function<std::string(const Object&)> value;
@@ -71,6 +72,8 @@ struct ShapeOptions {
 std::string shownText(const Document&, const Object&, const ShapeOptions&);          // "" for pictures and invisible code
 ShapedPtr shape(const Document&, const Paragraph&, const ShapeOptions&);
 ShapedPtr shapeText(const std::u16string&, const Look&, bool vertical = false);       // one look: ruby, bullets, headings of the editor
+// Where a word may be divided: how many characters come before. Lower case; empty without patterns for the language.
+std::vector<std::int32_t> hyphenPoints(std::u16string_view word, const std::string& language);
 double hyphenWidth(const Shaped&, std::int32_t look, ShapedPtr* glyphs = nullptr);
 
 std::vector<std::string> fontFamilies();          // sorted

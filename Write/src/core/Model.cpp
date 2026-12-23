@@ -112,7 +112,7 @@ const List* Document::list(const std::string& id) const { for (const List& l : l
 bool sameContent(const Document& a, const Document& b) {
     auto sameSettings = [](const Settings& x, const Settings& y) {
         return x.firstPage == y.firstPage && x.unit == y.unit && x.language == y.language && x.defaultTab == y.defaultTab && x.widow == y.widow && x.strictKinsoku == y.strictKinsoku &&
-               x.hyphenation == y.hyphenation && x.oppositePages == y.oppositePages && x.rightFirst == y.rightFirst && x.linkColor == y.linkColor && x.visitedColor == y.visitedColor && x.pageOrder == y.pageOrder && x.defaults == y.defaults;
+               x.hyphenation == y.hyphenation && x.hanging == y.hanging && x.oppositePages == y.oppositePages && x.rightFirst == y.rightFirst && x.linkColor == y.linkColor && x.visitedColor == y.visitedColor && x.pageOrder == y.pageOrder && x.defaults == y.defaults;
     };
     auto sameInfo = [](const Info& x, const Info& y) { return x.title == y.title && x.subject == y.subject && x.author == y.author && x.company == y.company && x.notes == y.notes; };
     return a.sections == b.sections && sameInfo(a.info, b.info) && a.pictures == b.pictures && a.styles == b.styles && a.lists == b.lists && sameSettings(a.settings, b.settings);

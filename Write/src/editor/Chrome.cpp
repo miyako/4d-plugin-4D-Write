@@ -329,6 +329,12 @@ EditorImpl::RulerScale EditorImpl::rulerScale(bool tall) const {
     Rect at = screen(pane(), *t, tall ? Rect{0, from, 1, 1} : Rect{from, 0, 1, 1});
     r.origin = tall ? at.y : at.x;
     r.length = l.box1 - l.box0;
+    Rect paper = screen(pane(), *t, {0, 0, 1, 1});
+    const Rect& text = layout->page(s.page).text;
+    r.index = s.page;
+    r.page = tall ? paper.y : paper.x;
+    r.from = tall ? text.y : text.x;
+    r.to = tall ? text.bottom() : text.right();
     r.valid = true;
     return r;
 }
@@ -356,6 +362,10 @@ void EditorImpl::paintRuler(Pen& p, const Rect& r, bool tall) {
         if (i && i % every == 0) p.text(std::to_string(std::abs(i) * (metric || inch ? 1 : 36) * (area->document.settings.unit == 3 ? 10 : 1)), {x - 20, 3, 40, h - 9}, theme.rulerTick, 9, 1);
         if (unit * zoom / parts > 3) for (int s = 1; s < parts; ++s) { double t = x + s * unit * zoom / parts; p.line(t, h / 2 - (s * 2 == parts ? 4 : 2), t, h / 2 + (s * 2 == parts ? 1 : 0), theme.rulerTick); }
     }
+    for (bool end : {false, true}) {              // the margins of the page
+        double x = k.page - (tall ? r.y : r.x) + (end ? k.to : k.from) * zoom;
+        p.fill({end ? x : x - 3, 3, 3, h - 7}, theme.chromeMuted, 1, drag == (end ? Drag::pageEnd : Drag::pageStart) ? 1 : 0.6);
+    }
     auto mark = [&](double at, bool up) {
         double x = o + at * zoom;
         SkPaint q;
@@ -372,31 +382,71 @@ void EditorImpl::paintRuler(Pen& p, const Rect& r, bool tall) {
     for (const Tab& t : e.tabs()) p.icon(1030 + std::clamp(t.align, 1, 5), {o + t.at * zoom - 7, h - 17, 14, 14}, theme.chromeText);
     p.c.restore();
 }
-bool EditorImpl::rulerDown(const Input& e) {
-    bool tall = sideRuler.contains(e.at);
+EditorImpl::RulerPart EditorImpl::rulerPart(Point e) const {
+    bool tall = sideRuler.contains(e);
     RulerScale k = rulerScale(tall);
-    if (!k.valid || area->locked()) return true;
-    double at = ((tall ? e.at.y : e.at.x) - k.origin) / zoom, across = tall ? sideRuler.right() - e.at.x : e.at.y - ruler.y, near = 6 / zoom;
-    const Flat& f = area->flat();
-    Props p = effective(area->document, *f.entries()[f.indexAt(area->selection.caret)].paragraph, nullptr);
-    dragIndex = -1;
-    dragValue = at;
+    if (!k.valid || (!tall && !ruler.contains(e))) return {};
+    double where = tall ? e.y : e.x, at = (where - k.origin) / zoom, across = tall ? sideRuler.right() - e.x : e.y - ruler.y, near = 6 / zoom;
     bool upper = across < kRowHeight / 2;
-    if (upper && std::fabs(at - k.left - k.indent) < near) drag = Drag::indent;
-    else if (!upper && std::fabs(at - k.left) < near) drag = Drag::leftMargin;
-    else if (!upper && std::fabs(at - (k.length - k.right)) < near) drag = Drag::rightMargin;
+    if (upper && std::fabs(at - k.left - k.indent) < near) return {Drag::indent, -1, at};
+    if (!upper && std::fabs(at - k.left) < near) return {Drag::leftMargin, -1, at};
+    if (!upper && std::fabs(at - (k.length - k.right)) < near) return {Drag::rightMargin, -1, at};
+    const Flat& f = area->flat();
+    const Props p = effective(area->document, *f.entries()[f.indexAt(area->selection.caret)].paragraph, nullptr);
+    for (std::size_t i = 0; i < p.tabs().size(); ++i) if (std::fabs(p.tabs()[i].at - at) < near) return {Drag::tab, std::int32_t(i), at};
+    // The indents usually sit on the margin, so it can also be taken from the paper beside it.
+    double off = where - k.page - k.from * zoom, end = where - k.page - k.to * zoom;
+    if (off > -14 && off < 4) return {Drag::pageStart, -1, at};
+    if (end > -4 && end < 14) return {Drag::pageEnd, -1, at};
+    return {Drag::none, -1, at};
+}
+std::pair<double*, double> EditorImpl::pageMargin(Section& s, const Page& page, bool end) const {
+    PageSetup& p = s.page;
+    if (s.writing != Writing::horizontal) return {p.differentFirst && page.first ? end ? &p.firstBottom : &p.firstTop : end ? &p.bottom : &p.top, 0.0};
+    bool turned = (p.facing || area->document.settings.oppositePages) && !page.right;                    // left is inside
+    return {end != turned ? &p.right : &p.left, end == turned ? p.binding : 0.0};
+}
+std::string EditorImpl::rulerTip(const RulerPart& r, bool withValue) const {
+    bool tall = sideRuler.width > 0;
+    const char* key = r.kind == Drag::indent ? "ruler.indent" : r.kind == Drag::leftMargin ? tall ? "ruler.topIndent" : "ruler.leftIndent" : r.kind == Drag::rightMargin ? tall ? "ruler.bottomIndent" : "ruler.rightIndent" :
+                      r.kind == Drag::tab ? "ruler.tab" : r.kind == Drag::pageStart ? tall ? "ruler.topMargin" : "ruler.leftMargin" : r.kind == Drag::pageEnd ? tall ? "ruler.bottomMargin" : "ruler.rightMargin" : nullptr;
+    if (!key) return {};
+    std::string s = say(key);
+    if (!withValue) return s;
+    const Flat& f = area->flat();
+    const Props p = effective(area->document, *f.entries()[f.indexAt(area->selection.caret)].paragraph, nullptr);
+    double v = 0;
+    if (r.kind == Drag::indent) v = p.get(prop::indent);
+    else if (r.kind == Drag::leftMargin) v = p.get(prop::left);
+    else if (r.kind == Drag::rightMargin) v = p.get(prop::right);
+    else if (r.kind == Drag::tab) { if (r.index < 0 || std::size_t(r.index) >= p.tabs().size()) return s; v = p.tabs()[std::size_t(r.index)].at; }
     else {
-        for (std::size_t i = 0; i < p.tabs().size(); ++i) if (std::fabs(p.tabs()[i].at - at) < near) { dragIndex = std::int32_t(i); drag = Drag::tab; if (e.clicks > 1) { drag = Drag::none; execute(753); } return true; }
-        if (at < 0 || at > k.length) return true;
-        Tab t;                                    // a new one
-        t.at = snap(at, e.modifiers);
-        t.align = area->tabKind;
-        area->change("undo.tabs", [&] { area->setParagraphs([&](Props& q) { auto all = q.tabs(); all.push_back(t); q.setTabs(all); }); }, 7100);
-        const Flat& now = area->flat();
-        auto all = now.entries()[now.indexAt(area->selection.caret)].paragraph->props->tabs();
-        for (std::size_t i = 0; i < all.size(); ++i) if (all[i].at == t.at) dragIndex = std::int32_t(i);
-        drag = Drag::tab;
+        RulerScale k = rulerScale(tall);
+        if (!k.valid) return s;
+        Section copy = area->section();
+        v = *pageMargin(copy, layout->page(k.index), r.kind == Drag::pageEnd).first;
     }
+    static const char* units[] = {"cm", "in", "pt", "mm", "pt"};
+    return s + "  " + json::formatNumber(std::round(area->toUnit(v) * 100) / 100) + " " + units[std::clamp(area->document.settings.unit, 0, 4)];
+}
+bool EditorImpl::rulerDown(const Input& e) {
+    RulerScale k = rulerScale(sideRuler.contains(e.at));
+    if (!k.valid || area->locked()) return true;
+    RulerPart r = rulerPart(e.at);
+    dragIndex = r.index;
+    dragValue = r.at;
+    drag = r.kind;
+    moving = false;
+    if (r.kind == Drag::tab && e.clicks > 1) { drag = Drag::none; execute(753); return true; }
+    if (r.kind != Drag::none || r.at < 0 || r.at > k.length) return true;
+    Tab t;                                        // a new one
+    t.at = snap(r.at, e.modifiers);
+    t.align = area->tabKind;
+    area->change("undo.tabs", [&] { area->setParagraphs([&](Props& q) { auto all = q.tabs(); all.push_back(t); q.setTabs(all); }); }, 7100);
+    const Flat& now = area->flat();
+    auto all = now.entries()[now.indexAt(area->selection.caret)].paragraph->props->tabs();
+    for (std::size_t i = 0; i < all.size(); ++i) if (all[i].at == t.at) dragIndex = std::int32_t(i);
+    drag = Drag::tab;
     return true;
 }
 void EditorImpl::rulerMove(const Input& e) {
@@ -406,7 +456,23 @@ void EditorImpl::rulerMove(const Input& e) {
     if (e.type == Input::Type::mouseUp) {
         area->endTyping();
         std::int32_t f = flags(e.modifiers);
-        post([this, f](Host& h) { fire(h, area, event::ruler, 0, f, eventInfo("ruler")); });
+        const char* target = drag == Drag::pageStart || drag == Drag::pageEnd ? "margin" : "ruler";
+        post([this, f, target](Host& h) { fire(h, area, event::ruler, 0, f, eventInfo("ruler", target)); });
+        return;
+    }
+    if (drag == Drag::pageStart || drag == Drag::pageEnd) {
+        const bool end = drag == Drag::pageEnd;
+        if (std::hypot(e.at.x - pressed.x, e.at.y - pressed.y) < 3 && !moving) return;                   // a click changes nothing
+        moving = true;
+        const Page& page = layout->page(k.index);
+        Section copy = area->section();
+        auto [margin, more] = pageMargin(copy, page, end);
+        double size = tall ? page.height : page.width, other = end ? k.from : size - k.to;
+        double least = std::max(36.0, copy.columns * 24.0 + (copy.columns - 1) * copy.columnSpace), where = ((tall ? e.at.y : e.at.x) - k.page) / zoom;
+        double most = std::max(0.0, size - other - least - more), want = std::clamp(snap((end ? size - where : where) - more, e.modifiers), 0.0, most);
+        if (*margin == want) return;
+        area->change("undo.section", [&] { *pageMargin(mutableSection(area->document, area->caretSection()), page, end).first = want; }, 7101);
+        dirty = true;
         return;
     }
     double at = snap(((tall ? e.at.y : e.at.x) - k.origin) / zoom, e.modifiers);
@@ -430,6 +496,36 @@ void EditorImpl::rulerMove(const Input& e) {
     }, 7100);
     if (now == Drag::tab && dragIndex < 1000) { const Flat& f = area->flat(); auto all = f.entries()[f.indexAt(area->selection.caret)].paragraph->props->tabs(); for (std::size_t i = 0; i < all.size(); ++i) if (all[i].at == std::clamp(at, 0.0, k.length)) dragIndex = std::int32_t(i); }
     dirty = true;
+}
+
+// ---- tooltips ---------------------------------------------------------------------------------------------------------------------
+
+int& tooltipDelay() { static int ms = 600; return ms; }
+void EditorImpl::setTip(std::string s) {
+    if (s == tip) return;
+    bool shown = tipVisible();                    // from one button to the next there is no waiting
+    tip = std::move(s);
+    tipOff = false;
+    tipSince = Clock::now() - std::chrono::milliseconds(shown ? tooltipDelay() : 0);
+    if (shown) { tipPainted = false; dirty = true; }
+}
+bool EditorImpl::tipVisible() const {
+    if (tip.empty() || tipOff || !menus.empty()) return false;
+    auto ms = std::chrono::duration_cast<std::chrono::milliseconds>(Clock::now() - tipSince).count();
+    return ms >= tooltipDelay() && ms < tooltipDelay() + 10000;
+}
+void EditorImpl::paintTip(Pen& p) {
+    bool now = tipVisible();
+    if (now && !tipPainted) tipPoint = pointer;   // it stays where it came up
+    tipPainted = now;
+    if (!now) return;
+    double w = std::min(textWidth(tip, 11) + 16, std::max(40.0, width - 8)), h = 22;
+    Rect r{std::clamp(tipPoint.x - 4, 4.0, std::max(4.0, width - w - 4)), tipPoint.y + 20, w, h};
+    if (r.bottom() > height - 2) r.y = std::max(2.0, tipPoint.y - h - 8);
+    p.fill({r.x - 1, r.y + 1, r.width + 2, r.height + 1}, 0, 5, 0.18);
+    p.fill(r, theme.chromeSurface, 4);
+    p.frame(r, theme.chromeBorder, 4);
+    p.text(tip, {r.x + 8, r.y, r.width - 16, r.height}, theme.chromeText, 11);
 }
 
 // ---- scroll bars ------------------------------------------------------------------------------------------------------------------

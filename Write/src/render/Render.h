@@ -19,6 +19,7 @@ struct PageLook {                                 // what is shown besides the d
     bool dark = false, contrast = false;
     bool invisibles = false, frames = false, pictures = true, references = false, dimMargins = false;
     std::int32_t paper = 0xFFFFFF;                // -1: none
+    double from = 0, height = 0;                  // of a picture: a band of the page; height 0: all of it
 };
 std::uint32_t adaptColor(std::uint32_t rgb);      // for the dark theme: lightness inverted
 double contrastOf(std::uint32_t a, std::uint32_t b);             // 1 to 21, as WCAG
@@ -28,7 +29,7 @@ Result<Bytes> pagePng(const Layout&, std::int32_t page, double scale, const Page
 Result<Bytes> pageJpeg(const Layout&, std::int32_t page, double scale, const PageLook& = {});
 Result<Bytes> pageSvg(const Layout&, std::int32_t page, const PageLook& = {});
 
-struct PdfOptions { std::int32_t first = 0, last = 1 << 30; bool tagged = true; bool gray = false; double scale = 1; std::function<bool()> stop; };
+struct PdfOptions { std::int32_t first = 0, last = 1 << 30; bool tagged = true; bool gray = false; double scale = 1, height = 0; std::function<bool()> stop; };
 Result<Bytes> writePdf(const std::vector<LayoutPtr>&, const PdfOptions& = {});       // several: one document after the other
 class PdfStream {                                 // a file that grows page by page (MRG-4)
 public:

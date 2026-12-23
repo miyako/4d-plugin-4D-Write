@@ -821,7 +821,14 @@ std::string Writer::stylesXml() {
     look.insert(std::min(look.size() - 8, look.find("<w14:")), "<w:lang" + attribute("w:val", language) + attribute("w:eastAsia", language) + " w:bidi=\"ar-SA\"/>");
     Props own = turned(all);
     if (!d.settings.widow) own.set(prop::widow, 0);
-    s += look + "</w:rPrDefault><w:pPrDefault>" + paragraphs_(own, own, {}, "", "", "", "") + "</w:pPrDefault></w:docDefaults>";
+    std::string usual = paragraphs_(own, own, {}, "", "", "", "");
+    if (!d.settings.hanging) {                    // Word hangs punctuation unless it is told not to; the order of elements is fixed
+        if (usual.empty()) usual = "<w:pPr></w:pPr>";
+        std::size_t at = usual.rfind("</w:pPr>");
+        for (const char* later : {"<w:bidi", "<w:spacing", "<w:ind", "<w:jc", "<w:outlineLvl"}) at = std::min(at, usual.find(later));
+        usual.insert(at, "<w:overflowPunct w:val=\"0\"/>");
+    }
+    s += look + "</w:rPrDefault><w:pPrDefault>" + usual + "</w:pPrDefault></w:docDefaults>";
     bool normal = false;
     for (const Style& x : d.styles) {
         auto n = styleNames.find(x.id);

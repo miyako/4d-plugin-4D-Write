@@ -61,6 +61,7 @@ public:
         o.vertical = vertical;
         o.references = refs;
         o.strict = d.settings.strictKinsoku;
+        o.hyphenate = d.settings.hyphenation;
         static const std::set<std::int32_t> comma = {1036, 1031, 1034, 3082, 1040, 1043, 1046, 2070, 1053, 1030, 1044, 1035, 1045, 1029, 1038, 1049, 1055, 1032, 2060, 3084, 3079, 1027, 2067, 2068};
         o.decimal = comma.count(d.settings.language) ? u',' : u'.';
         std::string key;
@@ -127,6 +128,8 @@ public:
         a.story = story;
         a.grid = grid;
         a.defaultTab = std::max(1.0, d.settings.defaultTab);
+        a.hang = d.settings.hanging;
+        a.hyphenate = d.settings.hyphenation;
         a.left = a.props.get(prop::left); a.right = a.props.get(prop::right); a.indent = a.props.get(prop::indent);
         a.before = std::max(0.0, a.props.get(prop::spaceBefore)); a.after = std::max(0.0, a.props.get(prop::spaceAfter));
         if (count) a.label = labelOf(*p, *a.shaped, a.props, *count, w != Writing::horizontal);
@@ -750,7 +753,7 @@ public:
 
 static bool sameFrame(const Document& a, const Document& b) {        // everything but the sections
     const Settings &x = a.settings, &y = b.settings;
-    return a.pictures == b.pictures && a.lists == b.lists && x.firstPage == y.firstPage && x.language == y.language && x.defaultTab == y.defaultTab && x.widow == y.widow && x.strictKinsoku == y.strictKinsoku && x.hyphenation == y.hyphenation &&
+    return a.pictures == b.pictures && a.lists == b.lists && x.firstPage == y.firstPage && x.language == y.language && x.defaultTab == y.defaultTab && x.widow == y.widow && x.strictKinsoku == y.strictKinsoku && x.hyphenation == y.hyphenation && x.hanging == y.hanging &&
            x.oppositePages == y.oppositePages && x.rightFirst == y.rightFirst && x.linkColor == y.linkColor && x.visitedColor == y.visitedColor && x.defaults == y.defaults;
 }
 static bool sameSetup(const Section& a, const Section& b) {

@@ -15,10 +15,11 @@ namespace areaProp { enum { confirm = 0, savePreview, allowUndo, modified, fixed
 namespace docProp { enum { firstPage = 0, viewMode, rulers, frames, headers, footers, pictures, hScroll, vScroll, statusBar, menuBar, standardBar, formatBar, styleBar, bordersBar, invisibles, references, columnSeparators, differentFirst, differentSides, widow, unit, defaultTab, language,
     columns, columnSpace, binding, opposite, rightFirst, leftMargin, rightMargin, topMargin, bottomMargin, headerTop, headerBottom, footerTop, footerBottom, paperWidth, paperHeight, deadLeft, deadTop, printableWidth, printableHeight, dataSize, undoSize, hSplitter, vSplitter,
     linkColor, visitedColor, areaFrame, firstHeaderView, firstFooterView, firstTop, firstBottom, firstHeaderTop, firstHeaderBottom, firstFooterTop, firstFooterBottom, draft, columnWidth, count,
-    writing = 100, fit = 102, strictKinsoku, lineGrid, pageOrder = 106, hyphenation }; }
+    writing = 100, fit = 102, strictKinsoku, lineGrid, pageOrder = 106, hyphenation, hanging }; }
 namespace event { enum { all = -1, key = 0, doubleClick, singleClick, tripleClick, rightClick, activate, printing = 7, ruler, compute, close, drag, drop, timer,
     selectionChange = 100, contentChange, scroll, zoom, pinch, tap, longPress, linkHover, filesDropped, composition }; bool original(int); bool known(int); }
 
+struct Search { std::u16string text, with; bool wholeWord = false, matchCase = false, wrap = true, regex = false; };
 struct Selection {
     StoryRef story;
     std::int32_t anchor = 0, caret = 0;
@@ -82,7 +83,7 @@ public:
     Err lastError = Err::ok;
     std::string lastErrorText;
     bool printing = false, closed = false;
-    struct { std::u16string text, with; bool wholeWord = false, matchCase = false, wrap = true; } search;
+    Search search;                                // of the Find panel, for Find Next and Replace Next
     std::optional<Props> ruler;                   // copied by command 701
 
     static std::array<std::int32_t, docProp::count> defaultView();
@@ -197,6 +198,22 @@ std::optional<TableSpan> selectedCells(Area&);
 double textWidth(const Section&);                                // of a column of text, along the line
 
 // ---- finding ----------------------------------------------------------------------------------------------------------------
+class Regex;
+class Finder {                                    // a search made ready
+public:
+    explicit Finder(const Search&);
+    bool valid() const { return valid_; }         // false: the regular expression is wrong
+    struct Hit { Range range; std::u16string with; };                                  // with: what takes its place
+    std::optional<Hit> find(const std::u16string& in, std::int32_t from, bool allowEmpty = false);
+    std::vector<Hit> all(const std::u16string& in, std::int32_t from = 0);             // also empty ones of a regular expression, such as ^
+private:
+    struct Kept;
+    void prepare(const std::u16string&);
+    std::optional<Hit> next(std::int32_t from, bool allowEmpty);
+    Search s_;
+    std::shared_ptr<Kept> kept_;
+    bool valid_ = true;
+};
 std::optional<Range> findText(const std::u16string& in, const std::u16string& what, bool wholeWord, bool matchCase, std::int32_t from);      // canonically equivalent text is equal (TXT-10)
 std::int32_t countOf(Area&, std::int32_t object);                // WR Count; -1: unknown object
 bool selectKind(Area&, std::int32_t type, std::int32_t begin, std::int32_t end, Err&);           // WR SELECT

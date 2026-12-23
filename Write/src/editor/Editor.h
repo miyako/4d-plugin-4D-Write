@@ -27,6 +27,8 @@ struct Input {
     Range clause{};                               // of the composition: what is being converted. There is no caret then
 };
 
+int& tooltipDelay();                              // milliseconds; tests set it
+
 // What assistive technology sees (ACC-3). Rectangles are area-local.
 struct Accessible {
     enum class Role { group, toolbar, button, toggle, menu, menuItem, field, choice, check, list, item, slider, label, text } role = Role::group;
@@ -60,7 +62,8 @@ public:
     bool composing() const;
     bool vertical() const;                        // the text at the caret
     std::string cursor() const;                   // arrow, ibeam, move, resize-ew, resize-ns, hand
-    std::string tooltip() const;
+    std::string tooltip() const;                  // under the pointer; the editor draws it itself
+    bool tooltipVisible() const;
     Rect textRect() const;                        // where the pages are, area-local
     std::optional<std::int32_t> positionAt(Point) const;
     std::optional<Rect> rectOf(std::int32_t position) const;

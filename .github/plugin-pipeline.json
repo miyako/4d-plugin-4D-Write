@@ -15,6 +15,7 @@
     "allowed_licenses": [
       "Apache-2.0",
       "BSD-3-Clause",
+      "FSFAP",
       "IJG",
       "LicenseRef-Adobe-DNG-SDK",
       "MIT",
@@ -67,6 +68,14 @@
       "harfbuzz": {
         "license": "MIT-Modern-Variant",
         "notice": "harfbuzz.txt",
+        "platforms": [
+          "macos",
+          "windows"
+        ]
+      },
+      "hyphenation-patterns": {
+        "license": "BSD-3-Clause AND FSFAP AND MIT",
+        "notice": "hyphenation-patterns.txt",
         "platforms": [
           "macos",
           "windows"

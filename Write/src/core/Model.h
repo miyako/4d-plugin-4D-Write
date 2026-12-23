@@ -147,7 +147,7 @@ struct Info { std::string title, subject, author, company, notes; double created
 struct Settings {
     std::int32_t firstPage = 1, unit = 0, language = 1033;
     double defaultTab = 36;
-    bool widow = true, strictKinsoku = true, hyphenation = false, oppositePages = false, rightFirst = true, locked = false;
+    bool widow = true, strictKinsoku = true, hyphenation = false, hanging = false, oppositePages = false, rightFirst = true, locked = false;
     std::int32_t linkColor = 0x0563C1, visitedColor = 0x954F72, pageOrder = -1;                                  // -1: follows the writing mode
     Props defaults;                               // font and size of new documents
 };

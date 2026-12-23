@@ -5,43 +5,41 @@
 
 namespace wr {
 
-bool findNext(Area& a, const std::u16string& what, bool wholeWord, bool matchCase, bool wrap) {
+bool findNext(Area& a, const Search& s) {
     std::u16string text = a.flat().text({0, a.length()}, true);
     Range now = a.range();
     std::int32_t from = now.empty() ? now.first : now.last;
-    auto r = findText(text, what, wholeWord, matchCase, from);
-    if (!r && wrap && from > 0) r = findText(text, what, wholeWord, matchCase, 0);
+    Finder f(s);
+    auto r = f.find(text, from);
+    if (!r && s.wrap && from > 0) r = f.find(text, 0);
     if (!r) return false;
-    a.select(r->first, r->last);
+    a.select(r->range.first, r->range.last);
     return true;
 }
-std::int32_t replaceText(Area& a, const std::u16string& what, const std::u16string& with, bool wholeWord, bool matchCase, bool all, bool wrap) {
+std::int32_t replaceText(Area& a, const Search& s, bool all) {
     std::u16string text = a.flat().text({0, a.length()}, true);
-    std::vector<Range> hits;
     std::int32_t from = a.range().first;
-    for (std::int32_t at = from;;) {
-        auto r = findText(text, what, wholeWord, matchCase, at);
-        if (!r || r->empty()) break;
-        hits.push_back(*r);
-        if (!all) break;
-        at = r->last;
-    }
-    if (wrap && from > 0 && (all || hits.empty())) for (std::int32_t at = 0;;) {
-        auto r = findText(text, what, wholeWord, matchCase, at);
-        if (!r || r->empty() || r->last > from) break;
-        hits.push_back(*r);
-        if (!all) break;
-        at = r->last;
+    Finder f(s);
+    std::vector<Finder::Hit> hits;
+    if (all) {
+        hits = f.all(text, from);
+        if (s.wrap && from > 0) {
+            auto more = f.all(text);
+            more.erase(std::remove_if(more.begin(), more.end(), [&](const Finder::Hit& h) { return h.range.last > from || (h.range.first == from && !hits.empty() && hits[0].range.first == from); }), more.end());
+            hits.insert(hits.begin(), more.begin(), more.end());
+        }
+    } else {
+        auto r = f.find(text, from);
+        if (!r && s.wrap && from > 0) r = f.find(text, 0);
+        if (r) hits.push_back(*r);
     }
     if (hits.empty()) return 0;
-    std::sort(hits.begin(), hits.end(), [](const Range& x, const Range& y) { return x.first > y.first; });        // from the end: positions stay
     a.change("undo.replace", [&] {
-        for (const Range& r : hits) { a.selection.anchor = r.first; a.selection.caret = r.last; a.insertText(with); }
-        std::int32_t end = a.selection.caret;     // after the first one in the text
-        if (all) { std::int32_t grow = std::int32_t(with.size()) - hits[0].length(); end = hits[0].first + std::int32_t(hits.size() - 1) * grow + std::int32_t(with.size()); }
-        a.afterEdit(end);
+        const std::int32_t before = a.length();
+        for (std::size_t i = hits.size(); i-- > 0;) { a.selection.anchor = hits[i].range.first; a.selection.caret = hits[i].range.last; a.insertText(hits[i].with); }       // from the end: positions stay
+        a.afterEdit(hits.back().range.last + a.length() - before);                       // after the last one in the text
     });
-    if (!all) a.select(a.selection.caret - std::int32_t(with.size()), a.selection.caret);
+    if (!all) a.select(hits[0].range.first, a.selection.caret);
     return std::int32_t(hits.size());
 }
 
@@ -107,9 +105,9 @@ void directFind(Ctx& c) {
 void find(Ctx& c) {
     c.result(Arg{std::int32_t(-1)});
     Area& a = c.open();
-    c.result(Arg{std::int32_t(findNext(a, toUtf16(c.s(1)), c.on(2), c.on(3), c.on(4)))});
+    c.result(Arg{std::int32_t(findNext(a, {toUtf16(c.s(1)), {}, c.on(2), c.on(3), c.on(4), false}))});
 }
-void replace(Ctx& c) { Area& a = c.open(); c.result(Arg{replaceText(a, toUtf16(c.s(1)), toUtf16(c.s(2)), c.on(3), c.on(4), c.on(5), c.on(6))}); }
+void replace(Ctx& c) { Area& a = c.open(); c.result(Arg{replaceText(a, {toUtf16(c.s(1)), toUtf16(c.s(2)), c.on(3), c.on(4), c.on(6), false}, c.on(5))}); }
 void select(Ctx& c) { Err e; if (!selectKind(c.open(), c.i(1), c.i(2), c.given(3) ? c.i(3) : c.i(2), e)) fail(e); }
 void getFont(Ctx& c) { bool same; std::string f = fontOf(c.look(), same); c.out(1, std::int32_t(same)); c.result(Arg{f}); }
 void setFontCommand(Ctx& c) { check(setFont(c.open(), c.s(1))); }

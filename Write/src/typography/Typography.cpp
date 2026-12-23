@@ -418,6 +418,33 @@ static ShapedPtr shapeUnits(std::shared_ptr<Shaped> out, std::vector<Unit> u, bo
     return out;
 }
 
+// Divides the words of the text itself. Not: what has a soft hyphen, a number or a sign of an address in it, and capitals alone.
+static void markHyphens(Shaped& s, const std::u16string& text) {
+    auto letter = [](char16_t c) { return c != '\'' && c != '_' && !(c >= '0' && c <= '9') && c < 0x2000 && wordCharacter(c); };
+    auto& c = s.clusters;
+    for (std::size_t i = 0; i < c.size();) {
+        auto good = [&](std::size_t k) {
+            if (c[k].kind != Cluster::text || c[k].object >= 0 || c[k].tate || c[k].look != c[i].look) return false;
+            for (std::int32_t q = c[k].from; q < c[k].from + c[k].length; ++q) if (std::size_t(q) >= text.size() || !letter(text[std::size_t(q)])) return false;
+            return true;
+        };
+        if (!good(i)) { ++i; continue; }
+        std::size_t e = i + 1;
+        while (e < c.size() && good(e)) ++e;
+        const std::int32_t first = c[i].from, last = c[e - 1].from + c[e - 1].length;
+        auto odd = [&](std::int32_t at) { if (at < 0 || std::size_t(at) >= text.size()) return false; char16_t x = text[std::size_t(at)]; return x == kSoftHyphen || x == '_' || x == '@' || x == '/' || x == '\\' || (x < 0x80 && x >= '0' && x <= '9') || letter(x); };
+        const std::u16string word = text.substr(std::size_t(first), std::size_t(last - first)), low = withCase(word, Case::lower);
+        bool capitals = low != word && withCase(word, Case::upper) == word;
+        if (word.size() >= 5 && !capitals && !odd(first - 1) && !odd(last)) {
+            std::size_t k = i;
+            for (std::int32_t p : hyphenPoints(low, s.looks[c[i].look].language)) {
+                while (k < e && c[k].from + c[k].length < first + p) ++k;
+                if (k + 1 < e && c[k].from + c[k].length == first + p) c[k].hyphenAfter = true;           // not inside a ligature
+            }
+        }
+        i = e;
+    }
+}
 ShapedPtr shape(const Document& d, const Paragraph& p, const ShapeOptions& s) {
     auto out = std::make_shared<Shaped>();
     out->length = p.length();
@@ -466,6 +493,7 @@ ShapedPtr shape(const Document& d, const Paragraph& p, const ShapeOptions& s) {
     }
     if (p.props->get(prop::bullet) == 0 && out->looks.empty()) lookIndex(lookOf(base));
     shapeUnits(out, std::move(u), s.vertical, p.props->get(prop::rtl) != 0, s.strict, s.decimal);
+    if (s.hyphenate) markHyphens(*out, p.text);
     for (Cluster& c : out->clusters) if (c.kind == Cluster::picture && c.object >= 0) { const Object& o = *p.objects[std::size_t(c.object)]; c.advance = float(s.vertical ? o.height : o.width); }
     for (auto& [range, text] : ruby) {            // the base makes room for a longer reading
         RubyGroup g;

@@ -48,6 +48,20 @@ foreach(language en ja fr de es)
 endforeach()
 file(CONFIGURE OUTPUT "${GENERATED}/StringsData.inc" CONTENT "@STRINGS_INC@" @ONLY)
 
+# Hyphenation patterns, the same way.
+set(HYPHEN_INC "")
+file(GLOB HYPHEN_FILES CONFIGURE_DEPENDS resources/hyphenation/*.txt)
+foreach(file IN LISTS HYPHEN_FILES)
+  get_filename_component(name "${file}" NAME_WE)
+  set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS "${file}")
+  file(READ "${file}" hex HEX)
+  string(REGEX REPLACE "(................................................................)" "\\1\n" hex "${hex}")
+  string(REGEX REPLACE "([0-9a-f][0-9a-f])" "\\\\x\\1" hex "${hex}")
+  string(REGEX REPLACE "([^\n]+)" "\"\\1\"," hex "${hex}")
+  string(APPEND HYPHEN_INC "{\"${name}\", {${hex}}},\n")
+endforeach()
+file(CONFIGURE OUTPUT "${GENERATED}/HyphenData.inc" CONTENT "@HYPHEN_INC@" @ONLY)
+
 file(GLOB CORE CONFIGURE_DEPENDS src/core/*.cpp)
 add_library(write_core STATIC ${CORE})
 target_include_directories(write_core PUBLIC src "${GENERATED}")   # no third-party include path here

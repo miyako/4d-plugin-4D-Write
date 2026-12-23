@@ -641,3 +641,28 @@ TEST(commands_untrusted_code_stays_out) {             // raw HTML and RTF of a d
         }
     }
 }
+TEST(commands_templates) {                        // area properties 10 and 11
+    TestHost h;
+    h.dialogs = true;
+    AreaPtr a = Registry::shared().create(false);
+    { std::lock_guard g(a->mutex); a->name = "Letter"; a->change("undo.typing", [&] { a->insertText(u"Dear reader"); }); }
+    CHECK_EQ(int(runCommand(h, a, 110)), int(Err::unavailable));                       // off: the user chooses a file; this host cannot ask
+    CHECK(h.files.empty());
+    { std::lock_guard g(a->mutex); a->options.set(areaProp::saveTemplates, 1); }
+    CHECK_EQ(int(runCommand(h, a, 110)), 0);
+    CHECK_EQ(h.files.count("Letter_.4wwt"), std::size_t(1));
+    const Bytes first = h.files["Letter_.4wwt"];
+    CHECK_EQ(int(sniff(first)), int(Format::native));
+    { std::lock_guard g(a->mutex); CHECK(a->path.empty()); CHECK(a->options.get(areaProp::modified) != 0); a->insertText(u"!"); }           // the document itself is not saved by that
+    h.answer = false;
+    CHECK_EQ(int(runCommand(h, a, 110)), int(Err::cancelled));                         // asks before it replaces
+    CHECK(h.files["Letter_.4wwt"] == first);
+    h.answer = true;
+    CHECK_EQ(int(runCommand(h, a, 110)), 0);
+    CHECK(h.files["Letter_.4wwt"] != first);
+    std::string path = "Other_";
+    CHECK_EQ(int(saveFile(h, a, path, Format::nativeTemplate)), 0);                    // WR SAVE DOCUMENT with a bare name
+    CHECK_EQ(path, std::string("Other_.4wwt"));
+    CHECK(bool(h.readTemplate("Other_.4wwt", true)));
+    Registry::shared().remove(a->id);
+}

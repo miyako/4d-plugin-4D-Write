@@ -71,8 +71,38 @@ Shortcuts of your own 4D menus may use the same keys. Check them in your applica
 - Double-click selects a word and the space after it. Triple-click selects a paragraph.
 - Click in the left margin to select a line, double-click there for a paragraph.
 - Drag a selection to move it. Option on macOS, or Ctrl on Windows, copies it. In a table, drag the edge of a column to resize it.
+- Rest the pointer on a button of a toolbar, or on a mark of the ruler, to see what it is.
+- Drag the edge of the white part of a ruler to move the margin of the page.
 - Double-click a picture to open its panel. Ctrl or Command and a click reaches a picture behind the text.
 - Right-click opens a menu.
+
+## Find with a pattern
+
+Tick **Regular expression** in the Find panel to look for a pattern instead of a text.
+
+| Pattern | Finds |
+|:--|:--|
+| `.` `\d` `\w` `\s` | Any character, a digit, a letter or digit, a space. `\D`, `\W` and `\S` are the opposites |
+| `[abc]` `[a-z]` `[^0-9]` | One of these, one from a to z, anything but a digit |
+| `*` `+` `?` `{2,4}` | The part before it any number of times, at least once, at most once, 2 to 4 times. With `?` after it, as few as possible |
+| `^` `$` `\b` | The start or end of a paragraph, the edge of a word |
+| `(…)` `a\|b` | A group, one or the other |
+
+In the replacement, `$1` to `$99` are the groups and `$0` is all that was found. `$$` is a dollar sign, `\n` a line break and `\t` a tab. For example, `(\d+)/(\d+)/(\d+)` with `$3-$1-$2` turns 12/24/2026 into 2026-12-24.
+
+A pattern does not find pictures or references, and it cannot refer back to a group (`\1`) or look around (`(?=…)`).
+
+## Hyphenation and hanging punctuation
+
+Both are off in a new document. Switch them on in the Preferences panel, or:
+
+```4d
+WR SET DOC PROPERTY(area; wr hyphenation; 1)
+WR SET DOC PROPERTY(area; wr hanging punctuation; 1)
+```
+
+- **Hyphenation** divides words at the end of a line, in English, French, German, Spanish, Italian, Dutch and Portuguese. The language of the text decides. Words in capitals and words with digits stay whole.
+- **Hanging punctuation** lets a comma or full stop of Japanese or Chinese text stand outside the end of a full line.
 
 ## Change what people can do
 
@@ -94,10 +124,7 @@ WR SET AREA PROPERTY(0; wr allow drag; 0)
 
 ## Known limits
 
-- No automatic hyphenation. Soft hyphens work.
-- Find has no regular expressions.
 - Text cannot be dragged out of the area to other objects of the form.
-- The ruler does not move the page margins. Use Page setup.
 - There are no selection handles for touch screens.
 - Screen readers get the text only while the area has the keyboard, and not its formatting. VoiceOver itself was not tried.
 - Only the Japanese input methods of macOS and Windows were tried.

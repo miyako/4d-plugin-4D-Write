@@ -211,7 +211,7 @@ private:
         if (s.oppositePages) o += "\\margmirror";
         if (!d.sections.empty()) { const PageSetup& p = d.sections[0]->page; o += word("paperw", twips(p.width)) + word("paperh", twips(p.height)) + word("margl", twips(p.left)) + word("margr", twips(p.right)) + word("margt", twips(p.top)) + word("margb", twips(p.bottom)); }
         o += "\\fet0\\ftnbj\n";
-        if (s.strictKinsoku != plain.strictKinsoku || s.rightFirst != plain.rightFirst || s.locked || s.pageOrder != plain.pageOrder) r.add(Report::degraded, "documentSettings");
+        if (s.strictKinsoku != plain.strictKinsoku || s.hanging || s.rightFirst != plain.rightFirst || s.locked || s.pageOrder != plain.pageOrder) r.add(Report::degraded, "documentSettings");
     }
 
     // ---- text --------------------------------------------------------------------------------------------------------------

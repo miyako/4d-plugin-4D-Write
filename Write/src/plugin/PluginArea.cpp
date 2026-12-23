@@ -4,6 +4,7 @@
 #include "SdkHost.h"
 #include "core/Strings.h"
 #include "core/Text.h"
+#include "layout/FormPrint.h"
 #include "render/Render.h"
 #include <algorithm>
 #include <chrono>
@@ -19,7 +20,7 @@ namespace wr::plugin {
 namespace {
 
 using Clock = std::chrono::steady_clock;
-constexpr PA_long32 kCurrentFormWindow = 827, kSetWindowTitle = 213;
+constexpr PA_long32 kCurrentFormWindow = 827, kSetWindowTitle = 213, kGetMouse = 468;
 const std::string kWindowObject = "wr_window";    // an area object with this name is an external window's
 
 struct View final : TextInputClient {
@@ -41,7 +42,7 @@ struct View final : TextInputClient {
     Bytes pixels;
     std::string title;                            // that the window has
     std::weak_ptr<View> over;                     // the other area that dragged text is above
-    LayoutPtr printed;                            // the whole document at the width of the object
+    FormPages printed;                            // the whole document at the width of the object
 
     ~View() override { if (input) input->end(); }
     void send(ui::Input e) { editor->handle(e); }
@@ -111,9 +112,10 @@ bool load(View& v, const Bytes& b) {
 }
 void startDocument(View& v) {                                                    // the template Letter_.4wwt beside the structure (SAV-1)
     std::string name;
-    { std::lock_guard g(v.area->mutex); name = v.area->name; }
-    if (!name.empty()) if (std::string path = host().fullPath(name + "_" + extensionOf(Format::nativeTemplate)); host().fileExists(path))
-        if (auto b = host().readFile(path); b && load(v, b.value)) return;
+    bool server;
+    { std::lock_guard g(v.area->mutex); name = v.area->name; server = v.area->options.get(areaProp::loadTemplates) != 0; }
+    if (!name.empty() && name.find_first_of("/\\:") == std::string::npos)
+        if (auto b = host().readTemplate(name + "_" + extensionOf(Format::nativeTemplate), server); b && load(v, b.value)) return;
     std::lock_guard g(v.area->mutex);
     v.area->reset();
     v.area->options.set(areaProp::modified, 0);
@@ -126,7 +128,7 @@ Bytes fieldBytes(View& v) {
     return b;
 }
 void loadRecord(View& v) {
-    v.printed = nullptr;
+    v.printed = {};
     if (!v.field) { computeReferences(host(), v.area); return; }
     if (v.legacy) { std::lock_guard g(v.area->mutex); v.area->readOnly = v.reading; }
     v.legacy = false;
@@ -245,49 +247,39 @@ void update(PA_PluginParameters p, View& v) {
     present(t, v.pixels.data(), w, h, std::size_t(w) * 4);
 }
 // 4D prints a form with a new instance of its areas. The area grows to its whole document (PRN-6), without the pages of that document.
-void preparePrint(View& v, double width) {
-    if (v.printed) return;
+void preparePrint(View& v, double width, double height) {
+    if (v.printed.layout) return;
     Document d;
     { std::lock_guard g(v.area->mutex); d = v.area->document; }
     computeDocument(host(), v.area, d, [&] { std::lock_guard g(v.area->mutex); return mayRun(*v.area); }());
-    auto compose = [&](double height) {
-        for (std::size_t i = 0; i < d.sections.size(); ++i) {
-            Section& s = mutableSection(d, std::int32_t(i));
-            PageSetup q;
-            q.width = std::max(20.0, width);
-            q.height = height;
-            q.top = q.bottom = q.left = q.right = q.headerTop = q.headerBottom = q.footerTop = q.footerBottom = 0;
-            s.page = q;
-            s.columns = 1;
-            s.start = 1;
-            s.writing = Writing::horizontal;
-            for (std::size_t k = 1; k < s.stories.size(); ++k) s.stories[k] = {};
-        }
-        return Layout::of(d, false);
-    };
-    d.pictures.clear();                           // they belong to pages
-    v.printed = compose(14400);
-    const Page& page = v.printed->page(0);
-    double low = 12;
-    for (const LineBox& l : page.lines) low = std::max(low, l.v + l.height);
-    for (const ParagraphBox& b : page.boxes) low = std::max(low, b.v + b.height);
-    for (const CellBox& c : page.cells) low = std::max(low, c.v + c.height);
-    v.printed = compose(std::min(14400.0, std::ceil(low) + 1));
+    v.printed = formPages(d, width, height);
 }
 void paintPrinted(const DrawTarget& t, View& v) {
-    preparePrint(v, t.area.width);
-    const Page& page = v.printed->page(0);
-    DrawTarget part = t;
-    part.area.width = page.width;
-    part.area.height = page.height;
-    if (t.printing && page.height <= t.area.height + 1) if (auto pdf = writePdf({v.printed}, PdfOptions{.first = 0, .last = 0}); pdf && presentPdf(part, pdf.value)) return;
-    int w = 0, h = 0;
-    double k = t.printing ? 300.0 / 72 : backingScale(t);
-    while (page.width * k > 16000 || page.height * k > 16000) k /= 2;
-    auto image = pageImage(*v.printed, 0, k, {}, &w, &h);
-    if (!image) return;
-    part.area.height = std::min(page.height, t.area.height);                      // what does not fit is cut
-    present(part, image.value.data(), w, std::min(h, int(std::ceil(part.area.height * k))), std::size_t(w) * 4);
+    preparePrint(v, t.area.width, t.area.height);
+    const Layout& l = *v.printed.layout;
+    for (const FormPages::Part& x : v.printed.parts) {
+        const double seen = std::min(x.height, t.area.height - x.top);                 // what does not fit is cut
+        if (seen <= 0) break;
+        DrawTarget part = t;
+        part.area = {t.area.x, t.area.y + x.top, l.page(x.page).width, seen};
+        PdfOptions o;
+        o.first = o.last = x.page;
+        o.height = seen;
+        if (t.printing) if (auto pdf = writePdf({v.printed.layout}, o); pdf && presentPdf(part, pdf.value)) continue;
+        const double k = t.printing ? 300.0 / 72 : backingScale(t), band = 2000;       // in bands: a long area is a large picture
+        for (double from = 0; from < seen; from += band) {
+            PageLook look;
+            look.from = from;
+            look.height = std::min(band, seen - from);
+            int w = 0, h = 0;
+            auto image = pageImage(l, x.page, k, look, &w, &h);
+            if (!image) return;
+            DrawTarget piece = part;
+            piece.area.y = part.area.y + from;
+            piece.area.height = look.height;
+            present(piece, image.value.data(), w, h, std::size_t(w) * 4);
+        }
+    }
 }
 bool printEvent(PA_PluginParameters p, const ViewPtr& v, PA_AreaEvent e) {
     switch (e) {
@@ -299,11 +291,13 @@ bool printEvent(PA_PluginParameters p, const ViewPtr& v, PA_AreaEvent e) {
             double h = r.height;
             bool fixed;
             { std::lock_guard g(v->area->mutex); fixed = v->area->options.get(areaProp::fixedPrintSize) != 0; }
-            if (!fixed) { preparePrint(*v, r.width); h = std::max(h, v->printed->page(0).height); }
+            if (!fixed) { preparePrint(*v, r.width, r.height); h = std::max(h, v->printed.height); }
+            if (tracing()) std::fprintf(stderr, "WR print size %g x %g -> %g\n", r.width, r.height, h);
             rawEvent(p)->fMessage = PA_long32(std::ceil(h));
             return true;
         }
         case eAE_PrintBand: case eAE_Update:
+            if (tracing()) { Rect r = rectOf(p); std::fprintf(stderr, "WR print at %g, %g: %g x %g\n", r.x, r.y, r.width, r.height); }
             if (void* c = reinterpret_cast<void*>(rawEvent(p)->fMessage)) paintPrinted({c, rectOf(p), portHeight(p), true}, *v);
             return true;
         default: PA_DontTakeEvent(p); return true;
@@ -649,7 +643,16 @@ void areaEvent(PA_PluginParameters p) {
         case eAE_Drop: dropped(p, v); redraw = true; break;
         case eAE_LoadRecord: if (!v->fullWindow) loadRecord(*v); redraw = true; break;
         case eAE_SaveRecord: if (!v->fullWindow) saveRecord(*v); break;
-        case eAE_EndExecutionCycle: case eAE_Idle: break;
+        case eAE_Idle:                                                           // 4D does not say when the pointer leaves
+            if (!v->buttonDown && !v->editor->tooltip().empty()) {
+                std::vector<Var> where;
+                for (int i = 0; i < 3; ++i) where.push_back(Var::real(0));
+                run4D(kGetMouse, where);
+                Point at{where[0].toNumber() - v->rect.x, where[1].toNumber() - v->rect.y};
+                if (at.x < 0 || at.y < 0 || at.x >= v->rect.width || at.y >= v->rect.height) { ui::Input away{T::mouseMove}; away.at = {-1, -1}; v->send(away); }
+            }
+            break;
+        case eAE_EndExecutionCycle: break;
         default: PA_DontTakeEvent(p); return;
     }
     if (v->buttonDown && event != eAE_MouseDown && !mouseButtonDown() && !rightButtonDown()) {      // 4D does not always send the mouse up

@@ -56,6 +56,9 @@ public:
     virtual bool fileExists(const std::string&) { return false; }
     virtual std::string systemPath(const std::string& path) { return path; }           // a full path as 4D's own commands take it
     virtual std::string fullPath(const std::string& path) { return path; }             // a bare name is in the folder of the structure file
+    // Templates by a bare name (SAV-1): on the server when there is one and it is asked for, otherwise beside the structure file here.
+    virtual Result<Bytes> readTemplate(const std::string& name, bool onServer) { (void)onServer; std::string p = fullPath(name); return fileExists(p) ? readFile(p) : Result<Bytes>{{}, Err::notFound}; }
+    virtual Err writeTemplate(const std::string& name, const Bytes& b, bool onServer) { (void)onServer; return writeFile(fullPath(name), b); }
     virtual std::function<bool(const std::uint8_t*, std::size_t)> openFile(const std::string&) { return {}; }          // to write piece by piece
     virtual Result<std::string> chooseFile(bool save, const std::string& suggestion, Format&) { (void)save; (void)suggestion; return {{}, Err::unavailable}; }
     virtual void setOk(bool) {}
@@ -135,8 +138,8 @@ std::int32_t takePanel(Area&);
 std::string interfaceLanguage(Host&, const Area&);
 
 // Replaces: from the selection, or from the start when all. Returns how many.
-std::int32_t replaceText(Area&, const std::u16string& what, const std::u16string& with, bool wholeWord, bool matchCase, bool all, bool wrap);
-bool findNext(Area&, const std::u16string& what, bool wholeWord, bool matchCase, bool wrap);
+std::int32_t replaceText(Area&, const Search&, bool all);
+bool findNext(Area&, const Search&);
 struct Place { std::int32_t page = 0, column = 0, line = 0, position = 0; };           // from 1; page: its number
 Place placeOf(Area&, std::int32_t position, bool lineEnd = false);
 

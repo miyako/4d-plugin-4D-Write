@@ -113,8 +113,11 @@ Printing was tested to PDF, not on paper.
 
 ## Print a form
 
-When 4D prints a form with an area on it, the area grows to show all of its text. `wr fixed print size` with 1 keeps the size that it has in the form.
+The area is drawn at the size that it has in the form.
 
-- Headers, footers, page breaks and pictures on the page are not printed there. Use `WR PRINT` for the document as it is.
-- Text is always horizontal, and at most 14,400 points long. The rest is cut.
+**`Print form` does not let it grow.** The area tells 4D the height that its text needs, but 4D 21 prints it at its size in the form, and cuts what does not fit. Make the object high enough, or use `WR PRINT`. Whether the area grows with `PRINT RECORD` and `PRINT SELECTION` was not tried. `wr fixed print size` with 1 stops the area from asking for more height.
+
+- Headers, footers and page breaks are not printed there. Use `WR PRINT` for the document as it is.
+- A picture on a page keeps its distance from the text that its page starts with. One that is on every page is printed once, at the top.
+- Vertical text has columns as high as the area. Columns that do not fit in the width go on in another block below, which is seen only when 4D lets the area grow.
 - On Windows, a plug-in area can come out blank. Call `SET PRINT OPTION(Legacy printing layer option; 1)` before printing. This advice comes from 4D; it was not tried with this plug-in.

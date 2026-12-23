@@ -557,3 +557,75 @@ TEST(ui_no_caret_while_converting) {
         CHECK(s.e.composed(0).has_value());       // the candidates still have their place
     }
 }
+TEST(ui_find_regex) {
+    Screen s;
+    s.type("Total 1200 yen, 800 dollars");
+    s.key(Key::home);
+    s.shortcut(u'f');
+    s.put("Find", "(\\d+) (\\w+)");
+    s.put("Replace with", "$2 $1");
+    CHECK(s.press("Regular expression", Role::check));
+    CHECK(s.press("Find Next"));
+    CHECK_EQ(s.range().first, 6); CHECK_EQ(s.range().last, 14);
+    CHECK(s.press("Replace"));
+    CHECK_EQ(s.text(), std::string("Total yen 1200, 800 dollars"));
+    CHECK_EQ(s.range().first, 16);
+    CHECK(s.press("Replace All"));
+    s.snap("find-regex");
+    s.put("Find", "(");
+    CHECK(s.press("Find Next"));
+    s.snap("find-bad");
+    CHECK_EQ(s.text(), std::string("Total yen 1200, dollars 800"));
+}
+TEST(ui_tooltips) {
+    int& delay = ui::tooltipDelay();
+    const int was = std::exchange(delay, 0);
+    Screen s;
+    auto save = s.find("Save", Role::button);
+    if (!save) for (const char* n : {"Bold", "Undo"}) if ((save = s.find(n, Role::button)) || (save = s.find(n, Role::toggle))) break;
+    CHECK(save.has_value());
+    if (save) {
+        s.mouse(Input::Type::mouseMove, {save->rect.x + 5, save->rect.y + 5});
+        CHECK(s.e.tooltipVisible());
+        CHECK(s.e.wantsFrame());
+        s.snap("tooltip");
+        CHECK(s.e.tooltip().rfind(save->name, 0) == 0);
+        s.mouse(Input::Type::mouseMove, {-1, -1});
+        CHECK(!s.e.tooltipVisible());
+        delay = 60000;                            // not yet
+        s.mouse(Input::Type::mouseMove, {save->rect.x + 5, save->rect.y + 5});
+        CHECK(!s.e.tooltipVisible());
+        delay = 0;
+        CHECK(s.e.tooltipVisible());
+        s.key(Key::escape);                       // the keyboard takes it away
+        CHECK(!s.e.tooltipVisible());
+    }
+    delay = was;
+}
+TEST(ui_ruler_page_margins) {
+    for (bool vertical : {false, true}) {
+        Screen s;
+        if (vertical) { std::lock_guard g(s.area->mutex); setDocumentProperty(*s.area, docProp::writing, 1); }
+        s.type("a");
+        auto page = [&] { std::lock_guard g(s.area->mutex); return s.area->section().page; };
+        const Rect t = s.e.textRect();
+        const auto c = s.e.rectOf(0);
+        CHECK(c.has_value());
+        if (!c) continue;
+        auto on = [&](double at) { return vertical ? Point{t.right() + 12, at} : Point{at, t.y - 6}; };
+        const double edge = vertical ? c->y : c->x;                                   // the text starts at the margin
+        s.mouse(Input::Type::mouseMove, on(edge - 10));                                // on the paper beside the indents
+        CHECK_EQ(s.e.cursor(), std::string(vertical ? "resize-ns" : "resize-ew"));
+        CHECK(s.e.tooltip().rfind(vertical ? "Top margin" : "Left margin", 0) == 0);
+        s.click(on(edge - 10));
+        CHECK(std::fabs((vertical ? page().top : page().left) - 72) < 0.01);           // a click changes nothing
+        s.dragTo(on(edge - 10), on(edge - 40), ui::command);
+        double zoom = 1;
+        { std::lock_guard g(s.area->mutex); zoom = s.area->options.get(areaProp::zoom) / 100.0; }
+        const double now = vertical ? page().top : page().left;
+        CHECK(std::fabs(now - (72 - 40 / zoom)) < 1.5);
+        s.snap(vertical ? "margin-vertical" : "margin");
+        s.shortcut(u'z');
+        CHECK(std::fabs((vertical ? page().top : page().left) - 72) < 0.01);           // one step to undo
+    }
+}

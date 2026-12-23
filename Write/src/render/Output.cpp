@@ -19,12 +19,14 @@ namespace wr {
 static sk_sp<SkSurface> surface(const Layout& l, std::int32_t page, double scale, const PageLook& look) {
     if (page < 0 || page >= l.pages()) return nullptr;
     const Page& p = l.page(page);
-    scale = std::min(scale, std::sqrt(1.5e8 / std::max(1.0, p.width * p.height)));
-    int w = std::max(1, int(std::ceil(p.width * scale - 0.01))), h = std::max(1, int(std::ceil(p.height * scale - 0.01)));
+    const double high = look.height > 0 ? look.height : p.height;
+    scale = std::min(scale, std::sqrt(1.5e8 / std::max(1.0, p.width * high)));
+    int w = std::max(1, int(std::ceil(p.width * scale - 0.01))), h = std::max(1, int(std::ceil(high * scale - 0.01)));
     auto s = SkSurfaces::Raster(SkImageInfo::Make(w, h, kBGRA_8888_SkColorType, kPremul_SkAlphaType, SkColorSpace::MakeSRGB()));
     if (!s) return nullptr;
     s->getCanvas()->clear(SK_ColorTRANSPARENT);
     s->getCanvas()->scale(float(scale), float(scale));
+    s->getCanvas()->translate(0, float(-look.from));
     PageLook k = look;
     k.scale = scale;
     paintPage(*s->getCanvas(), l, page, k);
@@ -158,7 +160,7 @@ bool pages(SkDocument& pdf, const Layout& l, const PdfOptions& o, const Tags* ta
     for (std::int32_t i = std::max(0, o.first); i <= std::min(o.last, l.pages() - 1); ++i) {
         if (o.stop && o.stop()) return false;
         const Page& p = l.page(i);
-        SkCanvas* c = pdf.beginPage(float(p.width * o.scale), float(p.height * o.scale));
+        SkCanvas* c = pdf.beginPage(float(p.width * o.scale), float((o.height > 0 ? std::min(o.height, p.height) : p.height) * o.scale));
         if (!c) return false;
         c->scale(float(o.scale), float(o.scale));
         if (o.gray) {

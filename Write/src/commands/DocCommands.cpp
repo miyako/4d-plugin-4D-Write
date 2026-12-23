@@ -193,10 +193,12 @@ Err saveFile(Host& host, const AreaPtr& area, std::string& path, Format f) {
         if (formatOfExtension(path) != Format::unknown) path.resize(path.find_last_of('.'));
         path += extensionOf(f);
     }
-    if (host.fileExists(path)) { auto old = host.readFile(path); if (old && sniff(old.value) == Format::legacy) return undo(Err::fileType); }      // OLD-2
+    bool server = false;                          // a template by its bare name, with wr save template on server
+    if (f == Format::nativeTemplate && path.find_first_of("/\\:") == std::string::npos) { std::lock_guard g(area->mutex); server = area->options.get(areaProp::saveTemplates) != 0; }
+    if (!server && host.fileExists(path)) { auto old = host.readFile(path); if (old && sniff(old.value) == Format::legacy) return undo(Err::fileType); }      // OLD-2
     auto b = exportBytes(host, area, f, references);
     if (!b) return undo(b.error);
-    if (Err e = host.writeFile(path, b.value); e != Err::ok) return undo(e);
+    if (Err e = server ? host.writeTemplate(path, b.value, true) : host.writeFile(path, b.value); e != Err::ok) return undo(e);
     if (f == Format::pdf || f == Format::nativeTemplate) return Err::ok;                 // a copy: the document is still not saved
     std::lock_guard g(area->mutex);
     area->path = path;

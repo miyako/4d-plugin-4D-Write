@@ -100,13 +100,13 @@ void find(Ctx& c) {
     c.result(Arg{std::int32_t(0)});
     Area& a = c.open();
     a.selection.anchor = a.selection.caret = a.range().last;
-    c.result(Arg{std::int32_t(findNext(a, toUtf16(c.s(1)), c.on(2), c.on(3), false))});
+    c.result(Arg{std::int32_t(findNext(a, {toUtf16(c.s(1)), {}, c.on(2), c.on(3), false, false}))});
 }
 void replace(Ctx& c) {
     Area& a = c.open();
     bool all = c.on(5);
     a.selection.anchor = a.selection.caret = a.range().last;
-    c.result(Arg{replaceText(a, toUtf16(c.s(1)), toUtf16(c.s(2)), c.on(3), c.on(4), all, all)});
+    c.result(Arg{replaceText(a, {toUtf16(c.s(1)), toUtf16(c.s(2)), c.on(3), c.on(4), all, false}, all)});
 }
 void nameOfFont(Ctx& c) { c.result(Arg{fontName(c.i(0))}); }
 void numberOfFont(Ctx& c) { c.result(Arg{fontNumber(c.s(0))}); }

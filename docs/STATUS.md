@@ -117,18 +117,17 @@ Build and Test workflow passed the native and 4D tests on one, without windows, 
 
 - **Release**: the workflows are in place and were never run. Windows signing waits for [the policy entry](https://github.com/miyako/4d-windows-signing/pull/148). The Apple secrets of this repository are set, but were not tried.
 - **Original documents** cannot be read. The [migration guide](migration/README.md#old-documents) has the ways around it.
-- Automatic hyphenation, hanging punctuation, regular expressions in Find
-- Templates cannot be saved through area properties 10 and 11
-- No selection handles for touch, no tooltips, and the ruler does not move margins
+- Hyphenation of languages other than English, French, German, Spanish, Italian, Dutch and Portuguese
+- No selection handles for touch
 - Text cannot be dragged to other objects of a form
-- A form prints an area up to 14,400 points high, always as horizontal pages, and without pictures placed on the page
+- `Print form` in 4D 21.3 prints an area at its size in the form, although the area asks for the height of its text: the rest is cut (`PRN-6`). `PRINT RECORD` and `PRINT SELECTION` were not tried
 - PDF pictures are drawn by the system, not by PDFium as `DESIGN.md` says
 - Screen readers get the text only while the area has the keyboard, without its formatting
 
 ### What files lose
 
 - **DOCX**: charts, SmartArt, embedded objects and macros are left out; text boxes and equations become text; endnotes become footnotes
-- **RTF**: titles and descriptions of tables; references become text; SVG becomes PNG
+- **RTF**: hanging punctuation; titles and descriptions of tables; references become text; SVG becomes PNG
 - **HTML**: tab stops, the line grid, the page number format; page pictures move into the text; importing draws all borders of a cell when only one is given
 
 `WR Get import report` lists what an import left out.
@@ -144,6 +143,6 @@ Build and Test workflow passed the native and 4D tests on one, without windows, 
 - Comparison with the plug-in of 2004, or with one of its documents: the manuals were the only source
 - The export methods of the migration guide in 4D 2004, and its way through 4D Write Pro
 - A real printer: prints went to PDF
-- Client/server
+- Client/server. Templates on the server (area properties 10 and 11) are written for it, and were only tried in single user
 - A thread sanitizer
 - The Japanese, French, German and Spanish texts, by a native speaker

@@ -46,7 +46,7 @@ struct Computed {
     std::int32_t color = -1, shadowColor = -1;
     int align = 4, line = 0;                      // align: 0 to 3 as in the model, 4 start, 5 end; line: 0 normal, 1 factor, 2 length, 3 exact, 4 at least
     int emphasis = 0, orientation = 0, tate = 0, outline = 0, white = 0;       // white: 0 normal, 1 pre, 2 nowrap, 3 pre-wrap, 4 pre-line
-    bool bold = false, italic = false, capitals = false, smallCaps = false, shadow = false, kerning = true, ligatures = true, rtl = false, widows = true, hidden = false, sized = false, hyphens = false, strict = false;
+    bool bold = false, italic = false, capitals = false, smallCaps = false, shadow = false, kerning = true, ligatures = true, rtl = false, widows = true, hidden = false, sized = false, hyphens = false, strict = false, hanging = false;
     Writing writing = Writing::horizontal;
     // not inherited in CSS, but what is inside shows them
     int underline = 0, script = 0;
@@ -494,6 +494,7 @@ void Reader::apply(Computed& c, const Computed& parent, const Declaration& d, co
     else if (is("tab-size")) { if (length(v, u, x)) c.tabSize = x; }
     else if (is("hyphens")) c.hyphens = v == "auto";
     else if (is("line-break")) c.strict = v == "strict";
+    else if (is("hanging-punctuation")) c.hanging = v.find("allow-end") != std::string::npos || v.find("force-end") != std::string::npos;
     else if (is("background") || is("background-color")) {
         if (v.find("url(") != std::string::npos || v.find("gradient(") != std::string::npos) r_.add(Report::stripped, "backgroundPicture");
         c.fill = -1;
@@ -1405,7 +1406,7 @@ Loaded Reader::read(const Bytes& bytes) {
             p.set(prop::size, fine(look.size));
             if (!look.family.empty()) p.set(prop::font, look.family);
             d_.settings.defaults = p;
-            d_.settings.hyphenation = look.hyphens; d_.settings.strictKinsoku = look.strict; d_.settings.widow = widows_ = look.widows;
+            d_.settings.hyphenation = look.hyphens; d_.settings.strictKinsoku = look.strict; d_.settings.hanging = look.hanging; d_.settings.widow = widows_ = look.widows;
             if (look.tabSize > 0) d_.settings.defaultTab = fine(look.tabSize);
             if (auto w = words(look.counterReset); w.size() == 2 && w[0] == "page") { double x = 0; if (number(w[1], x) && std::fabs(x) < 1e6) d_.settings.firstPage = std::int32_t(x); }
         }

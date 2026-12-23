@@ -18,7 +18,7 @@ struct LineBox {
     std::uint8_t story = 0;                       // index in Page::stories
     Writing writing = Writing::horizontal;
     bool first = false, last = false;             // of the paragraph
-    bool hyphen = false, wrapped = false;         // wrapped: the paragraph goes on in the next line without a break
+    bool hyphen = false, hang = false, wrapped = false;                               // hang: the last mark is beyond the edge. wrapped: the paragraph goes on in the next line without a break
     bool repeat = false;                          // in a repeated table header
     double u = 0, v = 0, width = 0;               // where text starts, the top, the natural width
     double height = 0, baseline = 0;              // baseline: from v

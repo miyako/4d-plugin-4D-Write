@@ -661,6 +661,7 @@ std::string Writer::write() {
     body.add("tab-size", points(set.defaultTab));
     if (set.strictKinsoku) body.add("line-break", "strict");
     if (set.hyphenation) body.add("hyphens", "auto");
+    if (set.hanging) body.add("hanging-punctuation", "allow-end");
     if (!set.widow) { body.add("widows", "1"); body.add("orphans", "1"); }
     if (set.firstPage != 1) body.add("counter-reset", "page " + std::to_string(set.firstPage));
     Css block;

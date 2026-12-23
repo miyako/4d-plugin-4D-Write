@@ -14,6 +14,9 @@ bool Para::boxed() const {
     return false;
 }
 
+// JIS X 4051: only full stops and commas hang.
+static bool hangs(char16_t c) { return c == 0x3001 || c == 0x3002 || c == 0xFF0C || c == 0xFF0E || c == 0xFF61 || c == 0xFF64; }
+
 Broken breakLine(const Para& a, std::int32_t c0, double room, double fromMargin) {
     const auto& c = a.shaped->clusters;
     const std::int32_t n = std::int32_t(c.size());
@@ -55,6 +58,20 @@ Broken breakLine(const Para& a, std::int32_t c0, double room, double fromMargin)
         }
         bool blank = k.kind == Cluster::space;
         if (!blank && x + w > room + slack && i > c0) {
+            if (a.hang && k.kind == Cluster::text && k.object < 0 && std::size_t(k.from) < a.p->text.size() && hangs(a.p->text[std::size_t(k.from)])) {
+                std::int32_t e = i + 1;           // with the spaces after it
+                while (e < n && c[std::size_t(e)].kind == Cluster::space) ++e;
+                if (e == n || c[std::size_t(e) - 1].breakAfter) { b.c1 = e; b.width = solid; b.hang = true; b.wrapped = e < n; b.done = e == n; return b; }
+            }
+            // A word is divided when that leaves less than a quarter of an inch empty that would be more without.
+            if (a.hyphenate && k.kind == Cluster::text && (good <= c0 || room - at.width > 18)) {
+                double u = x;
+                for (std::int32_t j = i - 1; j >= std::max(good, c0); --j) {
+                    const Cluster& q = c[std::size_t(j)];
+                    if (q.hyphenAfter && u + hyphenWidth(*a.shaped, q.look) <= room + slack) { b.c1 = j + 1; b.width = u + hyphenWidth(*a.shaped, q.look); b.hyphen = b.wrapped = true; return b; }
+                    u -= q.advance;
+                }
+            }
             if (good > c0) { at.c1 = good; at.wrapped = true; return at; }
             b.c1 = i; b.width = solid; b.wrapped = true;                              // a word wider than the line
             if (k.kind == Cluster::tab) b.tabs.pop_back();
@@ -134,13 +151,14 @@ LineBox nextLine(const Para& a, std::int32_t c0, double u0, double u1, bool firs
     const auto& c = a.shaped->clusters;
     l.from = c0 < std::int32_t(c.size()) ? c[std::size_t(c0)].from : a.p->length();
     l.to = b.c1 < std::int32_t(c.size()) ? c[std::size_t(b.c1)].from : a.p->length();
-    l.first = first; l.last = b.done; l.hyphen = b.hyphen; l.wrapped = b.wrapped; l.tabs = std::move(b.tabs); l.width = b.width;
+    l.first = first; l.last = b.done; l.hyphen = b.hyphen; l.hang = b.hang; l.wrapped = b.wrapped; l.tabs = std::move(b.tabs); l.width = b.width;
     std::int32_t align = std::int32_t(a.props.get(prop::align));
     double rest = std::max(0.0, room - b.width);
     l.u = e0 + (align == 1 ? rest / 2 : align == 2 || (align == 3 && rtl && !b.wrapped) ? rest : 0);
     if (align == 3 && b.wrapped && rest > 0) {
         std::int32_t from = l.c0, to = l.c1, spaces = 0, gaps = 0;
         while (to > from && (c[std::size_t(to) - 1].kind == Cluster::space || c[std::size_t(to) - 1].kind == Cluster::hidden)) --to;
+        if (l.hang) --to;                         // the text before it reaches the edge
         for (std::int32_t i = from; i < to; ++i) if (c[std::size_t(i)].kind == Cluster::tab) from = i + 1;
         for (std::int32_t i = from; i + 1 < to; ++i) { const Cluster& k = c[std::size_t(i)]; if (k.kind == Cluster::space) ++spaces; else if (k.ideograph || c[std::size_t(i) + 1].ideograph) ++gaps; }
         if (gaps && spaces) { l.space = float(std::min(rest / (spaces + gaps) * 2, rest / spaces)); l.ideograph = float((rest - double(l.space) * spaces) / gaps); }
@@ -162,7 +180,7 @@ std::vector<Piece> Layout::arrange(const LineBox& l) {
     for (std::int32_t i = l.c0; i < l.c1; ++i) { order.push_back(i); level.push_back(c[std::size_t(i)].level); }
     std::int32_t tail = std::int32_t(order.size());                                  // UAX #9 L1
     while (tail > 0 && (c[std::size_t(l.c0 + tail) - 1].kind != Cluster::text && c[std::size_t(l.c0 + tail) - 1].kind != Cluster::picture)) level[std::size_t(--tail)] = base;
-    const std::int32_t solid = l.c0 + tail;
+    const std::int32_t solid = l.c0 + tail, inside = solid - (l.hang ? 1 : 0);
     for (std::size_t i = 0; i < level.size(); ++i) if (c[std::size_t(l.c0) + i].kind == Cluster::tab) level[i] = base;
     for (std::uint8_t v : level) { high = std::max(high, v); if (v & 1) lowOdd = std::min(lowOdd, v); }
     for (int v = high; v >= lowOdd && v > 0; --v) for (std::size_t i = 0; i < level.size();) {
@@ -185,7 +203,7 @@ std::vector<Piece> Layout::arrange(const LineBox& l) {
         const Cluster& k = c[std::size_t(i)];
         float w = k.advance;
         if (k.kind == Cluster::tab) for (std::size_t t = 0; t < tabAt.size() && t < tabs.size(); ++t) if (tabAt[t] == i) w = tabs[t];
-        if (i >= stretch && i + 1 < solid) { if (k.kind == Cluster::space) w += l.space; else if (k.kind != Cluster::tab && (k.ideograph || c[std::size_t(i) + 1].ideograph)) w += l.ideograph; }
+        if (i >= stretch && i + 1 < inside) { if (k.kind == Cluster::space) w += l.space; else if (k.kind != Cluster::tab && (k.ideograph || c[std::size_t(i) + 1].ideograph)) w += l.ideograph; }
         return w;
     };
     if (l.shaped->rtl) for (std::int32_t i = solid; i < l.c1; ++i) u -= advance(i);   // trailing spaces hang out on the left

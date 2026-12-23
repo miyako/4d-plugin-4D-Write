@@ -1,5 +1,6 @@
 // Finding text, counting and selecting objects, words, and places in lines.
 #include "Area.h"
+#include "Regex.h"
 #include <algorithm>
 
 namespace wr {
@@ -40,6 +41,42 @@ std::optional<Range> search(const Keys& k, const std::u16string& what, bool whol
 
 std::optional<Range> findText(const std::u16string& in, const std::u16string& what, bool wholeWord, bool matchCase, std::int32_t from) {
     return search(keysOf(in, matchCase), foldText(what, matchCase), wholeWord, from);
+}
+
+struct Finder::Kept { std::u16string source, what; std::optional<Regex> regex; std::unique_ptr<Regex::Subject> subject; std::optional<Keys> keys; };
+Finder::Finder(const Search& s) : s_(s), kept_(std::make_shared<Kept>()) {
+    if (s_.regex) { kept_->regex = Regex::compile(s_.text, s_.matchCase, s_.wholeWord); valid_ = kept_->regex.has_value(); }
+    else kept_->what = foldText(s_.text, s_.matchCase);
+}
+void Finder::prepare(const std::u16string& in) {
+    if ((kept_->subject || kept_->keys) && kept_->source == in) return;
+    kept_->source = in;
+    if (s_.regex) kept_->subject = std::make_unique<Regex::Subject>(in, s_.matchCase); else kept_->keys = keysOf(in, s_.matchCase);
+}
+std::optional<Finder::Hit> Finder::next(std::int32_t from, bool allowEmpty) {
+    if (!s_.regex) { auto r = search(*kept_->keys, kept_->what, s_.wholeWord, from); return r ? std::optional(Hit{*r, s_.with}) : std::nullopt; }
+    auto m = kept_->regex->find(*kept_->subject, from, allowEmpty);
+    return m ? std::optional(Hit{m->groups[0], Regex::expand(s_.with, kept_->source, *m)}) : std::nullopt;
+}
+std::optional<Finder::Hit> Finder::find(const std::u16string& in, std::int32_t from, bool allowEmpty) {
+    if (!valid_) return std::nullopt;
+    prepare(in);
+    return next(from, allowEmpty);
+}
+std::vector<Finder::Hit> Finder::all(const std::u16string& in, std::int32_t from) {
+    std::vector<Hit> v;
+    if (!valid_) return v;
+    prepare(in);
+    for (std::int32_t at = from; at <= std::int32_t(in.size());) {
+        auto h = next(at, true);
+        if (!h || (!s_.regex && h->range.empty())) break;
+        const Range r = h->range;
+        at = r.empty() ? r.last + 1 : r.last;
+        // Nothing where the last match ended: x* on "xa" is replaced twice, not three times.
+        if (r.empty() && !v.empty() && !v.back().range.empty() && v.back().range.last == r.last) continue;
+        v.push_back(std::move(*h));
+    }
+    return v;
 }
 
 Range wordsOf(Area& a, bool& space) {

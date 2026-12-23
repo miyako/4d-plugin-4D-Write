@@ -400,6 +400,7 @@
     <trans-unit d4:value="104:L" id="wr_line_grid"><source>wr line grid</source></trans-unit>
     <trans-unit d4:value="106:L" id="wr_page_order"><source>wr page order</source></trans-unit>
     <trans-unit d4:value="107:L" id="wr_hyphenation"><source>wr hyphenation</source></trans-unit>
+    <trans-unit d4:value="108:L" id="wr_hanging_punctuation"><source>wr hanging punctuation</source></trans-unit>
 </group>
 <group restype="x-4DK#" d4:groupName="wr_events">
     <trans-unit d4:value="5:L" id="wr_on_activate"><source>wr on activate</source></trans-unit>

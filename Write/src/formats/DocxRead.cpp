@@ -681,6 +681,8 @@ void Reader::loadStyles(const std::string& name) {
     characters(text_, t.defaults);
     std::string none;
     paragraph(defaults.child("pPrDefault").child("pPr"), t.defaults, &none, &none);
+    const El hang = defaults.child("pPrDefault").child("pPr").child("overflowPunct");
+    d.settings.hanging = !hang || on(hang);       // on unless a document turns it off
     t.defaults.unset(prop::languageTag);
     for (int id : {prop::fontEast, prop::fontComplex}) if (t.defaults.text(id) == t.defaults.text(prop::font)) t.defaults.unset(id);
     {   // what only repeats how it is without

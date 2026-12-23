@@ -62,6 +62,8 @@ public:
     Err writeFile(const std::string&, const Bytes&) override;
     bool fileExists(const std::string&) override;
     std::string systemPath(const std::string&) override;
+    Result<Bytes> readTemplate(const std::string&, bool onServer) override;
+    Err writeTemplate(const std::string&, const Bytes&, bool onServer) override;
     std::string fullPath(const std::string&) override;
     std::function<bool(const std::uint8_t*, std::size_t)> openFile(const std::string&) override;
     Result<std::string> chooseFile(bool save, const std::string& suggestion, Format&) override;

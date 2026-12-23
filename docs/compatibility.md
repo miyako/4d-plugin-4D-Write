@@ -16,8 +16,6 @@ Some property values are accepted and do nothing:
 | Property | |
 |:--|:--|
 | `wr convert dialog` | No dialog is needed any more |
-| `wr hyphenation` | New, but words are not hyphenated yet |
-| `wr save template on server`, `wr load template on server` | Not tested. Saving is not implemented |
 | `firstPage` of the picture commands | Obsolete in 2004, ignored |
 
 <!-- BEGIN compatibility -->

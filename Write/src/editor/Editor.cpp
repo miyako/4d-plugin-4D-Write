@@ -405,6 +405,7 @@ void EditorImpl::paint(SkCanvas& c) {
     if (panel) paintPanel(p);
     if (area->view[docProp::areaFrame]) p.frame({0, 0, width, height}, theme.chromeBorder);
     paintMenus(p);
+    paintTip(p);
 }
 
 // ---- the interface for hosts -------------------------------------------------------------------------------------------------
@@ -439,7 +440,7 @@ bool Editor::render(void* pixels, int w, int h, std::size_t row) {
 bool Editor::wantsFrame() const {
     EditorImpl& i = *impl_;
     std::lock_guard g(i.area->mutex);
-    if (i.dirty || i.seenRedraws != i.area->redraws || i.layout != i.area->currentLayout() || i.seenVersion != i.area->version) return true;
+    if (i.dirty || i.seenRedraws != i.area->redraws || i.layout != i.area->currentLayout() || i.seenVersion != i.area->version || i.tipVisible() != i.tipPainted) return true;
     static thread_local long long last = 0;
     if (!i.focused || i.panel) return false;
     long long now = std::chrono::duration_cast<std::chrono::milliseconds>(EditorImpl::Clock::now() - i.lastBlink).count() / 530;
@@ -462,6 +463,7 @@ bool Editor::composing() const { return !impl_->marked.empty(); }
 bool Editor::vertical() const { EditorImpl& i = *impl_; std::lock_guard g(i.area->mutex); return !(i.panel && i.panel->focus >= 0) && i.writingAtCaret() != Writing::horizontal; }
 std::string Editor::cursor() const { return impl_->cursor.empty() ? "arrow" : impl_->cursor; }
 std::string Editor::tooltip() const { return impl_->tip; }
+bool Editor::tooltipVisible() const { return impl_->tipVisible(); }
 Rect Editor::textRect() const { return impl_->canvas; }
 std::optional<std::int32_t> Editor::positionAt(Point p) const { std::lock_guard g(impl_->area->mutex); auto h = impl_->hitAt(p, false); return h ? std::optional(h->position) : std::nullopt; }
 std::optional<Rect> Editor::rectOf(std::int32_t at) const {

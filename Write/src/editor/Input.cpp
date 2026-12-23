@@ -107,7 +107,7 @@ std::optional<std::int32_t> EditorImpl::columnBorder(Point p, CellRef& where, do
 bool EditorImpl::handle(const Input& e) {
     using T = Input::Type;
     held = e.modifiers;
-    if (e.type != T::mouseMove) dirty = true;
+    if (e.type != T::mouseMove) { dirty = true; tipOff = true; }
     switch (e.type) {
         case T::mouseDown:
             pointer = pressed = e.at;
@@ -291,6 +291,41 @@ void EditorImpl::clickText(const Input& e, const Layout::Hit& hit) {
     if (reference) post([this, select, code, f, info](Host& h) { if (fire(h, area, code, 1, f, info)) return; std::lock_guard g(area->mutex); arrange(); select(); drag = Drag::none; });         // EVT-7
     else { select(); post([this, code, f, info](Host& h) { fire(h, area, code, 0, f, info); }); }
 }
+std::string EditorImpl::hover(const Input& e) {
+    std::int32_t over = 0;
+    std::string tip;
+    for (const Control& c : chrome) if (c.visible && c.rect.contains(e.at)) { over = c.id; tip = c.name; if (std::string s = shortcutText(c.command); !s.empty() && !tip.empty()) tip += "  " + s; }
+    if (panel && panelBox.contains(e.at)) for (const Control& c : panel->controls) if (controlRect(c).contains(e.at)) { over = 100000 + c.id; if (c.text.empty() && (c.role == Control::Role::button || c.role == Control::Role::toggle)) tip = c.name; }
+    if (over != hot) { hot = over; dirty = true; }
+    cursor = "arrow";
+    linkUnder = -1;
+    if (!over && !(panel && panelBox.contains(e.at)) && (ruler.contains(e.at) || sideRuler.contains(e.at))) {
+        RulerPart r = rulerPart(e.at);
+        if (r.kind == Drag::pageStart || r.kind == Drag::pageEnd) cursor = sideRuler.width > 0 ? "resize-ns" : "resize-ew";
+        return rulerTip(r, true);
+    }
+    if (over || (panel && panelBox.contains(e.at)) || outlineView()) return tip;
+    bool text = false;
+    for (int i = 0; i < paneCount; ++i) text = text || panes[std::size_t(i)].rect.contains(e.at);
+    if (!text) return tip;
+    cursor = "ibeam";
+    bool inPage = false;
+    std::int32_t page = 0;
+    if (auto b = selectedBox(pane(), inPage, page)) {
+        auto h = handles(*b);
+        for (std::size_t i = 0; i < 8; ++i) if (h[i].contains(e.at)) { cursor = i == 1 || i == 5 ? "resize-ns" : i == 3 || i == 7 ? "resize-ew" : i == 0 || i == 4 ? "resize-nwse" : "resize-nesw"; return tip; }
+        if (inPage && b->contains(e.at)) { cursor = "move"; return tip; }
+    }
+    CellRef r;
+    double w = 0;
+    if (columnBorder(e.at, r, w)) { cursor = "resize-ew"; return tip; }
+    auto hit = hitAt(e.at, false);
+    if (!hit || !hit->onText) return tip;
+    Flat f(area->document, hit->story);
+    const Entry& p = f.entries()[f.indexAt(hit->position)];
+    if (p.paragraph->length() && p.paragraph->runAt(std::min(hit->position - p.start + 1, p.paragraph->length())).link) { cursor = "hand"; linkUnder = hit->position; tip = p.paragraph->runAt(std::min(hit->position - p.start + 1, p.paragraph->length())).link->target; }
+    return tip;
+}
 void EditorImpl::move(const Input& e) {
     bool moved = !(pointer == e.at);
     pointer = e.at;
@@ -302,36 +337,7 @@ void EditorImpl::move(const Input& e) {
         post([this, f](Host& h) { if (fire(h, area, event::drag, 0, f, eventInfo("drag", "text", area->selection.caret, f))) { std::lock_guard g(area->mutex); drag = Drag::none; dropAt.reset(); } });
     }
     switch (drag) {
-        case Drag::none: {
-            std::int32_t over = 0;
-            tip.clear();
-            for (const Control& c : chrome) if (c.visible && c.rect.contains(e.at)) { over = c.id; tip = c.name; if (std::string s = shortcutText(c.command); !s.empty() && !tip.empty()) tip += "  " + s; }
-            if (panel && panelBox.contains(e.at)) for (const Control& c : panel->controls) if (controlRect(c).contains(e.at)) over = 100000 + c.id;
-            if (over != hot) { hot = over; dirty = true; }
-            cursor = "arrow";
-            linkUnder = -1;
-            if (over || (panel && panelBox.contains(e.at)) || outlineView()) return;
-            bool text = false;
-            for (int i = 0; i < paneCount; ++i) text = text || panes[std::size_t(i)].rect.contains(e.at);
-            if (!text) return;
-            cursor = "ibeam";
-            bool inPage = false;
-            std::int32_t page = 0;
-            if (auto b = selectedBox(pane(), inPage, page)) {
-                auto h = handles(*b);
-                for (std::size_t i = 0; i < 8; ++i) if (h[i].contains(e.at)) { cursor = i == 1 || i == 5 ? "resize-ns" : i == 3 || i == 7 ? "resize-ew" : i == 0 || i == 4 ? "resize-nwse" : "resize-nesw"; return; }
-                if (inPage && b->contains(e.at)) { cursor = "move"; return; }
-            }
-            CellRef r;
-            double w = 0;
-            if (columnBorder(e.at, r, w)) { cursor = "resize-ew"; return; }
-            auto hit = hitAt(e.at, false);
-            if (!hit || !hit->onText) return;
-            Flat f(area->document, hit->story);
-            const Entry& p = f.entries()[f.indexAt(hit->position)];
-            if (p.paragraph->length() && p.paragraph->runAt(std::min(hit->position - p.start + 1, p.paragraph->length())).link) { cursor = "hand"; linkUnder = hit->position; tip = p.paragraph->runAt(std::min(hit->position - p.start + 1, p.paragraph->length())).link->target; }
-            return;
-        }
+        case Drag::none: setTip(hover(e)); return;
         case Drag::select: case Drag::words: case Drag::lines: case Drag::paragraphs: {
             const Pane& p = pane();                                              // scrolls at the edge
             if (e.at.y < p.rect.y) pane().y -= std::min(30.0, p.rect.y - e.at.y); else if (e.at.y > p.rect.bottom()) pane().y += std::min(30.0, e.at.y - p.rect.bottom());
@@ -391,7 +397,13 @@ void EditorImpl::move(const Input& e) {
             return;
         }
         case Drag::column: cursor = "resize-ew"; dirty = true; return;
-        case Drag::tab: case Drag::leftMargin: case Drag::indent: case Drag::rightMargin: rulerMove(e); return;
+        case Drag::tab: case Drag::leftMargin: case Drag::indent: case Drag::rightMargin: case Drag::pageStart: case Drag::pageEnd:
+            rulerMove(e);
+            tip = rulerTip({drag, dragIndex, 0}, true);                          // the value while it changes, at once
+            tipOff = false; tipPainted = false;
+            tipSince = Clock::now() - std::chrono::milliseconds(tooltipDelay());
+            dirty = true;
+            return;
         case Drag::splitX: splitX = std::clamp((e.at.x - canvas.x) / canvas.width, 0.0, 1.0); dirty = true; return;
         case Drag::splitY: splitY = std::clamp((e.at.y - canvas.y) / canvas.height, 0.0, 1.0); dirty = true; return;
         case Drag::vThumb: { Pane& p = pane(); double full = extent.height * zoom + 32; p.y = dragValue + (e.at.y - pressed.y) * full / std::max(1.0, p.rect.height); clampScroll(); dirty = true; return; }
@@ -485,7 +497,7 @@ void EditorImpl::up(const Input& e) {
             return;
         }
         case Drag::picture: case Drag::sizePicture: case Drag::sizeObject: area->endTyping(); return;
-        case Drag::tab: case Drag::leftMargin: case Drag::indent: case Drag::rightMargin: { Input end = e; end.type = Input::Type::mouseUp; drag = was; rulerMove(end); drag = Drag::none; return; }
+        case Drag::tab: case Drag::leftMargin: case Drag::indent: case Drag::rightMargin: case Drag::pageStart: case Drag::pageEnd: { Input end = e; end.type = Input::Type::mouseUp; drag = was; rulerMove(end); drag = Drag::none; return; }
         case Drag::field: case Drag::list: { Input end = e; drag = was; panelPointer(end); drag = Drag::none; return; }
         case Drag::splitX: if (splitX < 0.06 || splitX > 0.94) splitX = 0; area->view[docProp::vSplitter] = splitX > 0; return;
         case Drag::splitY: if (splitY < 0.06 || splitY > 0.94) splitY = 0; area->view[docProp::hSplitter] = splitY > 0; return;

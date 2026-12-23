@@ -229,6 +229,17 @@ Also new: `gui_window`, the question to save when a `cs.Write.Window` closes (it
 - A document from 4D Write Pro (`.docx` saved by it), and one with tracked changes, a table across pages and footnotes.
 - A clean Windows computer without Visual Studio: text must lay out, which proves the ICU data is found.
 
+### Added on macOS on 24 December 2026, not tried on Windows
+
+`tools/run_gui_tests.py` has three new tests: `gui_tooltip`, `gui_template`, `gui_print_vertical`.
+
+- **Tooltips** are drawn by the editor. `eAE_Idle` asks 4D for the pointer, to take the tooltip away when it left the area.
+  `gui_pointer` moves the pointer through PowerShell, in 4D's screen coordinates: at 200% these may need scaling.
+- **Printing a form** draws one picture for each 2,000 points on Windows. Look for a seam between them, and at vertical text.
+- **Hyphenation**: `resources/hyphenation` is compiled in. German is the largest, 270 KB in short strings.
+- **Templates**: `gui_template` writes `writeArea_.4wwt` beside the structure file and removes it.
+- **Client/server**: templates go through `PA_SendDocumentToServer`. Nobody tried that yet, on either system.
+
 ## 5. Facts learned on macOS
 
 - The area type is `4D Write`, with a space and a digit first. 4D 21.3 accepts it.

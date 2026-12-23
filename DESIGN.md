@@ -66,7 +66,7 @@ Each of these replaces something in the source proposals that would have broken 
 | D-16 | 4D data inside DOCX goes in a standard custom XML part under `/customXml/`, so that Word can keep it when it saves. |
 | D-17 | Minimum systems follow what 4D 21 supports: Windows 11 and macOS 14. See 3.3. |
 | D-18 | `WR SAVE DOCUMENT` must refuse to overwrite a legacy binary file with a new-format one. It returns error 1116. The old file may be the only copy. |
-| D-19 | Hyphenation uses the `hyphen` library. Hunspell checks spelling only. |
+| D-19 | Hyphenation uses Liang’s method in our own code, with the patterns of the tex-hyphen project. Decided on 24 December 2026 instead of the `hyphen` library: it is one short function, and each pattern file has a licence that we could check. |
 
 ### 2.3 Decisions from the 2004 manuals
 
@@ -610,7 +610,7 @@ Use `WR SET ATTRIBUTE` for values that are not numbers. Names in v1: `language` 
 | `LAY-3` | Adding text at the end of a document must take the same time however long the document is. |
 | `LAY-4` | Line breaking follows Unicode UAX #14 and bidirectional text follows UAX #9. Greedy line filling is enough for v1. |
 | `LAY-5` | Justification widens spaces. For Chinese, Japanese and Korean text it may also widen gaps between characters. |
-| `LAY-6` | Soft hyphens always work. Automatic hyphenation is off unless document property 107 is 1. |
+| `LAY-6` | Soft hyphens always work. Automatic hyphenation is off unless document property 107 is 1. It has patterns for English, French, German, Spanish, Italian, Dutch and Portuguese; other languages are not divided. With document property 108, a comma or full stop of Japanese or Chinese text may stand outside the end of a full line. |
 | `LAY-7` | Tabs support left, centre, right, decimal and vertical separator, with any Unicode leader character. Decimal tabs use the locale’s separator. |
 | `LAY-8` | Caret movement is logical, with visual affinity where text direction changes. |
 
@@ -755,7 +755,7 @@ Content decides the format, not the extension. Check the ZIP contents, RTF heade
 
 ### 11.4 Templates, autosave and recovery
 
-- `SAV-1` A template named after the area loads into each new form area of that name. Area properties 10 and 11 still choose client or server.
+- `SAV-1` A template named after the area loads into each new form area of that name. Area properties 10 and 11 still choose client or server. With property 10, Save as Template keeps the document as the template of its area without asking for a file.
 - `SAV-2` Area property 107 sets the autosave interval in seconds. 0 turns it off, and that is the default.
 - `SAV-3` Recovery files go to a separate folder and never replace the user’s file. Keep the last good one if a write fails.
 - `SAV-4` After a crash, a form area with the same document offers to recover it.
@@ -986,7 +986,7 @@ Ship English, Japanese, French, German and Spanish. Follow the 4D database langu
 ### 14.8 Find, replace and spelling
 
 - `FND-1` Search by text, character format, paragraph format, border and stylesheet, in any combination, as before.
-- `FND-2` Add regular expressions, search across all stories and replace with formatting. Use a regular expression engine with guaranteed linear time, such as RE2.
+- `FND-2` Add regular expressions, search across all stories and replace with formatting. Use a regular expression engine with guaranteed linear time. It is our own (`commands/Regex.cpp`), because it has to know references, pictures and soft hyphens. It has no backreferences and no look-around.
 - `FND-3` Never match ruby text or reference definitions. Match cached reference values only while values are shown.
 - `SPL-1` Check spelling by each run’s language. Use the system checker on macOS and Hunspell elsewhere.
 - `SPL-2` Offer suggestions, ignore once, ignore all and a user dictionary per database.
@@ -1080,7 +1080,7 @@ A document holding expressions or method links is code. The rule below protects 
 - `PRN-3` Printing must use 4D’s current printer and honour file and PDF destinations.
 - `PRN-4` `WR Print settings to BLOB` writes versioned JSON: paper, orientation, scale, copies, collate, page range, colour, duplex, margins and driver hints. An unknown printer falls back to the default one with a warning.
 - `PRN-5` A print settings blob from the original plug-in returns error 1074, the documented code for an invalid blob. It holds driver data from systems that no longer exist.
-- `PRN-6` When 4D prints a form, the area grows to show its whole document, like a variable-frame text field. Area property 4 keeps it at a fixed size instead. Page setup, headers, footers and breaks from the document do not apply there.
+- `PRN-6` When 4D prints a form, the area grows to show its whole document, like a variable-frame text field. Area property 4 keeps it at a fixed size instead. Page setup, headers, footers and breaks from the document do not apply there. Vertical text keeps the height of the area and goes on in blocks of that height below. A picture on the page keeps its distance from the text that its page starts with.
 
 * `PRN-7` `WR PRINT (area; mode; nbCopies)` prints values (0) or references (1) with no dialog.
 * `PRN-8` `WR PRINT MERGE (area; table; display)` shows the print settings dialog only when `display` is 1.
@@ -1231,13 +1231,12 @@ Follow the build and release pipeline already used by 4D Chart and 4D Draw where
 | resvg or Skia SVG | SVG pictures | Choose in WP-0 |
 | libpng, libjpeg-turbo, libwebp | Picture decoding |  |
 | Hunspell | Spelling | Use it under its MPL option |
-| hyphen | Hyphenation patterns | Use it under its MPL option |
-| RE2 | Regular expression search |  |
+| tex-hyphen patterns | Hyphenation | Data only, eight languages: MIT, BSD-3-Clause and FSFAP. Converted by `tools/gen_hyphenation.py` |
 | AccessKit | Accessibility for the chrome | Evaluate in WP-0 |
 
 - `LIC-1` Our code is released under the MIT licence.
 - `LIC-2` No GPL code may be linked into the plug-in.
-- `LIC-3` Dictionaries have their own licences, and some are GPL. Review each one, and ship them as separate data files.
+- `LIC-3` Dictionaries have their own licences, and some are GPL. Review each one. GPL ones may only be shipped as separate data files. The hyphenation patterns are not GPL, so they are inside the plug-in.
 - `LIC-4` CI must fail if a linked library is missing from `THIRD-PARTY-NOTICES`.
 
 ## 21. Testing and performance
@@ -1512,6 +1511,7 @@ The manual lists 21 language codes for property 23, and Japanese is not among th
 | 105 | Not used. See view mode 2. |
 | 106 Page order | 0 left to right, 1 right to left. Follows writing mode unless set. |
 | 107 Hyphenation | 0 off, 1 on |
+| 108 Hanging punctuation | 0 off, 1 on |
 
 ### B.3 Text properties
 

@@ -17,7 +17,7 @@ ENGINE = ("core", "typography", "layout", "render", "formats", "commands")
 LAYERS = {"core": CORE, "typography": ("core", "typography"), "layout": ("core", "typography", "layout", "formats"),
           "render": ("core", "typography", "layout", "render", "formats"), "formats": ("core", "typography", "layout", "render", "formats"),
           "commands": ENGINE, "editor": (*ENGINE, "editor"), "cli": (*ENGINE, "editor", "cli"), "plugin": (*ENGINE, "editor", "plugin")}
-GENERATED = {"Version.h", "StringsData.inc"}            # written by CMake
+GENERATED = {"Version.h", "StringsData.inc", "HyphenData.inc"}            # written by CMake
 SHARED = {"../cli/Files.h", "cli/Files.h"}                            # file access without 4D or Skia, also used by the plugin
 problems = []
 

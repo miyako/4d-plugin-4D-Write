@@ -341,6 +341,28 @@ std::string SdkHost::fullPath(const std::string& p) {                           
 Result<Bytes> SdkHost::readFile(const std::string& p) { return cli::readFile(fullPath(p)); }
 Err SdkHost::writeFile(const std::string& p, const Bytes& b) { return cli::writeFile(fullPath(p), b); }
 bool SdkHost::fileExists(const std::string& p) { std::error_code e; return std::filesystem::exists(cli::pathOf(fullPath(p)), e); }
+// 4D Server keeps the documents of a plug-in beside its structure file, and gives them to its clients.
+Result<Bytes> SdkHost::readTemplate(const std::string& name, bool onServer) {
+    if (!onServer || !PA_Is4DClient()) return Host::readTemplate(name, onServer);
+    std::u16string n = toUtf16(name);
+    if (n.size() > 255) return {{}, Err::notFound};
+    PA_long32 size = PA_ReceiveDocumentFromServer(unichars(n), nullptr);
+    if (failed() || size <= 0) return {{}, Err::notFound};
+    Bytes b;
+    b.resize(std::size_t(size));
+    if (PA_ReceiveDocumentFromServer(unichars(n), b.data()) != size || failed()) return {{}, Err::notFound};
+    return {std::move(b), Err::ok};
+}
+Err SdkHost::writeTemplate(const std::string& name, const Bytes& b, bool onServer) {
+    if (!onServer || !PA_Is4DClient()) return Host::writeTemplate(name, b, onServer);
+    std::u16string n = toUtf16(name);
+    if (n.size() > 255 || b.empty()) return Err::notSaved;
+    Bytes copy = b;
+    PA_SendDocumentToServer(unichars(n), copy.data(), PA_long32(copy.size()), 0, 0);
+    if (failed()) return Err::notSaved;
+    auto now = readTemplate(name, true);          // 4D does not say whether the server could write it
+    return now && now.value == b ? Err::ok : Err::notSaved;
+}
 std::function<bool(const std::uint8_t*, std::size_t)> SdkHost::openFile(const std::string& p) {
     auto f = std::make_shared<std::ofstream>(cli::pathOf(fullPath(p)), std::ios::binary | std::ios::trunc);
     if (!*f) return {};

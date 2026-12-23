@@ -382,6 +382,7 @@ The constants as 4D shows them in its explorer, by theme.
 | `wr line grid` | 104 |
 | `wr page order` | 106 |
 | `wr hyphenation` | 107 |
+| `wr hanging punctuation` | 108 |
 
 ## WR Events
 

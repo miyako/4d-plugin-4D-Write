@@ -12,6 +12,32 @@ Case of
 				EXECUTE METHOD("gui_vertical_step")
 			: (Form.mode="window")
 				EXECUTE METHOD("gui_window_step")
+			: (Form.mode="template")
+				Case of 
+					: (Form.step=2) & (Form.round=1)
+						WR INSERT TEXT(writeArea; "From the template")
+						WR EXECUTE COMMAND(writeArea; wr cmd save as template)
+						Form.error:=WR Error number(writeArea)
+						WR SET AREA PROPERTY(writeArea; wr confirm dialog; 0)
+					: (Form.step=2)
+						Form.text:=WR Get text(writeArea; 0; 100)
+						Form.other:=WR Get text(second; 0; 100)
+					: (Form.step=4)
+						CANCEL
+				End case 
+			: (Form.mode="tooltip")
+				Case of 
+					: (Form.step=2)
+						OBJECT GET COORDINATES(*; "writeArea"; $l; $t; $r; $b)
+						Form.at:=[$l+73; $t+42]
+						gui_pointer($l+73; $t+42)
+					: (Form.step=8)
+						gui_shot("gui_tooltip_on")
+						gui_pointer(5; 2)
+					: (Form.step=11)
+						gui_shot("gui_tooltip_off")
+						CANCEL
+				End case 
 			: (Form.mode="system")  // the plug-in types
 				If (Form.step>=4) & (Form.step<=10)
 					gui_shot("gui_ime_system_"+String(Form.step))

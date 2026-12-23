@@ -155,9 +155,9 @@ Props lookOf(Area& a, const Entry& e, std::int32_t in) {
     for (int id : {prop::font, prop::style}) q.set(id, all.text(id));
     return q;
 }
-std::optional<Range> findLook(Area& a, const std::u16string& what, const Props& want, bool whole, bool matchCase, std::int32_t from) {
+std::optional<Finder::Hit> findLook(Area& a, Finder& finder, const Search& s, const Props& want, std::int32_t from) {
     const Flat& f = a.flat();
-    if (what.empty()) {                           // text in that look alone, one paragraph at a time
+    if (s.text.empty()) {                         // text in that look alone, one paragraph at a time
         for (std::size_t i = f.indexAt(from); i < f.entries().size(); ++i) {
             const Entry& e = f.entries()[i];
             std::int32_t start = 0, first = -1;
@@ -165,20 +165,21 @@ std::optional<Range> findLook(Area& a, const std::u16string& what, const Props& 
                 std::int32_t end = start + r.length;
                 bool ok = r.length > 0 && e.start + end > from && looksLike(lookOf(a, e, end), want);
                 if (ok && first < 0) first = std::max(e.start + start, from);
-                if (!ok && first >= 0) return Range{first, e.start + start};
+                if (!ok && first >= 0) return Finder::Hit{{first, e.start + start}, {}};
                 start = end;
             }
-            if (first >= 0) return Range{first, e.start + start};
+            if (first >= 0) return Finder::Hit{{first, e.start + start}, {}};
         }
         return {};
     }
     std::u16string text = f.text({0, f.length()}, true);
     for (std::int32_t at = from;;) {
-        auto r = findText(text, what, whole, matchCase, at);
-        if (!r || r->empty()) return {};
+        auto h = finder.find(text, at);
+        if (!h || h->range.empty()) return {};
+        const Range* r = &h->range;
         bool ok = true;
         for (std::int32_t k = r->first; k < r->last && ok; ++k) { const Entry& e = f.entries()[f.indexAt(k)]; if (k - e.start < e.paragraph->length()) ok = looksLike(lookOf(a, e, k - e.start + 1), want); }
-        if (ok) return r;
+        if (ok) return h;
         at = r->last;
     }
 }
@@ -229,7 +230,9 @@ void EditorImpl::openPanel(std::int32_t c) {
             f.flag("prefs.opposite", f.d(docProp::opposite), f.sd(docProp::opposite));
             f.flag("prefs.rightFirst", f.d(docProp::rightFirst), f.sd(docProp::rightFirst));
             f.flag("prefs.widow", f.d(docProp::widow), f.sd(docProp::widow));
+            f.flag("prefs.hyphenation", f.d(docProp::hyphenation), f.sd(docProp::hyphenation));
             f.flag("prefs.kinsoku", f.d(docProp::strictKinsoku), f.sd(docProp::strictKinsoku));
+            f.flag("prefs.hanging", f.d(docProp::hanging), f.sd(docProp::hanging));
             f.length("prefs.grid", f.d(docProp::lineGrid), f.sd(docProp::lineGrid));
             f.paint("prefs.link", f.d(docProp::linkColor), f.sd(docProp::linkColor));
             f.paint("prefs.visited", f.d(docProp::visitedColor), f.sd(docProp::visitedColor));
@@ -318,6 +321,7 @@ void EditorImpl::openPanel(std::int32_t c) {
             f.check(22, "find.word", a.search.wholeWord);
             f.check(23, "find.case", a.search.matchCase);
             f.check(24, "find.wrap", a.search.wrap);
+            f.check(27, "find.regex", a.search.regex);
             f.check(25, "find.look", 0);
             f.check(26, "find.withLook", 0);
             f.y += 4;
@@ -333,28 +337,38 @@ void EditorImpl::openPanel(std::int32_t c) {
                 if (b == 26) { *give = panel->on(26) ? std::optional(x.look()) : std::nullopt; if (panel->on(26)) panel->message = say("find.lookTaken"); }
                 dirty = true;
                 if (b != panelOk && b != 31 && b != 32) return;
-                x.search = {toUtf16(panel->text(20)), toUtf16(panel->text(21)), panel->on(22), panel->on(23), panel->on(24)};
+                x.search = {toUtf16(panel->text(20)), toUtf16(panel->text(21)), panel->on(22), panel->on(23), panel->on(24), panel->on(27)};
                 bool byLook = panel->on(25);
                 if (x.search.text.empty() && !byLook) return;
-                auto next = [&](std::int32_t from) { return byLook ? findLook(x, x.search.text, *want, x.search.wholeWord, x.search.matchCase, from) : findText(x.flat().text({0, x.length()}, true), x.search.text, x.search.wholeWord, x.search.matchCase, from); };
-                auto put = [&](Range r) {         // in the look of the text there, or in the one that was asked for
+                Finder finder(x.search);
+                if (!x.search.text.empty() && !finder.valid()) { panel->message = say("find.badPattern"); h.beep(); return; }
+                auto next = [&](std::int32_t from) { return byLook ? findLook(x, finder, x.search, *want, from) : finder.find(x.flat().text({0, x.length()}, true), from); };
+                auto put = [&](const Finder::Hit& hit) { const Range r = hit.range;        // in the look of the text there, or in the one that was asked for
                     x.select(r.first, r.last);
                     if (*give) { if (x.search.text.empty()) { formatCharacters(x.document, x.selection.story, r, [&](Run& run) { run.props = (*give)->props; }); ++x.version; return r.last; } x.typing = **give; }
                     if (x.search.text.empty()) return r.last;
-                    x.insertText(x.search.with);
-                    return r.first + std::int32_t(x.search.with.size());
+                    x.insertText(hit.with);
+                    return x.selection.caret;
                 };
-                auto go = [&](std::int32_t from) { auto r = next(from); if (!r && x.search.wrap && from > 0) r = next(0); if (r) { x.select(r->first, r->last); ++x.scrolls; panel->message.clear(); } else { panel->message = say("find.none"); h.beep(); } };
+                auto go = [&](std::int32_t from) { auto r = next(from); if (!r && x.search.wrap && from > 0) r = next(0); if (r) { x.select(r->range.first, r->range.last); ++x.scrolls; panel->message.clear(); } else { panel->message = say("find.none"); h.beep(); } };
                 Range now = x.range();
                 if (b == panelOk) go(now.empty() ? now.first : now.last);
                 if (x.locked()) return;
                 if (b == 31) {
                     auto here = next(now.first);
-                    if (here && !now.empty() && here->first == now.first && here->last == now.last) { std::int32_t to = now.last; x.change("undo.replace", [&] { to = put(now); x.afterEdit(to); }); go(to); } else go(now.first);
+                    if (here && !now.empty() && here->range.first == now.first && here->range.last == now.last) { std::int32_t to = now.last; x.change("undo.replace", [&] { to = put(*here); x.afterEdit(to); }); go(to); } else go(now.first);
                 }
                 if (b == 32) {
                     std::int32_t n = 0;
-                    x.change("undo.replace", [&] { for (std::int32_t at = 0; n < 1000000; ++n) { auto r = next(at); if (!r || r->empty()) break; at = put(*r); } x.afterEdit(std::min(x.selection.caret, x.length())); });
+                    x.change("undo.replace", [&] { 
+                        std::vector<Finder::Hit> all;
+                        if (byLook) for (std::int32_t at = 0; at <= x.length();) { auto r = next(at); if (!r || r->range.empty()) break; at = r->range.last; all.push_back(std::move(*r)); }
+                        else all = finder.all(x.flat().text({0, x.length()}, true));
+                        const std::int32_t before = x.length();
+                        for (std::size_t i = all.size(); i-- > 0;) put(all[i]);          // from the end: positions stay
+                        n = std::int32_t(all.size());
+                        x.afterEdit(all.empty() ? std::min(x.selection.caret, x.length()) : std::clamp(all.back().range.last + x.length() - before, 0, x.length()));
+                    });
                     panel->message = std::to_string(n) + " " + say("find.replaced");
                 }
             };
@@ -735,7 +749,7 @@ void EditorImpl::openPanel(std::int32_t c) {
                     if (b != 0 && at->last <= area->length()) word = toUtf8(area->flat().text(*at));
                     if ((b == panelOk || b == 31) && !at->empty() && !area->locked()) {
                         if (b == panelOk) { area->select(at->first, at->last); area->change("undo.replace", [&] { area->insertText(toUtf16(with)); }); from = at->first + std::int32_t(toUtf16(with).size()); }
-                        else { std::int32_t keep = at->first; area->select(0, 0); replaceText(*area, toUtf16(word), toUtf16(with), true, true, true, true); from = keep; }
+                        else { std::int32_t keep = at->first; area->select(0, 0); replaceText(*area, {toUtf16(word), toUtf16(with), true, true, true, false}, true); from = keep; }
                     }
                 }
                 if (b == 33) ignoredWords.insert(word);

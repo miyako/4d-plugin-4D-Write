@@ -174,7 +174,18 @@ Err runCommand(Host& host, const AreaPtr& area, std::int32_t c, std::int32_t* pa
     auto text = [&](const char* label, std::u16string s) { std::lock_guard g(area->mutex); area->change(label, [&] { area->insertText(s); }); return Err::ok; };
     auto choose = [&](Format f) {
         std::string name;
-        { std::lock_guard g(area->mutex); name = !area->path.empty() ? area->path : area->name; }
+        bool own = false;                         // the template that new areas of this name start with
+        {
+            std::lock_guard g(area->mutex);
+            own = f == Format::nativeTemplate && !area->name.empty();
+            name = own ? area->name + "_" : !area->path.empty() ? area->path : area->name;
+            own = own && area->options.get(areaProp::saveTemplates) && name.find_first_of("/\\:") == std::string::npos;
+        }
+        if (own) {                                // it has one place: there is nothing to choose (area property 10)
+            const std::string l = host.language();
+            if (host.readTemplate(name + extensionOf(f), true) && !host.confirm(std::string(tr(l, "template.replace")) + "\n" + name + extensionOf(f), tr(l, "template.replaceIt"), tr(l, "cancel"))) return Err::cancelled;
+            return saveFile(host, area, name, f);
+        }
         auto slash = name.find_last_of("/\\:");
         if (slash != std::string::npos) name = name.substr(slash + 1);
         if (formatOfExtension(name) != Format::unknown) name.resize(name.find_last_of('.'));
@@ -239,15 +250,15 @@ Err runCommand(Host& host, const AreaPtr& area, std::int32_t c, std::int32_t* pa
         case 2: a.redo(); return Err::ok;
         case 6: a.change("undo.delete", [&] { if (std::int32_t n = a.selectedPicture()) { a.document.pictures.erase(a.document.pictures.begin() + (n - 1)); a.selection.picture.clear(); } else a.removeSelection(); }); return Err::ok;
         case 7: a.select(0, a.length()); return Err::ok;
-        case 209: if (!findNext(a, a.search.text, a.search.wholeWord, a.search.matchCase, a.search.wrap)) host.beep(); else ++a.scrolls; return Err::ok;
+        case 209: if (!findNext(a, a.search)) host.beep(); else ++a.scrolls; return Err::ok;
         case 211: {
             // Replaces the match that is selected, then goes to the next one.
-            std::u16string now = a.flat().text(a.range(), true);
-            if (!now.empty() && foldText(now, a.search.matchCase) == foldText(a.search.text, a.search.matchCase)) { a.change("undo.replace", [&] { a.insertText(a.search.with); }); }
-            if (!findNext(a, a.search.text, a.search.wholeWord, a.search.matchCase, a.search.wrap)) host.beep(); else ++a.scrolls;
+            const Range now = a.range();
+            if (auto h = now.empty() ? std::nullopt : Finder(a.search).find(a.flat().text({0, a.length()}, true), now.first); h && h->range.first == now.first && h->range.last == now.last) a.change("undo.replace", [&] { a.insertText(h->with); });
+            if (!findNext(a, a.search)) host.beep(); else ++a.scrolls;
             return Err::ok;
         }
-        case 212: replaceText(a, a.search.text, a.search.with, a.search.wholeWord, a.search.matchCase, true, true); return Err::ok;
+        case 212: replaceText(a, a.search, true); return Err::ok;
         case 221: changeCase(a, Case::lower); return Err::ok;
         case 222: changeCase(a, Case::upper); return Err::ok;
         case 223: changeCase(a, Case::title); return Err::ok;

@@ -220,6 +220,7 @@ Property documentProperty(Area& a, int id) {
         case lineGrid: return length(x.grid);
         case pageOrder: return plain(s.pageOrder >= 0 ? s.pageOrder : x.writing == Writing::verticalRl);
         case hyphenation: return plain(s.hyphenation);
+        case hanging: return plain(s.hanging);
         default: if (id >= 0 && id < docProp::count) return plain(a.view[std::size_t(id)]); return {Err::docProperty};
     }
 }
@@ -288,6 +289,7 @@ Err setDocumentProperty(Area& a, int id, double v) {
         case lineGrid: return onSection([&](Section& s) { s.grid = points; }, points >= 0 && points <= 1000);
         case pageOrder: return flag([&](bool on) { a.document.settings.pageOrder = on; });
         case hyphenation: return flag([&](bool on) { a.document.settings.hyphenation = on; });
+        case hanging: return flag([&](bool on) { a.document.settings.hanging = on; });
         default:
             if (id < 0 || id >= docProp::count) return Err::docProperty;
             if (!whole(v, 0, 1)) return Err::docValue;

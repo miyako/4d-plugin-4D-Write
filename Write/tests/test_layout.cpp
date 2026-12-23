@@ -1,5 +1,6 @@
 #include "test.h"
 #include "core/Text.h"
+#include "layout/FormPrint.h"
 #include "render/Render.h"
 #include <chrono>
 #include <cstdlib>
@@ -219,4 +220,162 @@ TEST(japanese_font_names) {
 #else
     CHECK(substituteFor("ヒラギノ角ゴ ProN W3") != substituteFor("Unknown Sans"));
 #endif
+}
+TEST(layout_hanging_punctuation) {
+    for (Writing w : {Writing::horizontal, Writing::verticalRl}) for (double align : {0.0, 3.0}) {
+        Document d = Document::blank();
+        Section& s = mutableSection(d, 0);
+        s.writing = w;
+        const double em = 12, ten = 10 * em + 0.5;                                     // ten characters to a line
+        if (w == Writing::horizontal) s.page.right = s.page.width - s.page.left - ten; else s.page.bottom = s.page.height - s.page.top - ten;
+        Run look = styled({{prop::size, em}});
+        type(d, 0, "一二三四五六七八九十、一二三四五六七八九十。」一二三四五六七一二三四五六七八九十。", look);
+        Flat f(d, {});
+        { Props p = *f.entries()[0].paragraph->props; p.set(prop::align, align); auto q = std::make_shared<Paragraph>(*f.entries()[0].paragraph); q->props = share(p); std::get<ParagraphPtr>(mutableSection(d, 0).stories[0].items[0]) = q; }
+        auto plain = Layout::of(d, false);
+        d.settings.hanging = true;
+        auto l = Layout::of(d, false, plain);     // the setting alone is a reason to lay out again
+        const auto& a = plain->page(0).lines;
+        const auto& b = l->page(0).lines;
+        CHECK_EQ(a[0].to, 9);                     // 十 goes down with its comma
+        CHECK_EQ(b[0].to, 11);
+        CHECK(b[0].hang && b[0].wrapped);
+        CHECK_NEAR(b[0].width, 10 * em, 0.6);
+        CHECK(!b[1].hang);                        // no line may end before 」
+        CHECK(b.back().hang && b.back().last);
+        auto at = Layout::arrange(b[0]);
+        const double edge = b[0].box1 - b[0].u;
+        if (align == 3) CHECK_NEAR(at.back().u, edge, 0.01); else CHECK(at.back().u <= edge + 0.01);               // justified, the text reaches the edge and the comma is outside
+        CHECK(at.back().u + at.back().advance > edge + 1);
+        show(std::string("hanging-") + (w == Writing::horizontal ? "h" : "v") + (align == 3 ? "-just" : ""), l);
+    }
+}
+static PagePicture picture(Document& d, std::int32_t page, Rect r, std::uint32_t rgb, std::int32_t wrap = 0) {
+    std::vector<std::uint32_t> dots(16, 0xFF000000 | rgb);
+    auto a = makeAsset(encodePixels(dots.data(), 4, 4, 16, 1).value);
+    d.assets["p" + std::to_string(d.pictures.size())] = a;
+    PagePicture p;
+    p.id = p.asset = "p" + std::to_string(d.pictures.size());
+    p.page = page; p.x = r.x; p.y = r.y; p.width = r.width; p.height = r.height; p.wrap = wrap;
+    d.pictures.push_back(p);
+    return p;
+}
+static void showForm(const std::string& name, const FormPages& f) { for (const auto& p : f.parts) { PageLook k; k.height = p.height; if (std::getenv("WRITE_TEST_OUTPUT")) save(name + "-" + std::to_string(p.page + 1) + ".png", pagePng(*f.layout, p.page, 1, k).value); } }
+TEST(form_print_pictures) {
+    Document d = Document::blank();
+    std::string words;
+    for (int i = 0; i < 40; ++i) words += "Some words that fill the lines of this letter. ";
+    type(d, 0, words + "\r\f" + "SECOND " + words);
+    auto paper = Layout::of(d, false);
+    CHECK_EQ(paper->pages(), 2);
+    picture(d, -10, {72, 30, 100, 30}, 0x2060C0);                                      // a letterhead above the text of every page
+    picture(d, 2, {172, 172, 80, 60}, 0xC03020, 1);                                    // on the second page, with text around it
+    auto f = formPages(d, 300, 200);
+    CHECK_EQ(f.parts.size(), std::size_t(1));
+    CHECK_EQ(f.layout->pages(), 1);
+    const auto& p = f.layout->document().pictures;
+    CHECK_EQ(p.size(), std::size_t(2));
+    if (p.size() == 2) {
+        CHECK_NEAR(p[0].x, 0, 0.01); CHECK_NEAR(p[0].y, 0, 0.01);
+        CHECK_NEAR(f.layout->page(0).lines[0].v, 42, 0.01);                            // the text keeps its distance
+        Flat t(f.layout->document(), {});
+        auto s = f.layout->find({}, std::int32_t(t.text({0, t.length()}).find(u"SECOND")));
+        CHECK_NEAR(p[1].x, 100, 0.01);
+        CHECK(std::fabs(p[1].y - f.layout->line(s).v - 100) < 30);                     // the paragraph of the page break may come before it
+        for (const LineBox& l : f.layout->page(0).lines) if (l.v < p[1].y + 60 && l.v + l.height > p[1].y) CHECK(l.u + l.width <= p[1].x + 0.5 || l.u >= p[1].x + 80 - 0.5);
+    }
+    CHECK(f.height > 400 && f.height < 3000);
+    showForm("form-pictures", f);
+}
+TEST(form_print_vertical) {
+    Document d = Document::blank();
+    mutableSection(d, 0).writing = Writing::verticalRl;
+    std::string words;
+    for (int i = 0; i < 60; ++i) words += "吾輩は猫である。名前はまだ無い。";
+    type(d, 0, words);
+    const PageSetup& g = d.sections[0]->page;
+    picture(d, 1, {g.width - g.right - 60, g.top + 10, 40, 40}, 0x2060C0);             // 20 points from the right edge of the text
+    auto f = formPages(d, 200, 150);
+    CHECK(f.parts.size() > 2);
+    double y = 0;
+    for (const auto& p : f.parts) { CHECK_NEAR(p.top, y, 0.01); CHECK_NEAR(p.height, 150, 0.01); y += p.height; CHECK(f.layout->page(p.page).writing == Writing::verticalRl); }
+    CHECK_NEAR(f.height, y, 0.01);
+    CHECK_NEAR(f.layout->document().pictures[0].x, 200 - 60, 0.01);
+    CHECK_NEAR(f.layout->document().pictures[0].y, 10, 0.01);
+    std::int32_t at = 0;                          // all of the text is there, once
+    for (const auto& p : f.parts) for (const LineBox& l : f.layout->page(p.page).lines) { CHECK_EQ(l.from, at); at = l.to; }
+    CHECK_EQ(at, end(d));
+    showForm("form-vertical", f);
+}
+TEST(form_print_mixed) {                          // and longer than one page of a PDF
+    Document d = Document::blank();
+    std::string words;
+    for (int i = 0; i < 1300; ++i) words += "Line " + std::to_string(i) + "\r";
+    type(d, 0, words);
+    insertSection(d, end(d), 1);
+    mutableSection(d, 1).writing = Writing::verticalRl;
+    type(d, end(d), "縦書き");
+    auto f = formPages(d, 200, 100);
+    CHECK_EQ(f.parts.size(), std::size_t(3));
+    CHECK(f.parts[0].height > 14000 && f.parts[1].height < 14000 && f.parts[2].height == 100);
+    PdfOptions o;
+    o.first = o.last = 1; o.height = f.parts[1].height;
+    CHECK(bool(writePdf({f.layout}, o)));
+    PageLook k;
+    k.from = 14000; k.height = 50;
+    int w = 0, h = 0;
+    auto b = pageImage(*f.layout, 0, 2, k, &w, &h);
+    CHECK(b && w == 400 && h == 100);
+}
+TEST(form_print_notes) {                          // a footnote comes right after the text, not at the end of a page of 14,400 points
+    Document d = Document::blank();
+    type(d, 0, "Text with a note");
+    Object n;
+    n.kind = Object::Kind::footnote;
+    auto note = std::make_shared<Blocks>();
+    note->items.push_back(makeParagraph(u"This is what the note says."));
+    n.note = note;
+    insertObject(d, {}, end(d), n);
+    auto f = formPages(d, 300, 100);
+    CHECK_EQ(f.layout->page(0).lines.size(), std::size_t(2));
+    CHECK(f.height > 30 && f.height < 90);
+    showForm("form-notes", f);
+}
+static std::string divided(const std::u16string& word, const std::string& language) {
+    std::u16string s;
+    std::size_t from = 0;
+    for (std::int32_t p : hyphenPoints(word, language)) { s += word.substr(from, std::size_t(p) - from) + u"-"; from = std::size_t(p); }
+    return toUtf8(s + word.substr(from));
+}
+TEST(hyphen_words) {
+    CHECK_EQ(divided(u"hyphenation", "en-US"), std::string("hy-phen-ation"));
+    CHECK_EQ(divided(u"table", "en-US"), std::string("ta-ble"));                       // an exception of the file
+    CHECK_EQ(divided(u"present", "en-US"), std::string("present"));                    // one that is not divided at all
+    CHECK_EQ(divided(u"silbentrennung", "de-DE"), std::string("sil-ben-tren-nung"));
+    CHECK_EQ(divided(u"österreichische", "de-AT"), std::string("ös-ter-rei-chi-sche"));               // another region of the language
+    CHECK_EQ(divided(u"ordinateur", "fr-FR"), std::string("or-di-na-teur"));
+    CHECK_EQ(divided(u"ordenador", "es-ES"), std::string("or-de-na-dor"));
+    CHECK_EQ(divided(u"collaborazione", "it-IT"), std::string("col-la-bo-ra-zio-ne"));
+    CHECK_EQ(divided(u"lettergrepen", "nl-NL"), std::string("let-ter-gre-pen"));
+    CHECK_EQ(divided(u"computador", "pt-BR"), std::string("com-pu-ta-dor"));
+    CHECK_EQ(divided(u"слово", "ru-RU"), std::string("слово"));                        // no patterns: left whole
+}
+TEST(layout_hyphenation) {
+    Document d = Document::blank();
+    std::string words;
+    for (int i = 0; i < 30; ++i) words += "Hyphenation considerably improves justification of representative paragraphs. ";
+    type(d, 0, words);
+    formatParagraphs(d, {}, {0, 0}, [](Paragraph& p) { Props x = *p.props; x.set(prop::align, 3); p.props = share(std::move(x)); });
+    PageSetup& g = mutableSection(d, 0).page;
+    g.width = g.left + g.right + 180;
+    auto broken = [&](const LayoutPtr& l) { int n = 0; for (std::int32_t p = 0; p < l->pages(); ++p) for (const LineBox& x : l->page(p).lines) n += x.hyphen; return n; };
+    auto plain = Layout::of(d, false);
+    CHECK_EQ(broken(plain), 0);                   // off unless document property 107 is 1
+    d.settings.hyphenation = true;
+    auto l = Layout::of(d, false);
+    CHECK(broken(l) > 5);
+    CHECK(l->lineCount() <= plain->lineCount());
+    std::int32_t at = 0;
+    for (std::int32_t p = 0; p < l->pages(); ++p) for (const LineBox& x : l->page(p).lines) { CHECK_EQ(x.from + l->shift(p), at); at = x.to + l->shift(p); }         // no text is lost or added
+    show("hyphenation", l, 1);
 }
