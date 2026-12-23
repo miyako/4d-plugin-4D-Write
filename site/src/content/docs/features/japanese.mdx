@@ -1,6 +1,6 @@
 ---
 title: Japanese and vertical text
-description: "Vertical pages and sections with ruby, emphasis marks, upright digits, Japanese line-breaking rules and a line grid."
+description: "Vertical pages and sections with ruby, emphasis marks, upright digits, Japanese line-breaking rules, hanging punctuation and a line grid."
 ---
 
 import Figure from '../../../components/Figure.astro';
@@ -13,6 +13,7 @@ A document or a single section can run from top to bottom. People edit it like a
 - **Emphasis marks**
 - **Upright digits** in a vertical line
 - **Line breaks** that keep punctuation where it belongs
+- **Hanging punctuation**: a comma or full stop may stand outside a full line
 - **A line grid** for the page
 
 ```4d
@@ -23,6 +24,14 @@ $p.text("月に開きます。")
 ```
 
 <Figure name="vertical" />
+
+Switch hanging punctuation on in the Preferences panel, or by code:
+
+```4d
+WR SET DOC PROPERTY($area; wr hanging punctuation; 1)
+```
+
+<Figure name="news-ja" />
 
 The menus, panels and messages are in Japanese when 4D is.
 

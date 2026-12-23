@@ -16,9 +16,20 @@ Add a plug-in area of the type **4D Write** to a form. People can type at once.
 - Tables, pictures, columns, footnotes and a table of contents
 - Headers and footers, with a different first page
 - Find and replace, spelling and word count
+- Hyphenation in English, French, German, Spanish, Italian, Dutch and Portuguese
+- Page margins you drag on the ruler
+- Tooltips with the shortcut of each button
 - Copy and paste with the look of the text
 
 <Figure name="en-character" />
+
+## Find a pattern
+
+Tick **Regular expression** in the Find panel to look for a pattern instead of a text. The replacement can use what the pattern found: `(\d+)/(\d+)/(\d+)` with `$3-$1-$2` turns 12/24/2026 into 2026-12-24.
+
+<Figure name="en-find" />
+
+[All patterns](../../docs/manual/03-editor/#find-with-a-pattern)
 
 ## For the developer
 
@@ -30,6 +41,7 @@ Add a plug-in area of the type **4D Write** to a form. People can type at once.
 ```4d
 WR LOCK COMMAND($area; wr cmd open; 1)
 WR ON EVENT($area; wr on key; "check_key")
+WR SET DOC PROPERTY($area; wr hyphenation; 1)
 ```
 
 ## Languages and appearance

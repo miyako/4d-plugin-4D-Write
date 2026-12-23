@@ -25,29 +25,42 @@ GALLERY = ROOT / "site/public/gallery"
 FULL = ["--width", "1000", "--height", "760"]
 SECTION = {"vertical": 1, "width": 2, "height": 3, "top": 4, "bottom": 5, "left": 6, "right": 7, "number": 11}
 # Documents that need more than HTML can say: commands for writectl run
-VERTICAL = [["WR OPEN DOCUMENT", str(SHOWCASE / "vertical.html"), ""], ["WR SET DOC PROPERTY", 21, 2],
+HYPHENATION, HANGING = 107, 108
+VERTICAL = [["WR OPEN DOCUMENT", str(SHOWCASE / "vertical.html"), ""], ["WR SET DOC PROPERTY", 21, 2], ["WR SET DOC PROPERTY", HANGING, 1],
             *[["WR SET SECTION PROPERTY", 1, SECTION[k], v] for k, v in {"vertical": 1, "width": 595, "height": 420, "top": 56, "bottom": 50, "left": 56, "right": 56}.items()]]
-NEWS = [["WR OPEN DOCUMENT", str(SHOWCASE / "news.html"), ""], ["WR SET DOC PROPERTY", 21, 2], ["WR SET FRAME", 2], ["WR SET TEXT PROPERTY", 32, 1], ["WR INSERT TEXT", "Courtyard news · "], ["WR INSERT PAGE NUMBER", 0, 0], ["WR SET FRAME", 0], ["WR SET SELECTION", 51, 51], ["WR INSERT SECTION BREAK", 1], ["WR SET SECTION PROPERTY", 2, 8, 2], ["WR SET SECTION PROPERTY", 2, 9, 20], *[["WR SET SECTION PROPERTY", n, 3, 470] for n in (1, 2)]]
+
+
+def news(page, title, columns, option):
+    """A newsletter: the title, then two columns from the character `columns` on, with the page number at the bottom."""
+    return [["WR OPEN DOCUMENT", str(SHOWCASE / page), ""], ["WR SET DOC PROPERTY", 21, 2], ["WR SET DOC PROPERTY", option, 1], ["WR SET FRAME", 2], ["WR SET TEXT PROPERTY", 32, 1],
+            ["WR INSERT TEXT", title + " · "], ["WR INSERT PAGE NUMBER", 0, 0], ["WR SET FRAME", 0], ["WR SET SELECTION", columns, columns], ["WR INSERT SECTION BREAK", 1],
+            ["WR SET SECTION PROPERTY", 2, 8, 2], ["WR SET SECTION PROPERTY", 2, 9, 20], *[["WR SET SECTION PROPERTY", n, 3, 470] for n in (1, 2)]]
+
+
 LESSONS = [("lesson4_picture", "Pictures", "In the text, or anywhere on the page. From the tutorial."),
            ("lesson4_table", "A table from data", "Filled from a collection. From the tutorial."),
            ("lesson3_columns", "Columns", "A title above two columns with a line between them. From the tutorial."),
            ("lesson3_headers", "Header and footer", "The footer has the page number. From the tutorial.")]
 LETTERS = [{"name": "Ada Brandt", "street": "4 Mill Lane", "city": "Northam", "books": "31", "day": "3 April"}, {"name": "Ben Okoro", "street": "18 Harbour Road", "city": "Westport", "books": "12", "day": "3 April"},
            {"name": "花田 みずき", "street": "9 Orchard Row", "city": "Northam", "books": "57", "day": "4 April"}]
-DOCUMENTS = {"vertical": VERTICAL, "news": NEWS}
+LETTERS_JA = [{"name": "花田 みずき", "street": "みどり町 3-9", "city": "北浜市", "books": "57", "day": "4月3日"}, {"name": "大川 健", "street": "港通り 18-2", "city": "西浜市", "books": "12", "day": "4月3日"},
+              {"name": "Ada Brandt", "street": "水車小路 4", "city": "北浜市", "books": "31", "day": "4月4日"}]
+DOCUMENTS = {"vertical": VERTICAL, "news": news("news.html", "Courtyard news", 51, HYPHENATION), "news-ja": news("news.ja.html", "中庭だより", 18, HANGING)}
 # picture: (document, arguments)
 SCREENS = {
     "en-editor": ("offer.en.html", FULL), "ja-editor": ("offer.ja.html", [*FULL, "--language", "ja"]),
     "en-dark": ("offer.en.html", [*FULL, "--dark"]), "ja-dark": ("offer.ja.html", [*FULL, "--dark", "--language", "ja"]),
     "en-character": ("offer.en.html", [*FULL, "--panel", "751", "--select", "0,27"]), "ja-character": ("offer.ja.html", [*FULL, "--panel", "751", "--select", "0,8", "--language", "ja"]),
+    "en-find": ("news.4ww", [*FULL, "--panel", "208"]),
     "en-menu": ("offer.en.html", [*FULL, "--menu", "Insert"]), "ja-menu": ("offer.ja.html", [*FULL, "--menu", "挿入", "--language", "ja"]),
     "ja-vertical": ("vertical.4ww", [*FULL, "--language", "ja"]), "en-vertical": ("vertical.4ww", FULL)}
-PAGES = {"offer": "offer.en.html", "offer-ja": "offer.ja.html", "news": "news.4ww", "vertical": "vertical.4ww"}
+PAGES = {"offer": "offer.en.html", "offer-ja": "offer.ja.html", "news": "news.4ww", "news-ja": "news-ja.4ww", "vertical": "vertical.4ww"}
 CAPTIONS = {
     "en-editor": ("The editor", "Menus, tools, a ruler and the pages, in a 4D form."), "en-dark": ("Dark appearance", "The bars follow the system. The paper stays white."),
-    "en-character": ("Panels", "Fonts, sizes, colors and spacing, inside the area."), "ja-editor": ("Japanese", "Menus and messages in five languages."),
+    "en-character": ("Panels", "Fonts, sizes, colors and spacing, inside the area."), "en-find": ("Find", "A text, or a pattern as a regular expression."), "ja-editor": ("Japanese", "Menus and messages in five languages."),
     "ja-vertical": ("Vertical writing", "Edit from top to bottom, with readings beside the characters."), "en-menu": ("Insert", "Fields, expressions, tables, footnotes, page numbers."),
-    "offer": ("An offer", "Headings, a list and a table."), "news": ("A newsletter", "A title across the page, and two columns below it."), "vertical": ("A page of prose", "Vertical text with ruby."), "offer-ja": ("御見積書", "The same offer in Japanese.")}
+    "offer": ("An offer", "Headings, a list and a table."), "news": ("A newsletter", "Two columns with divided words, below a title across the page."), "vertical": ("A page of prose", "Vertical text with ruby. A full stop may stand outside a full line."), "offer-ja": ("御見積書", "The same offer in Japanese."),
+    "news-ja": ("中庭だより", "The newsletter in Japanese.")}
 
 
 def size(path):
@@ -74,8 +87,8 @@ def main():
             (t / f"{name}.txt").write_text("\n".join(json.dumps(l, ensure_ascii=False) for l in lines) + "\n", encoding="utf-8")
             run("run", t / f"{name}.txt", "--output", t / f"{name}.4ww")
         pages = dict(PAGES)
-        for i, letter in enumerate(LETTERS, 1):
-            html = (SHOWCASE / "letter.html").read_text(encoding="utf-8")
+        for i, page, letter in [(str(i), "letter.html", l) for i, l in enumerate(LETTERS, 1)] + [(f"{i}-ja", "letter.ja.html", l) for i, l in enumerate(LETTERS_JA, 1)]:
+            html = (SHOWCASE / page).read_text(encoding="utf-8")
             for k, v in letter.items():
                 html = html.replace("{" + k + "}", v)
             (t / f"letter{i}.html").write_text(html, encoding="utf-8")
