@@ -10,3 +10,4 @@ example/cmake-build/
 example/.vs/*
 example/example/x64/*
 **/__pycache__/
+references/*
