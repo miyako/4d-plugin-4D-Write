@@ -228,7 +228,7 @@ TEST(layout_hanging_punctuation) {
         s.writing = w;
         const double em = 12, ten = 10 * em + 0.5;                                     // ten characters to a line
         if (w == Writing::horizontal) s.page.right = s.page.width - s.page.left - ten; else s.page.bottom = s.page.height - s.page.top - ten;
-        Run look = styled({{prop::size, em}});
+        Run look = styled({{prop::size, em}}, "Hiragino Mincho ProN");                 // the one that the system chooses can be wider than an em
         type(d, 0, "一二三四五六七八九十、一二三四五六七八九十。」一二三四五六七一二三四五六七八九十。", look);
         Flat f(d, {});
         { Props p = *f.entries()[0].paragraph->props; p.set(prop::align, align); auto q = std::make_shared<Paragraph>(*f.entries()[0].paragraph); q->props = share(p); std::get<ParagraphPtr>(mutableSection(d, 0).stories[0].items[0]) = q; }
