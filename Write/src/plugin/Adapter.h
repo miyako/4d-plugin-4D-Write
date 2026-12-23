@@ -47,12 +47,15 @@ public:
     virtual std::pair<std::u16string, Range> document() = 0;     // the story being edited, and its selection
     virtual void select(Range) = 0;
     virtual std::optional<Rect> rectOf(std::int32_t position) = 0;
+    virtual std::optional<std::int32_t> positionAt(Point) = 0;
 };
 class TextInput {                                 // NSTextInputClient view, or IMM32 subclass
 public:
     static std::unique_ptr<TextInput> create();
     virtual ~TextInput() = default;
     virtual bool begin(TextInputClient&, const Rect& areaInWindow) = 0;   // also moves an input that is active
+    // The area has the keyboard and takes no text: a menu is open, or the document is locked.
+    virtual void rest(TextInputClient&, const Rect&) { if (active()) end(); }
     virtual void end() = 0;                       // restores the host window procedure or responder
     virtual void discard() = 0;                   // the composition: the editor has taken it already
     virtual bool active() const = 0;

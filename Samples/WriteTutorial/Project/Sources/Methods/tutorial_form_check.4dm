@@ -30,6 +30,12 @@ If ($window=0)
 	TEXT TO DOCUMENT($result.platformPath; JSON Stringify({pass: False; error: "no tutorial window"}))
 	return 
 End if 
+$s:=0
+Repeat   // the form makes Form.area a moment after it opens: later on a slow computer
+	CALL FORM($window; "tutorial_form_probe"; "ready"; 0; 0)
+	DELAY PROCESS(Current process; 15)
+	$s+=1
+Until (Bool(Storage.tutorial.ready)) | ($s=240)
 $lessons:=tutorial_lessons()
 For ($l; 1; $lessons.length)
 	For ($s; 1; $lessons[$l-1].steps.length)

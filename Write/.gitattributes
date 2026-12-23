@@ -1,0 +1,3 @@
+# Packed or compared byte for byte by tools/build_dialogs.py and the native tests.
+dialogs/** text eol=lf
+tests/data/** -text

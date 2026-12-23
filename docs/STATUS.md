@@ -1,6 +1,6 @@
 # Status
 
-Version 1.0.0, in preparation. Nothing has been released yet, and the Windows version has not been built.
+Version 1.0.0, in preparation. Nothing has been released yet. The Windows version builds and passes its automated tests, on one computer.
 
 ## Works on macOS
 
@@ -22,6 +22,19 @@ All 158 commands of 2004 and 15 new ones, the editor, printing, WriteKit, the tu
 
 The package is universal and signed, but **not notarized**: Gatekeeper rejects a downloaded copy. The Intel code passed the native tests in Rosetta on 23 December; it was not run on an Intel Mac.
 
+### Test macOS again
+
+The Windows work changed shared code after these checks:
+
+| File | Change |
+|:--|:--|
+| `plugin/PluginArea.cpp` | **Drag and drop from other programs**: the area refused every drop, because `PA_GetDragPositions` gives 0, 0 except for `eAE_Drag`. It now reads the position from the event. macOS runs the same code, so try a drop there. Text comes from `com.4d.private.text.utf16` first, HTML also from `com.4d.private.text.html` |
+| `plugin/Adapter.h`, `plugin/PluginArea.cpp` | `positionAt()`, and `TextInput::rest()`, which on macOS ends the input as before |
+| `editor/Editor.cpp` | `press()` closes an open menu first: the menu could take the click and run another command. A label is read as what it shows, so that numbers in panels are read |
+| `formats/RtfRead.cpp` | A PostScript font name of TextEdit becomes its family also when the font is not installed |
+| `layout/Layout.cpp` | A missing `<iterator>` |
+| Tutorial | Lesson 6 takes a Japanese font that the computer has. `tutorial_form_check` waits until the area is ready |
+
 ### Speed
 
 `Write/build/write_bench`, release build:
@@ -38,7 +51,59 @@ Memory is over the budget of `DESIGN.md`: about 94 MB for 10,000 paragraphs. `wr
 
 ## Windows
 
-Not built, not tested. All sources except two were checked for syntax with a Windows cross-compiler. The [handover](WINDOWS-HANDOVER.md) has the steps, and its [last section](WINDOWS-HANDOVER.md#7-done-means) lists what must be true. The UI Automation provider for screen readers is missing.
+24 December 2026. Windows 11 Home 10.0.26300 for ARM, in a virtual machine with two processors on Apple silicon, so
+the x64 plugin ran under emulation. 4D 21.2 (x64), Visual Studio 2022 with ClangCL, display at 200%.
+**Not tested on an x64 computer.**
+
+| Check | Result |
+|:--|:--|
+| Build, `link_closure`, system DLLs only | Pass |
+| `ctest` | Pass, 92 of 92 in `write_tests`. The slowest case of `html_bombs` takes 7 to 8 s here |
+| 4D tests, interpreted and compiled | Pass |
+| `gui_form`, `gui_ime`, `gui_record`, `gui_full`, `gui_print` | Pass at 200%. `gui_form` also at 100% (`__COMPAT_LAYER=DpiUnaware`) |
+| Tutorial in tool4d, interpreted and compiled, and in the window (`tutorial_form_check`) | 32 of 32 steps |
+| The eight menus and the Find and Link panels, in Japanese, with real keys | Pass. The first menu needs a click: see below |
+| Drag and drop with the real mouse: a selection within the area; a picture and a DOCX from Explorer; text, RTF and HTML from another program | Pass, after a fix |
+| `package.py stage` | Pass in a scratch clone with these changes committed |
+| UI Automation | Checked with a .NET client: tree, names, toggles, menus, panels, text by character, word, line and paragraph, selection, search, points, events, a locked document, and a form closed while the client held on |
+| Ctrl+A, B, C, I, U, Y, Z, Home and End | Reach the area |
+| ＭＳ 明朝, Yu Mincho and Meiryo, horizontal and vertical; ruby, emphasis marks, tate-chu-yoko, 𠮷 and an emoji | Right, by eye, in pictures from `writectl` |
+| BMP, TIFF and PDF pictures | Drawn |
+| Paths in Japanese, over 260 characters, and `\\localhost` | Read and written by `writectl` |
+| `download()` | `http:`, `file:`, `localhost` and private addresses refused; a redirect to a public address followed. A redirect to a refused address was not tried |
+| Spelling | Marks errors in English; marks nothing without a dictionary |
+| Microsoft Print to PDF | A form, and three documents in one landscape job |
+
+### Speed on Windows
+
+`write_bench` under emulation, so these times say little about a real computer:
+
+| | Measured | Budget |
+|:--|--:|--:|
+| 10,000 paragraphs, then DOCX | 714 ms | 5 s |
+| Open a DOCX of 100 pages and lay it out | 135 ms | 2 s |
+| Draw a page at 200% | **105 ms** | 100 ms |
+| Key press to repaint, median | **28 ms** | 16 ms |
+| Key press to repaint, 99th percentile | **50.3 ms** | 50 ms |
+| Memory of the model and layout, times the size of the document's JSON | **44 ×** | 4 × |
+
+### Open
+
+- **Narrator** and Accessibility Insights: not tried. UI Automation gives no formatting, and the items of an open
+  menu can be read but not invoked: the arrow keys and Enter work. The tree exists while the area has the keyboard.
+- 150% scaling, a second display, Fluent UI, a contrast theme.
+- Microsoft IME by hand. `gui_ime` sends the messages of a composition; no real input method was used.
+- Clipboard with Word, and Word opening an exported document: Word is not installed.
+- **No key opens the menu bar**, on macOS either: people need the mouse for the first menu, then the arrow keys work.
+  The owner decided on 24 December 2026 to leave it so.
+- A bitmap dragged from a program that offers no file: 4D gives the plug-in no format that it can read.
+- Dragging to a second area. The other panels, and English, by keyboard. The window at its smallest size.
+- A real printer: copies, both sides, black and white, Cancel in the dialog.
+- Documents saved by 4D Write Pro. A clean computer without Visual Studio.
+- `package.py stage` in this repository: it wants everything committed, and `cmake` on the `PATH`.
+- `tools/run_pipeline_tests.py` does not run on Windows: it needs `fcntl`, symbolic links and `/` in paths. CI runs it on macOS.
+- `writectl convert` writes the right file but ends with exit code 2170 when a document holds a PDF picture. The same
+  library calls in another program end with 0. The cause is not known.
 
 ## Decision for the owner
 

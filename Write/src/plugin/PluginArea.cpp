@@ -58,6 +58,7 @@ struct View final : TextInputClient {
     std::pair<std::u16string, Range> document() override { std::lock_guard g(area->mutex); const Flat& f = area->flat(); return {f.text({0, f.length()}), area->range()}; }
     void select(Range r) override { std::lock_guard g(area->mutex); std::int32_t n = area->flat().length(); area->select(std::clamp(r.first, 0, n), std::clamp(r.last, 0, n)); ++area->scrolls; }
     std::optional<Rect> rectOf(std::int32_t position) override { return editor->rectOf(position); }
+    std::optional<std::int32_t> positionAt(Point p) override { return editor->positionAt(p); }
 };
 using ViewPtr = std::shared_ptr<View>;            // events nest: a view may be closed by a method it calls
 
@@ -385,6 +386,7 @@ void keyDown(PA_PluginParameters p, View& v) {
 }
 void syncTextInput(View& v) {
     if (v.focused && v.editor->takesText()) v.input->begin(v, v.rect);
+    else if (v.focused) v.input->rest(v, v.rect);
     else if (v.input->active()) v.input->end();
 }
 void nameWindow(View& v) {                        // area property 7 of an external window
@@ -467,7 +469,8 @@ Host::Clipboard dragged(PA_PluginParameters p, std::vector<std::string>& files) 
         if (PA_Handle h = PA_GetPasteboardData(board, unichars(k))) { auto* q = reinterpret_cast<const std::uint8_t*>(PA_LockHandle(h)); if (n < 200u << 20) b.assign(q, q + n); PA_UnlockHandle(h); PA_DisposeHandle(h); }
         return b;
     };
-    auto string = [](const Bytes& b) { return std::string(b.begin(), b.end()); };
+    auto string = [](const Bytes& b) { return std::string(b.begin(), std::find(b.begin(), b.end(), std::uint8_t(0))); };     // Windows ends text with a zero
+    auto wide = [](const Bytes& b) { std::u16string s(b.size() / 2, 0); std::memcpy(s.data(), b.data(), s.size() * 2); return toUtf8(s.substr(0, s.find(u'\0'))); };
     for (int i = 1; i <= 50; ++i) {
         Bytes b = data((u"com.4d.private.file.url." + toUtf16(std::to_string(i))).c_str());
         if (b.empty()) b = data((u"com.4d.file.url." + toUtf16(std::to_string(i))).c_str());
@@ -477,11 +480,26 @@ Host::Clipboard dragged(PA_PluginParameters p, std::vector<std::string>& files) 
         while (!s.empty() && !s.back()) s.pop_back();
         files.push_back(toUtf8(s));
     }
+    if (Bytes b = data(u"com.4d.private.file.url"); files.empty() && b.size() > 20) {                      // Windows: all files in one DROPFILES
+        std::uint32_t start = 0, unicode = 0;
+        std::memcpy(&start, b.data(), 4);
+        std::memcpy(&unicode, b.data() + 16, 4);
+        if (unicode && start < b.size()) {
+            std::u16string s((b.size() - start) / 2, 0);
+            std::memcpy(s.data(), b.data() + start, s.size() * 2);
+            for (std::size_t i = 0; i < s.size() && s[i] && files.size() < 50;) { std::u16string name = s.substr(i, s.find(u'\0', i) - i); files.push_back(toUtf8(name)); i += name.size() + 1; }
+        }
+    }
     c.rtf = string(data(u"com.4d.private.text.rtf"));
     if (c.rtf.empty()) c.rtf = string(data(u"public.rtf"));
     c.html = string(data(u"public.html"));
+    if (c.html.empty()) { c.html = string(data(u"com.4d.private.text.html")); c.html.erase(0, c.html.find('<')); }     // Windows: a header with offsets is in front
     c.picture = data(u"public.png");
-    if (Bytes b = data(u"com.4d.private.text.native"); !b.empty()) { std::u16string s(b.size() / 2, 0); std::memcpy(s.data(), b.data(), s.size() * 2); while (!s.empty() && !s.back()) s.pop_back(); c.text = toUtf8(s); }
+    if (c.picture.empty()) c.picture = data(u"PNG");
+    c.text = wide(data(u"com.4d.private.text.utf16"));
+#if !defined(_WIN32)
+    if (c.text.empty()) c.text = wide(data(u"com.4d.private.text.native"));     // the code page of the system on Windows
+#endif
     if (c.text.empty()) c.text = string(data(u"public.utf8-plain-text"));
     if (c.text.empty() && c.rtf.empty() && c.html.empty() && c.picture.empty() && files.empty()) {       // a variable or a field: its value
         PA_DragAndDropInfo i = PA_GetDragAndDropInfo(p);
@@ -502,11 +520,9 @@ Host::Clipboard dragged(PA_PluginParameters p, std::vector<std::string>& files) 
     return c;
 }
 bool mayDrop(PA_PluginParameters p, View& v) {
-    PA_Rect r{};
-    short x = 0, y = 0;
-    PA_GetDragPositions(p, &r, &x, &y);
+    const PA_Event* e = rawEvent(p);              // PA_GetDragPositions knows eAE_Drag only, and gives 0, 0 for the others
     v.rect = rectOf(p);
-    v.at = {x - v.rect.x, y - v.rect.y};
+    v.at = {e->fWhereH - v.rect.x, e->fWhereV - v.rect.y};
     return allows(v, areaProp::allowDrop) && v.editor->dropAt(v.at);
 }
 void dropped(PA_PluginParameters p, const ViewPtr& v) {

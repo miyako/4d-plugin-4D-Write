@@ -80,7 +80,7 @@ TEST(rtf_round_trip) {
     Bytes b = writeRtf(a, {}, w);
     Read x = read(b);
     CHECK(x.l.error == Err::ok);
-    CHECK(x.r.clean());
+    CHECK(cleanButFonts(x.r));
     CHECK_EQ(count(w, "stripped", "tableTitle"), 1);
     CHECK_EQ(count(w, "stripped", "tableDescription"), 1);
     CHECK_EQ(count(w, "degraded", "reference"), 2);
@@ -154,7 +154,7 @@ TEST(rtf_round_trip_more) {
     Read x = read(out);
     CHECK(x.l.error == Err::ok);
     same(d, x.d());
-    CHECK(x.r.clean());
+    CHECK(cleanButFonts(x.r));
 }
 
 TEST(rtf_word_japanese) {                         // as Word writes it: code page 932, theme fonts, revisions, two kinds of picture

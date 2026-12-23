@@ -41,13 +41,13 @@ Pixels decode(IStream* s) {
     p.width = int(w); p.height = int(h);
     return p;
 }
-template <class Op, class R> bool wait(ComPtr<Op> op, ComPtr<R>* out) {
+template <class Op, class R> bool wait(ComPtr<Op> op, ComPtr<R>& out) {
     ComPtr<ABI::Windows::Foundation::IAsyncInfo> info;
     if (FAILED(op.As(&info))) return false;
     for (int i = 0; i < 6000; ++i) {
         ABI::Windows::Foundation::AsyncStatus st{};
         if (FAILED(info->get_Status(&st))) return false;
-        if (st == ABI::Windows::Foundation::AsyncStatus::Completed) return SUCCEEDED(op->GetResults(out->GetAddressOf()));
+        if (st == ABI::Windows::Foundation::AsyncStatus::Completed) return SUCCEEDED(op->GetResults(out.GetAddressOf()));
         if (st != ABI::Windows::Foundation::AsyncStatus::Started) return false;
         Sleep(5);
     }
@@ -76,7 +76,7 @@ Pixels pdfInThread(const Bytes& b, int page, double scale) {
     if (!s || FAILED(CreateRandomAccessStreamOverStream(s.Get(), BSOS_DEFAULT, IID_PPV_ARGS(&in)))) return none;
     ComPtr<__FIAsyncOperation_1_Windows__CData__CPdf__CPdfDocument> load;
     ComPtr<Pdf::IPdfDocument> doc;
-    if (FAILED(statics->LoadFromStreamAsync(in.Get(), &load)) || !wait(load, &doc)) return none;
+    if (FAILED(statics->LoadFromStreamAsync(in.Get(), &load)) || !wait(load, doc)) return none;
     ComPtr<Pdf::IPdfPage> g;
     if (FAILED(doc->GetPage(UINT32(std::max(1, page) - 1), &g))) return none;
     ABI::Windows::Foundation::Size z{};

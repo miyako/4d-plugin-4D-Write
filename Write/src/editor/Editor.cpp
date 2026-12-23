@@ -496,6 +496,7 @@ Accessible Editor::accessible() const {
     using R = Accessible::Role;
     auto of = [&](const Control& c, Rect r, bool inFocus) {
         Accessible a{c.role, c.name.empty() ? c.text : c.name, {}, r, c.enabled, inFocus, c.on == 1, c.id, {}};
+        if (c.role == R::label && !c.text.empty()) a.name = c.text;                 // what it shows: a number has the name of its caption
         if (c.role == R::field) a.value = c.text + (c.unit.empty() ? "" : " " + c.unit);
         if (c.role == R::choice || c.role == R::list) a.value = c.selected >= 0 && std::size_t(c.selected) < c.options.size() ? c.options[std::size_t(c.selected)] : c.text;
         if (c.role == R::check) a.value = c.on == 1 ? "1" : c.on ? "2" : "0";
@@ -526,6 +527,12 @@ void Editor::press(int id) {
     std::optional<Point> at;
     {
         std::lock_guard g(i.area->mutex);
+        if (!i.menus.empty()) {                   // it may cover the control, and would take the click
+            const bool same = std::exchange(i.menuOwner, 0) == id;
+            i.menus.clear();
+            i.dirty = true;
+            if (same) return;                     // the same menu again: closed
+        }
         i.arrange();
         for (const Control& c : i.chrome) if (c.id == id) at = Point{c.rect.x + c.rect.width / 2, c.rect.y + c.rect.height / 2};
         if (i.panel) if (Control* c = i.panel->at(id)) {                          // brought into sight first

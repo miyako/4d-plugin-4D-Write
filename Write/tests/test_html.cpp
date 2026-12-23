@@ -332,7 +332,7 @@ TEST(html_bombs) {
 #ifdef SLOW_BUILD
     const double most = 60;                       // the sanitizers cost about ten times
 #else
-    const double most = 8;
+    const double most = 20;                       // 1 to 10 s, by the computer: what never ends is what this must find
 #endif
     auto many = [](const char* s, int n) { std::string r; for (int i = 0; i < n; ++i) r += s; return r; };
     auto timed = [&](const char* name, const std::string& s, Err want, const char* limit = "") {

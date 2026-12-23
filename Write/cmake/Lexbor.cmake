@@ -35,6 +35,7 @@ target_compile_definitions(write_lexbor PUBLIC LEXBOR_STATIC PRIVATE _CRT_SECURE
 target_compile_options(write_lexbor PRIVATE -w)          # third-party C; its warnings are not ours
 if(WIN32)
   set_target_properties(write_lexbor PROPERTIES MSVC_RUNTIME_LIBRARY MultiThreaded)
+  target_compile_options(write_lexbor PRIVATE /UUNICODE /U_UNICODE)        # it passes char to FindFirstFile and its like: an error in newer versions of Clang
 elseif(NOT APPLE)
   target_compile_definitions(write_lexbor PRIVATE _POSIX_C_SOURCE=199309L)
 endif()

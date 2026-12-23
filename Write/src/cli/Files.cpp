@@ -13,7 +13,16 @@
 namespace wr::cli {
 namespace fs = std::filesystem;
 
-fs::path pathOf(const std::string& s) { return fs::path(std::u8string(reinterpret_cast<const char8_t*>(s.data()), s.size())); }
+fs::path pathOf(const std::string& s) {
+    fs::path p(std::u8string(reinterpret_cast<const char8_t*>(s.data()), s.size()));
+#if defined(_WIN32)
+    // Windows takes more than 260 characters only with this prefix. A folder ends at 248; the temporary file adds some.
+    std::error_code e;
+    if (fs::path full = fs::absolute(p, e).lexically_normal().make_preferred(); !e && full.native().size() > 230 && full.native().rfind(L"\\\\?\\", 0) != 0)
+        p = full.native().rfind(L"\\\\", 0) == 0 ? L"\\\\?\\UNC" + full.native().substr(1) : L"\\\\?\\" + full.native();
+#endif
+    return p;
+}
 void binaryStreams() {
 #if defined(_WIN32)
     _setmode(_fileno(stdin), _O_BINARY);

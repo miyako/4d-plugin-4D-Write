@@ -4,6 +4,7 @@
 #include "core/Text.h"
 #include "formats/Formats.h"
 #include "render/Render.h"
+#include "typography/Typography.h"
 
 using namespace wr;
 Document sampleDocument() {
@@ -75,4 +76,11 @@ Document sampleDocument() {
     d.pictures.push_back(p);
     finish(d);
     return d;
+}
+
+bool cleanButFonts(const wr::Report& r) {
+    const wr::json::Value v = r.toJson();
+    for (const char* list : {"stripped", "preserved", "degraded", "unresolvedFields", "warnings", "convertedResources"}) if (v[list].size()) return false;
+    for (const auto& f : v["substitutedFonts"].items()) if (wr::fontInstalled(f["requested"].string())) return false;
+    return true;
 }
