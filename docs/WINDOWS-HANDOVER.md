@@ -93,7 +93,7 @@ python tools/run_gui_tests.py --engine "C:\Program Files\4D\<version>\4D\4D.exe"
 | `run_4d_tests.py test_compile`, then `--compiled` | `PASS` both times. Warnings 533.4 (a parameter left out) are normal |
 | `run_gui_tests.py` | `ok` for `gui_form`, `gui_ime`, `gui_record`, `gui_full`, `gui_print` |
 
-`gui_form` and `gui_ime` have not run on macOS yet either ([STATUS.md](STATUS.md)). If they fail, the test itself can be wrong.
+All five pass on macOS ([STATUS.md](STATUS.md)).
 
 These messages belong to tests and are not errors: `-10508 Project method not found`,
 `1078 No style sheet is called Missing`, `1032 This file does not exist`.

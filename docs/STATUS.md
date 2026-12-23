@@ -13,6 +13,7 @@ All 158 commands of 2004 and 15 new ones, the editor, printing, WriteKit, the tu
 | Commands, classes and the examples of the manual in tool4d, interpreted and compiled | `python3 tools/run_4d_tests.py`, then with `--compiled` | pass |
 | Tutorial in tool4d, interpreted and compiled | [tutorial](../Samples/WriteTutorial/README.md#check-it) | 32 of 32 steps |
 | Tutorial in the window, in 4D | the same page, `tutorial_form_check` | 32 of 32 steps, an earlier build of the same day |
+| Typing, clicking, Backspace, undo and a shortcut in 4D, and a scripted Japanese composition | `python3 tools/run_gui_tests.py gui_form gui_ime` | pass |
 | Records, full window and printing in 4D | `python3 tools/run_gui_tests.py gui_record gui_full gui_print` | pass on 23 December, an earlier build |
 | Pipeline scripts | `python3 tools/run_pipeline_tests.py` | 240 tests pass |
 | The signed macOS package, unpacked, in tool4d | `python3 tools/package_local.py` | signature valid, 32 of 32 tutorial steps |
@@ -64,7 +65,8 @@ Not built, not tested. All sources except two were checked for syntax with a Win
 
 ## Not tested
 
-- **Typing, clicking and the input method in 4D** (`gui_form`, `gui_ime`). They need the mouse and keyboard for a minute
+- Typing by hand with a real input method. `gui_ime` makes the calls of one, but does not use it
+- Menus and panels with the mouse in 4D
 - VoiceOver
 - Exported files in Word, Pages or LibreOffice
 - Comparison with the plug-in of 2004, or with one of its documents: the manuals were the only source
