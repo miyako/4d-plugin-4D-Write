@@ -99,7 +99,9 @@ std::string substituteFor(const std::string& f) {
     auto has = [&](const char* s) { return n.find(s) != std::string::npos; };
     auto first = [](std::initializer_list<const char*> l) { for (const char* s : l) if (fontInstalled(s)) return std::string(s); return std::string(fallbackFamily()); };
     if (has("mincho") || has("\xE6\x98\x8E\xE6\x9C\x9D") || has("ryumin")) return first({"Hiragino Mincho ProN", "Yu Mincho", "MS Mincho", "Noto Serif CJK JP"});
-    if (has("gothic") || has("\xE3\x82\xB4\xE3\x82\xB7\xE3\x83\x83\xE3\x82\xAF") || has("osaka") || has("meiryo") || has("hiragino")) return first({"Hiragino Sans", "Yu Gothic", "Meiryo", "MS Gothic", "Noto Sans CJK JP"});
+    // Names as Japanese systems write them, such as ヒラギノ角ゴ ProN W3 in files from Pages.
+    if (has("maru gothic") || has("\xE4\xB8\xB8\xE3\x82\xB4")) return first({"Hiragino Maru Gothic ProN", "Hiragino Sans", "Yu Gothic", "Meiryo", "MS Gothic", "Noto Sans CJK JP"});
+    if (has("\xE8\xA7\x92\xE3\x82\xB4") || has("\xE3\x83\x92\xE3\x83\xA9\xE3\x82\xAE\xE3\x83\x8E") || has("\xE3\x83\xA1\xE3\x82\xA4\xE3\x83\xAA\xE3\x82\xAA") || has("gothic") || has("\xE3\x82\xB4\xE3\x82\xB7\xE3\x83\x83\xE3\x82\xAF") || has("osaka") || has("meiryo") || has("hiragino")) return first({"Hiragino Sans", "Yu Gothic", "Meiryo", "MS Gothic", "Noto Sans CJK JP"});
     if (has("times") || has("palatino") || has("garamond") || has("cambria") || has("georgia") || has("serif")) return first({"Times New Roman", "Times", "DejaVu Serif"});
     if (has("courier") || has("consolas") || has("monaco") || has("mono")) return first({"Courier New", "Menlo", "DejaVu Sans Mono"});
     return first({"Arial", "Helvetica", "DejaVu Sans"});

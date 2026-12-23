@@ -19,6 +19,7 @@ struct Screen {
     double w, h;
     std::vector<std::uint8_t> bits;
     explicit Screen(double width = 1000, double height = 700, Document* d = nullptr) : w(width), h(height) {
+        ui::convention() = ui::Convention::windows;                                     // the same on every system; ui_keys_mac sets the other
         host.dialogs = true;
         if (d) { std::lock_guard g(area->mutex); area->replaceDocument(*d); }
         e.setLanguage("en");
@@ -103,6 +104,98 @@ TEST(ui_caret_moves) {
     s.key(Key::down);
     s.key(Key::down);
     CHECK(s.range().first > second);
+}
+TEST(ui_keys_windows) {
+    Screen s;
+    s.type("One two three");
+    s.key(Key::enter);
+    s.type("Four five");
+    s.key(Key::home, ui::command);
+    s.key(Key::right, ui::command);
+    CHECK_EQ(s.range().first, 4);                                                       // before the next word
+    s.key(Key::down, ui::command);
+    CHECK_EQ(s.range().first, 14);                                                      // the start of the next paragraph
+    s.key(Key::end);
+    CHECK_EQ(s.range().first, 23);
+    s.key(Key::backspace, ui::command);
+    CHECK_EQ(s.text(), std::string("One two three\rFour "));
+    s.key(Key::home, ui::command);
+    s.key(Key::del, ui::command);
+    CHECK_EQ(s.text(), std::string("two three\rFour "));
+    s.select(0, 4);
+    s.key(Key::del, ui::shift);                                                         // cuts
+    CHECK_EQ(s.text(), std::string("three\rFour "));
+    s.shortcut(u'v');
+    CHECK_EQ(s.text(), std::string("two three\rFour "));
+    s.key(Key::keypadEnter);                                                            // like Enter, no page break
+    CHECK_EQ(s.text(), std::string("two \rthree\rFour "));
+    CHECK_EQ(ui::shortcutText(712), std::string("Ctrl+E"));
+    CHECK_EQ(ui::shortcutText(210), std::string("Ctrl+H"));
+    CHECK_EQ(ui::shortcutCommand(u'e', ui::command | ui::shift), 712);                  // the original's
+}
+TEST(ui_keys_mac) {
+    Screen s;
+    ui::convention() = ui::Convention::mac;
+    s.type("One two three");
+    s.key(Key::enter);
+    s.type("Four five");
+    s.key(Key::up, ui::command);
+    CHECK_EQ(s.range().first, 0);
+    s.key(Key::right, ui::option);
+    CHECK_EQ(s.range().first, 3);                                                       // after the word
+    s.key(Key::right, ui::command);
+    CHECK_EQ(s.range().first, 13);
+    s.key(Key::left, ui::command | ui::shift);
+    CHECK(s.range() == (Range{0, 13}));
+    s.key(Key::down, ui::command);
+    CHECK_EQ(s.range().first, 23);
+    s.key(Key::up, ui::option);
+    CHECK_EQ(s.range().first, 14);
+    s.key(Key::up, ui::option);
+    CHECK_EQ(s.range().first, 0);
+    s.key(Key::end);                                                                    // scrolls only
+    CHECK_EQ(s.range().first, 0);
+    s.key(Key::end, ui::shift);
+    CHECK(s.range() == (Range{0, 23}));
+    s.key(Key::down, ui::command);
+    s.key(Key::backspace, ui::option);
+    CHECK_EQ(s.text(), std::string("One two three\rFour "));
+    s.key(Key::backspace, ui::command);
+    CHECK_EQ(s.text(), std::string("One two three\r"));
+    s.key(Key::up, ui::command);
+    s.key(Key::del, ui::option);
+    CHECK_EQ(s.text(), std::string(" two three\r"));
+    s.key(Key::del, ui::command);
+    CHECK_EQ(s.text(), std::string("\r"));
+    s.type("One two");
+    s.key(Key::enter);
+    s.type("Four");
+    s.select(0, 4);
+    s.dragTo(s.at(2), s.at(10), ui::option);                                            // Option copies
+    CHECK(s.text().find("One two\r") == 0 && s.text().find("One ", 5) != std::string::npos);
+    CHECK_EQ(ui::shortcutText(712), std::string("\u2318|"));
+    CHECK_EQ(ui::shortcutText(210), std::string("\u2325\u2318F"));
+    ui::convention() = ui::Convention::windows;
+}
+TEST(ui_page_keys) {
+    Screen s;
+    for (int i = 0; i < 120; ++i) { s.type("line"); s.key(Key::enter); }
+    s.key(Key::home, ui::command);
+    s.key(Key::pageDown);
+    std::int32_t one = s.range().first;
+    CHECK(one > 20 && one < 400);
+    s.key(Key::pageDown, ui::shift);
+    CHECK(s.range().first == one && s.range().last > one);
+    for (int i = 0; i < 20; ++i) s.key(Key::pageDown);
+    CHECK_EQ(s.range().first, 600);
+    for (int i = 0; i < 20; ++i) s.key(Key::pageUp);
+    CHECK_EQ(s.range().first, 0);
+    ui::convention() = ui::Convention::mac;
+    s.key(Key::pageDown);
+    CHECK_EQ(s.range().first, 0);
+    s.key(Key::pageDown, ui::option);
+    CHECK(s.range().first > 0);
+    ui::convention() = ui::Convention::windows;
 }
 TEST(ui_mouse_selects) {
     Screen s;

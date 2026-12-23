@@ -364,6 +364,7 @@ private:
     }
     void characters(El e, Props& p, bool tell = false) {      // w:rPr over what is there
         int caps = p.has(prop::caps) ? int(p.get(prop::caps)) : -1;
+        bool struck = false;                      // by one of strike and dstrike: the other may say off
         auto note = [&](const char* kind, bool really = true) { if (tell && really) lost(kind); };
         for (El x : e) {
             if (x.space() == word14) { if (x.name() == "ligatures") { if (x.val() == "none") p.set(prop::ligatures, 0); else p.set(prop::ligatures, 1); } else if (tell && (x.name() == "glow" || x.name() == "reflection" || x.name() == "textOutline")) lost("textEffect"); continue; }
@@ -375,8 +376,7 @@ private:
                 if (!f.empty()) p.set(prop::font, f);
                 if (!a.empty()) p.set(prop::fontEast, a);
                 if (!c.empty()) p.set(prop::fontComplex, c);
-            } else if (n == "b") flag(prop::bold); else if (n == "i") flag(prop::italic); else if (n == "shadow") flag(prop::shadow); else if (n == "strike") flag(prop::strike);
-            else if (n == "dstrike") { flag(prop::strike); note("doubleStrikethrough", on(x)); }
+            } else if (n == "b") flag(prop::bold); else if (n == "i") flag(prop::italic); else if (n == "shadow") flag(prop::shadow); else if (n == "strike" || n == "dstrike") { struck = struck || on(x); p.set(prop::strike, struck ? 1 : 0); note("doubleStrikethrough", n == "dstrike" && on(x)); }
             else if (n == "caps") { if (on(x)) caps = 1; else if (caps != 2) caps = 0; }
             else if (n == "smallCaps") { if (on(x)) caps = 2; else if (caps != 1) caps = 0; }
             else if (n == "color") p.set(prop::color, color(x));
@@ -388,7 +388,7 @@ private:
                 std::string_view v = x.val();
                 int k = v == "none" ? 0 : v.empty() || v == "single" || v == "thick" || v == "wave" || v == "wavyHeavy" ? 1 : v == "words" ? 2 : v == "double" || v == "wavyDouble" ? 3 : 4;
                 note("underline", k == 4 || v == "thick" || v.starts_with("wav"));
-                p.set(prop::underline, k);
+                if (!v.empty() || !x.has("color")) p.set(prop::underline, k);      // Pages writes a color alone where nothing is underlined
                 if (x.has("color") || x.has("themeColor")) p.set(prop::underlineColor, color(x, "color"));
             } else if (n == "shd") p.set(prop::backColor, shade(x));
             else if (n == "vertAlign") p.set(prop::script, x.val() == "superscript" ? 1 : x.val() == "subscript" ? 2 : 0);

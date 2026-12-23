@@ -373,6 +373,10 @@ void keyDown(PA_PluginParameters p, View& v) {
     ui::Input e{ui::Input::Type::key};
     e.modifiers = v.modifiers;
     e.key = keyOf(code, ch);
+    if (ui::convention() == ui::Convention::windows) {                           // the other keys of Windows for copy, paste and Find Next
+        char16_t as = code == KEY_INSERT && (v.modifiers & ui::command) ? u'c' : code == KEY_INSERT && (v.modifiers & ui::shift) ? u'v' : code == KEY_F3 ? u'g' : u'\0';
+        if (as) { e.key = ui::Key::none; e.type = ui::Input::Type::text; e.text = std::u16string(1, as); e.modifiers = ui::command; if (v.editor->handle(e)) return; }
+    }
     bool taken = false;
     if (e.key != ui::Key::none) taken = v.editor->handle(e);
     else if (ch >= 0x20) {

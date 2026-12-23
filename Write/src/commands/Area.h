@@ -123,7 +123,9 @@ public:
     void insertPieces(Fragment);
     void insert(Object);
     void removeSelection();
-    void backspace(bool forward = false, bool word = false);
+    void backspace(bool forward = false);
+    void eraseTo(std::int32_t position);          // from the caret, or the selection
+    std::int32_t wordStop(std::int32_t at, bool forward, bool ends);           // ends: forward stops after a word (macOS), not before the next one
     void setCharacters(const std::function<void(Props&)>&);
     void setParagraphs(const std::function<void(Props&)>&);
     PagePicture* pagePicture(std::int32_t number);                                    // from 1

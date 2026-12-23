@@ -189,9 +189,10 @@ the composition is caught.
 
 ### Keyboard
 
-The shortcuts are those of the original on both platforms, with Ctrl where the Mac has Command:
-Ctrl+Home/End go to the ends of the document, Page Up/Down scroll without moving the caret, Enter on the keypad is a page
-break, Ctrl+Shift+M shows the menu bar. Check that 4D's menu shortcuts do not take Ctrl+B, I, U, Z, Y before the area sees them.
+The keys follow the system since 24 December 2026: `ui::convention()` in `editor/Editor.h`, the table in
+`docs/manual/03-editor.md`. **New on Windows, not yet tried there:** Page Up/Down move the caret, Ctrl+↓ goes to the start of
+the next paragraph, Ctrl+Y, L, E, R, J and H, F3, Ctrl+Insert, Shift+Insert, Shift+Delete, and Enter on the keypad as Enter.
+Also new: `gui_window`, the question to save when a `cs.Write.Window` closes (it clicks the close box). Check that 4D's menu shortcuts do not take Ctrl+B, I, U, Z, Y before the area sees them.
 
 ### Clipboard and drag and drop
 

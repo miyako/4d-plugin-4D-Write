@@ -441,9 +441,9 @@ static WRElement* elementOf(WRTextInputView* v, const wr::ui::Accessible& a, id 
 - (void)keyDown:(NSEvent*)event {
     if (!client) return;
     std::uint32_t with = (event.modifierFlags & NSEventModifierFlagShift ? wr::ui::shift : 0u) | (event.modifierFlags & NSEventModifierFlagOption ? wr::ui::option : 0u) | (event.modifierFlags & NSEventModifierFlagCommand ? wr::ui::command : 0u);
-    if (!marked.length) {                                                         // the original's keys: Home and End for lines, Command for words and paragraphs
+    if (!marked.length) {                                                         // the editor knows what they mean on macOS
         using wr::ui::Key;
-        Key direct = event.keyCode == 115 ? Key::home : event.keyCode == 119 ? Key::end : Key::none;
+        Key direct = event.keyCode == 115 ? Key::home : event.keyCode == 119 ? Key::end : event.keyCode == 116 ? Key::pageUp : event.keyCode == 121 ? Key::pageDown : Key::none;
         // The arrows as they are: in vertical text the key bindings turn them, and the editor does that itself (JPN-3).
         if (!(event.modifierFlags & NSEventModifierFlagControl)) switch (event.keyCode) {
             case 123: direct = Key::left; break;
@@ -452,7 +452,7 @@ static WRElement* elementOf(WRTextInputView* v, const wr::ui::Accessible& a, id 
             case 126: direct = Key::up; break;
             default: break;
         }
-        if (with & wr::ui::command) switch (event.keyCode) {
+        if (with & (wr::ui::command | wr::ui::option)) switch (event.keyCode) {
             case 51: direct = Key::backspace; break;
             case 117: direct = Key::del; break;
             default: break;
@@ -460,7 +460,7 @@ static WRElement* elementOf(WRTextInputView* v, const wr::ui::Accessible& a, id 
         if (direct != Key::none) { client->key(direct, with); [self changed]; return; }
     }
     if (event.modifierFlags & NSEventModifierFlagCommand) { [previous keyDown:event]; return; }
-    if (event.keyCode == 76 && !marked.length) { client->key(wr::ui::Key::keypadEnter, 0); [self changed]; return; }     // Enter is not Return
+    if (event.keyCode == 76 && !marked.length) { client->key(wr::ui::Key::keypadEnter, with); [self changed]; return; }     // Enter is not Return
     if (event.keyCode == 36 && !marked.length) {                                 // with its modifiers: a line break, or the cell above
         std::uint32_t m = (event.modifierFlags & NSEventModifierFlagShift ? wr::ui::shift : 0u) | (event.modifierFlags & NSEventModifierFlagOption ? wr::ui::option : 0u) | (event.modifierFlags & NSEventModifierFlagControl ? wr::ui::control : 0u);
         client->key(wr::ui::Key::enter, m);
@@ -524,7 +524,7 @@ static WRElement* elementOf(WRTextInputView* v, const wr::ui::Accessible& a, id 
     if (!client) return;
     using wr::ui::Key;
     struct Map { const char* name; Key key; std::uint32_t modifiers; };
-    constexpr auto kShift = wr::ui::shift, kWord = wr::ui::option, kAll = wr::ui::command;
+    constexpr auto kShift = wr::ui::shift, kWord = wr::ui::option, kAll = wr::ui::command;      // Key::left and Key::up with kAll: the start of the line and of the text
     static const Map map[] = {
         {"deleteBackward:", Key::backspace, 0}, {"deleteForward:", Key::del, 0}, {"deleteWordBackward:", Key::backspace, kWord}, {"deleteWordForward:", Key::del, kWord},
         {"deleteToBeginningOfLine:", Key::backspace, kAll}, {"deleteToEndOfLine:", Key::del, kAll}, {"deleteToEndOfParagraph:", Key::del, kAll},
@@ -536,19 +536,26 @@ static WRElement* elementOf(WRTextInputView* v, const wr::ui::Accessible& a, id 
         {"moveWordLeftAndModifySelection:", Key::left, kWord | kShift}, {"moveWordRightAndModifySelection:", Key::right, kWord | kShift},
         {"moveToBeginningOfParagraph:", Key::up, kWord}, {"moveToEndOfParagraph:", Key::down, kWord},
         {"moveParagraphBackwardAndModifySelection:", Key::up, kWord | kShift}, {"moveParagraphForwardAndModifySelection:", Key::down, kWord | kShift},
-        {"moveToBeginningOfLine:", Key::home, 0}, {"moveToLeftEndOfLine:", Key::home, 0}, {"moveToEndOfLine:", Key::end, 0}, {"moveToRightEndOfLine:", Key::end, 0},
-        {"moveToBeginningOfLineAndModifySelection:", Key::home, kShift}, {"moveToLeftEndOfLineAndModifySelection:", Key::home, kShift},
-        {"moveToEndOfLineAndModifySelection:", Key::end, kShift}, {"moveToRightEndOfLineAndModifySelection:", Key::end, kShift},
-        {"scrollToBeginningOfDocument:", Key::home, kAll}, {"scrollToEndOfDocument:", Key::end, kAll},
-        {"moveToBeginningOfDocument:", Key::home, kAll}, {"moveToEndOfDocument:", Key::end, kAll},
-        {"moveToBeginningOfDocumentAndModifySelection:", Key::home, kAll | kShift}, {"moveToEndOfDocumentAndModifySelection:", Key::end, kAll | kShift},
-        {"scrollPageUp:", Key::pageUp, 0}, {"scrollPageDown:", Key::pageDown, 0}, {"pageUp:", Key::pageUp, 0}, {"pageDown:", Key::pageDown, 0},
+        {"moveToBeginningOfLine:", Key::left, kAll},
+        {"moveToBeginningOfLineAndModifySelection:", Key::left, kAll | kShift},
+        {"moveToLeftEndOfLine:", Key::left, kAll},
+        {"moveToLeftEndOfLineAndModifySelection:", Key::left, kAll | kShift},
+        {"moveToEndOfLine:", Key::right, kAll},
+        {"moveToEndOfLineAndModifySelection:", Key::right, kAll | kShift},
+        {"moveToRightEndOfLine:", Key::right, kAll},
+        {"moveToRightEndOfLineAndModifySelection:", Key::right, kAll | kShift},
+        {"scrollToBeginningOfDocument:", Key::home, 0}, {"scrollToEndOfDocument:", Key::end, 0},
+        {"moveToBeginningOfDocument:", Key::up, kAll},
+        {"moveToBeginningOfDocumentAndModifySelection:", Key::up, kAll | kShift},
+        {"moveToEndOfDocument:", Key::down, kAll},
+        {"moveToEndOfDocumentAndModifySelection:", Key::down, kAll | kShift},
+        {"scrollPageUp:", Key::pageUp, 0}, {"scrollPageDown:", Key::pageDown, 0}, {"pageUp:", Key::pageUp, kWord}, {"pageDown:", Key::pageDown, kWord},
         {"pageUpAndModifySelection:", Key::pageUp, kShift}, {"pageDownAndModifySelection:", Key::pageDown, kShift},
         {"insertNewline:", Key::enter, 0}, {"insertLineBreak:", Key::enter, kShift}, {"insertNewlineIgnoringFieldEditor:", Key::enter, 0},
         {"insertTab:", Key::tab, 0}, {"insertBacktab:", Key::tab, kShift}, {"cancelOperation:", Key::escape, 0},
     };
     if (wr::plugin::tracing()) std::fprintf(stderr, "WR input command %s\n", sel_getName(selector));
-    for (const Map& m : map) if (!std::strcmp(sel_getName(selector), m.name)) { client->key(m.key, m.modifiers); return; }
+    for (const Map& m : map) if (!std::strcmp(sel_getName(selector), m.name)) { client->key(m.key, m.modifiers | wr::ui::logical); return; }
 }
 @end
 

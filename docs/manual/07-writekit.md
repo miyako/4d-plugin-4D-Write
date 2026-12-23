@@ -221,7 +221,7 @@ $window:=cs.Write.Window.new({title: "Letter"; left: 80; top: 80; width: 900; he
 $window.area.insert("Dear ")
 ```
 
-The window belongs to the process that opens it, which must keep running: one with a form on screen, or a worker. It closes **without asking** about unsaved changes.
+The window belongs to the process that opens it, which must keep running: one with a form on screen, or a worker. When the user closes it and the document has unsaved changes, it asks: Save, Don't Save or Cancel. `ask: False` in the options, or 0 for `wr confirm dialog`, closes it without asking. So does `.close()`.
 
 <!-- BEGIN writekit Window -->
 | Function | |

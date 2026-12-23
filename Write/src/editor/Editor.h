@@ -5,7 +5,12 @@
 
 namespace wr::ui {
 
-enum Modifier : std::uint32_t { command = 1, shift = 2, option = 4, control = 8 };      // command: Ctrl on Windows
+enum Modifier : std::uint32_t { command = 1, shift = 2, option = 4, control = 8, logical = 16 };      // command: Ctrl on Windows. logical: left is back in the text, whatever its direction
+enum class Convention { mac, windows };
+Convention& convention();                         // of the keyboard: that of the system. Tests set the other one
+std::int32_t shortcutCommand(char16_t, std::uint32_t modifiers);
+std::string shortcutText(std::int32_t command);          // as menus show it
+inline std::uint32_t copyModifier() { return convention() == Convention::mac ? option : command; }      // a drag copies
 enum class Key { none, backspace, del, left, right, up, down, home, end, pageUp, pageDown, enter, keypadEnter, escape, tab, function };
 
 struct Input {

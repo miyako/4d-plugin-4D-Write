@@ -211,3 +211,12 @@ TEST(layout_shown_values) {                       // the text layer of a PDF nee
     for (const LineBox& x : l->page(0).lines) for (std::int32_t i = x.c0; i < x.c1; ++i) if (auto v = x.shaped->values.find(i); v != x.shaped->values.end()) shown += v->second;
     CHECK(shown == u"Mina 港");
 }
+TEST(japanese_font_names) {
+#if defined(__APPLE__)
+    CHECK_EQ(substituteFor("ヒラギノ角ゴ ProN W3"), std::string("Hiragino Sans"));
+    CHECK_EQ(substituteFor("ヒラギノ明朝 ProN W3"), std::string("Hiragino Mincho ProN"));
+    CHECK_EQ(substituteFor("ヒラギノ丸ゴ ProN W4"), std::string("Hiragino Maru Gothic ProN"));
+#else
+    CHECK(substituteFor("ヒラギノ角ゴ ProN W3") != substituteFor("Unknown Sans"));
+#endif
+}

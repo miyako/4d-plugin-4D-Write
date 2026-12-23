@@ -37,6 +37,7 @@ TESTS = {
                                                                    "a click, then Shift with one up and two down": r["selected"] == [1, 2]}),
     "gui_vertical": ({}, lambda r: {"vertical": r["writing"] == 1 and r["error1"] == 0, "Shift and the up arrow": r["arrows"] == [5, 8], "a click in a column": r["click"] == [6, 6],
                                     "Shift and a click": r["shiftClick"] == [2, 6], "typing over the selection": r["typed"] == "吾輩abる。"}),
+    "gui_window": ({}, lambda r: {"Cancel keeps the window, Save and Don't Save close it": r["open"] == [True, False, False], "saved": r["saved"].startswith("Dear reader")}),
     "gui_record": ({}, lambda r: {"documents follow the record": [v.rstrip() for v in r["values"]] == ["", "", "Letter 1"], "records": r["records"] == 1, "document": r["size"] > 500}),
     "gui_full": ({}, lambda r: {"no error": r["error"] == 0, "same document": r["after"].startswith("Before inside")}),
     "gui_print": ({}, lambda r: {"height": r["height"] > 0, "no error": r["error"] == 0, "PDF": r["exists"] and r["size"] > 3000}),

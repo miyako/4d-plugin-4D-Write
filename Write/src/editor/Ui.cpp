@@ -270,8 +270,9 @@ bool editField(Control& k, const Input& e, Host::Clipboard* clip) {
         k.caret = k.anchor = a + std::int32_t(s.size());
     };
     auto move = [&](std::int32_t to) { k.caret = to; if (!(e.modifiers & shift)) k.anchor = to; };
+    const bool mac = convention() == Convention::mac;
     auto step = [&](bool back) {
-        auto stops = (e.modifiers & option) ? textBreaks().words(u, "") : textBreaks().graphemes(u);
+        auto stops = (e.modifiers & (mac ? option : command)) ? textBreaks().words(u, "") : textBreaks().graphemes(u);
         std::int32_t at = back ? 0 : n;
         for (std::int32_t s : stops) { if (back && s < k.caret) at = s; if (!back && s > k.caret) { at = s; break; } }
         return at;
@@ -286,12 +287,12 @@ bool editField(Control& k, const Input& e, Host::Clipboard* clip) {
             else done = false;
         } else put(e.text);
     } else if (e.type == Input::Type::key) switch (e.key) {
-        case Key::left: move(a < b && !(e.modifiers & shift) ? a : e.modifiers & command ? 0 : step(true)); break;
-        case Key::right: move(a < b && !(e.modifiers & shift) ? b : e.modifiers & command ? n : step(false)); break;
+        case Key::left: move(mac && (e.modifiers & command) ? 0 : a < b && !(e.modifiers & shift) ? a : step(true)); break;
+        case Key::right: move(mac && (e.modifiers & command) ? n : a < b && !(e.modifiers & shift) ? b : step(false)); break;
         case Key::home: move(0); break;
         case Key::end: move(n); break;
-        case Key::backspace: if (a == b) a = step(true); put({}); break;
-        case Key::del: if (a == b) b = step(false); put({}); break;
+        case Key::backspace: if (a == b) a = mac && (e.modifiers & command) ? 0 : step(true); put({}); break;
+        case Key::del: if (a == b) b = mac && (e.modifiers & command) ? n : step(false); put({}); break;
         default: done = false;
     } else done = false;
     if (done) {                                   // the caret stays in sight

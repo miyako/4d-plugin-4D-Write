@@ -473,7 +473,7 @@ std::optional<Rect> Editor::rectOf(std::int32_t at) const {
     return s ? std::optional(i.screen(i.pane(), *s, c.rect)) : std::nullopt;
 }
 bool Editor::dragging() const { return impl_->drag == EditorImpl::Drag::text; }
-bool Editor::dragCopies() const { return impl_->held & command; }
+bool Editor::dragCopies() const { return impl_->held & copyModifier(); }
 bool Editor::dropAt(Point p) {
     EditorImpl& i = *impl_;
     std::lock_guard g(i.area->mutex);

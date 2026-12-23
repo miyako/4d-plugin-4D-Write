@@ -960,7 +960,7 @@ invisible.glyph  canvas.background  page.background  page.dimmed
 | Long press | Context menu and selection handles |
 | Pen, pen button | Select, right click |
 
-- `INP-1` Keep the original [Appendix A shortcuts](https://documentation.help/4D-Write/CMU89158.HTM). List any that clash with the current systems and get them approved.
+- `INP-1` Keep the original [Appendix A shortcuts](https://documentation.help/4D-Write/CMU89158.HTM). List any that clash with the current systems and get them approved. **Decided on 24 December 2026:** keys follow the conventions of each system; shortcuts of the original stay where they are free.
 - `INP-2` Pinching must never select text, and scrolling must never edit it.
 - `INP-3` Area property 105 turns gesture zoom off.
 
@@ -1000,7 +1000,7 @@ Ship English, Japanese, French, German and Spanish. Follow the 4D database langu
 
 This list is about what the editor does. How it looks is free (D-29).
 
-- `KEEP-1` Dragging text or a picture moves it, within one area or between two. Ctrl or Command copies instead.
+- `KEEP-1` Dragging text or a picture moves it, within one area or between two. Ctrl on Windows or Option on macOS copies instead.
 - `KEEP-2` Dragging text from a 4D field or variable needs Alt or Option. Most field and variable types can be dropped, as text or as a picture.
 - `KEEP-3` External windows allow drag and drop by default. Form areas follow the form’s Draggable and Droppable settings.
 - `KEEP-4` Goto Full Window (command 20) expands a form area to the whole window, and Return to Form brings it back.

@@ -1,6 +1,7 @@
 // Mouse and keyboard in the pages.
 #include "EditorImpl.h"
 #include <algorithm>
+#include <span>
 #include <cmath>
 
 namespace wr::ui {
@@ -9,24 +10,39 @@ std::int32_t flags(std::uint32_t m) { return (m & shift ? withShift : 0) | (m & 
 
 namespace {
 struct Shortcut { char16_t key; std::uint32_t modifiers; std::int32_t command; };
+// Those of the system come first: they are the ones that menus show. Then those of the original, where they are free.
+const Shortcut kMac[] = {{u'{', command | shift, 711}, {u'|', command | shift, 712}, {u'}', command | shift, 713}, {u'f', command | option, 210}, {u'\u0192', command | option, 210}};
+const Shortcut kWindows[] = {{u'y', command, 2}, {u'l', command, 711}, {u'e', command, 712}, {u'r', command, 713}, {u'j', command, 714}, {u'h', command, 210}};
 const Shortcut kShortcuts[] = {{u'z', command, 1}, {u'z', command | shift, 2}, {u'y', command, 2}, {u'x', command, 3}, {u'c', command, 4}, {u'v', command, 5}, {u'a', command, 7}, {u'n', command, 101}, {u'o', command, 102},
     {u's', command, 103}, {u's', command | shift, 104}, {u'p', command, 108}, {u'f', command, 208}, {u'g', command, 209}, {u'h', command | shift, 210}, {u'b', command, 502}, {u'i', command, 503}, {u'u', command, 521},
     {u'l', command | shift, 711}, {u'e', command | shift, 712}, {u'r', command | shift, 713}, {u'j', command | shift, 714}, {u'k', command, 413}, {u'm', command | shift, 20}, {u'8', command | shift, 316}};
+const Shortcut* shortcut(const std::function<bool(const Shortcut&)>& is) {
+    std::span<const Shortcut> own = convention() == Convention::mac ? std::span<const Shortcut>(kMac) : std::span<const Shortcut>(kWindows);
+    for (const Shortcut& s : own) if (is(s)) return &s;
+    for (const Shortcut& s : kShortcuts) if (is(s)) return &s;
+    return nullptr;
+}
+}
+Convention& convention() {
+#if defined(_WIN32)
+    static Convention c = Convention::windows;
+#else
+    static Convention c = Convention::mac;
+#endif
+    return c;
 }
 std::int32_t shortcutCommand(char16_t c, std::uint32_t m) {
     if (c >= u'A' && c <= u'Z') c = char16_t(c + 32);
-    for (const Shortcut& s : kShortcuts) if (s.key == c && s.modifiers == (m & (command | shift | option))) return s.command;
-    return 0;
+    const Shortcut* s = shortcut([&](const Shortcut& x) { return x.key == c && x.modifiers == (m & (command | shift | option)); });
+    return s ? s->command : 0;
 }
 std::string shortcutText(std::int32_t c) {
-    for (const Shortcut& s : kShortcuts) if (s.command == c) {
-#if defined(_WIN32)
-        return std::string("Ctrl+") + (s.modifiers & shift ? "Shift+" : "") + char(s.key >= u'a' && s.key <= u'z' ? s.key - 32 : s.key);
-#else
-        return std::string(s.modifiers & shift ? "\u21E7" : "") + "\u2318" + char(s.key >= u'a' && s.key <= u'z' ? s.key - 32 : s.key);
-#endif
-    }
-    return {};
+    const Shortcut* s = shortcut([&](const Shortcut& x) { return x.command == c; });
+    if (!s) return {};
+    std::string key(1, char(s->key >= u'a' && s->key <= u'z' ? s->key - 32 : s->key));
+    if (convention() == Convention::windows) return std::string("Ctrl+") + (s->modifiers & shift ? "Shift+" : "") + key;
+    bool typed = s->key == u'{' || s->key == u'}' || s->key == u'|';                  // Shift is part of the character
+    return std::string(s->modifiers & option ? "\u2325" : "") + (s->modifiers & shift && !typed ? "\u21E7" : "") + "\u2318" + key;
 }
 
 // ---- where ------------------------------------------------------------------------------------------------------------------
@@ -405,7 +421,7 @@ void EditorImpl::up(const Input& e) {
             if (!dropAt) return;
             std::int32_t at = *std::exchange(dropAt, std::nullopt), f = flags(e.modifiers);
             StoryRef story = dropStory;
-            bool copies = e.modifiers & ui::command;
+            bool copies = e.modifiers & copyModifier();
             post([this, at, f, story, copies](Host& h) {
                 { std::lock_guard g(area->mutex); area->dropInfo = std::pair{story.frame, at}; }
                 bool stopped = fire(h, area, event::drop, 0, f, eventInfo("drop", "text", at, f));
@@ -517,45 +533,40 @@ void EditorImpl::type(const std::u16string& s, bool composed) {
 void EditorImpl::moveCaret(Key k, std::uint32_t m) {
     Selection& s = area->selection;
     const Flat& f = area->flat();
-    bool extend = m & shift, far = m & (command | option), tall = writingAtCaret() != Writing::horizontal;
+    const bool mac = convention() == Convention::mac, extend = m & shift, tall = writingAtCaret() != Writing::horizontal;
     s.picture.clear();
     std::int32_t at = s.caret, n = f.length();
     bool end = false;
     // Along the line or across it: in vertical text the arrows turn (JPN-3).
-    if (tall) {
+    if (tall && !(m & logical)) {
         bool rl = writingAtCaret() == Writing::verticalRl;
         k = k == Key::up ? Key::left : k == Key::down ? Key::right : k == Key::left ? (rl ? Key::down : Key::up) : k == Key::right ? (rl ? Key::up : Key::down) : k;
+    }
+    // What the modifiers mean on this system. macOS: Option for words and paragraphs, Command for the ends of the line and of
+    // the text; Windows: Ctrl for words and paragraphs, Home and End for the line, with Ctrl for the text.
+    const bool across = k == Key::up || k == Key::down;
+    const bool rtl = !tall && !(m & logical) && f.entries()[f.indexAt(at)].paragraph->props->get(prop::rtl) != 0;
+    bool far = m & (mac ? option : command), all = k == Key::home || k == Key::end ? mac || (m & command) : false;
+    if (mac && (m & command)) {
+        if (across) { k = k == Key::up ? Key::home : Key::end; all = true; }
+        else if (k == Key::left || k == Key::right) k = (k == Key::left) != rtl ? Key::home : Key::end;
     }
     if (k == Key::left || k == Key::right) {
         goal.reset();
         bool back = k == Key::left;
-        const Entry& here = f.entries()[f.indexAt(at)];
-        if (!tall && here.paragraph->props->get(prop::rtl) != 0) back = !back;
+        if (rtl) back = !back;
         if (!s.empty() && !extend && !far) at = back ? area->range().first : area->range().last;
-        else if (far) {
-            const Entry& e = here;
-            if (back && at == e.start) at = std::max(0, at - 1);
-            else if (!back && at == e.start + e.paragraph->length()) at = std::min(n, at + 1);
-            else {
-                auto w = textBreaks().words(e.paragraph->text, languageTagOf(area->document.settings.language));
-                std::int32_t in = at - e.start, to = back ? 0 : e.paragraph->length();
-                for (std::size_t i = 0; i < w.size(); ++i) {
-                    bool word = w[i] < e.paragraph->length() && wordCharacter(e.paragraph->text[std::size_t(w[i])]);
-                    if (back && w[i] < in && word) to = w[i];
-                    if (!back && w[i] > in && word) { to = w[i]; break; }
-                }
-                at = e.start + to;
-            }
-        } else at = nextCluster(f, at, back);
+        else at = far ? area->wordStop(at, !back, mac) : nextCluster(f, at, back);
     } else if (k == Key::home || k == Key::end) {
         goal.reset();
-        if (m & command) at = k == Key::home ? 0 : n;
+        if (all) at = k == Key::home ? 0 : n;
         else { Range r = lineAt(at, s.lineEnd); at = k == Key::home ? r.first : r.last; end = k == Key::end; if (auto spot = layout->find(s.story, r.first); k == Key::end && spot.page >= 0 && !layout->line(spot).wrapped) { end = false; const LineBox& l = layout->line(spot); if (l.to > l.from && !l.last) at = std::max(r.first, at - 1); } }
     } else if (far) {                             // the start and the end of the paragraph
         goal.reset();
         const Entry& e = f.entries()[f.indexAt(at)];
         std::size_t i = f.indexAt(at);
         if (k == Key::up) at = at > e.start ? e.start : i ? f.entries()[i - 1].start : 0;
+        else if (!mac) at = i + 1 < f.entries().size() ? f.entries()[i + 1].start : n;       // Windows: the start of the next one
         else at = at < e.start + e.paragraph->length() ? e.start + e.paragraph->length() : i + 1 < f.entries().size() ? f.entries()[i + 1].start + f.entries()[i + 1].paragraph->length() : n;
     } else {
         bool down = k == Key::down;
@@ -615,36 +626,66 @@ bool EditorImpl::key(const Input& e) {
     if (e.key == Key::function || e.key == Key::none) return false;
     if (drag == Drag::text) { if (e.key == Key::escape) { drag = Drag::none; dropAt.reset(); } return true; }
     if (e.key == Key::escape) { if (!marked.empty()) { marked.clear(); return true; } if (area->selection.story.frame != frameText || !area->selection.story.note.empty()) { area->selectStory({}); ++area->scrolls; return true; } return false; }
-    if (e.key == Key::pageUp || e.key == Key::pageDown) {                        // scrolls, the selection stays
+    const bool mac = convention() == Convention::mac;
+    if (mac && (e.key == Key::home || e.key == Key::end) && !(e.modifiers & (shift | command | option))) {      // scrolls to an end of the text
         Pane& p = pane();
-        double d = e.key == Key::pageUp ? -0.9 : 0.9;
+        bool start = e.key == Key::home;
+        if (vertical() && layout->page(0).writing == Writing::verticalRl) p.x = start ? 1e9 : 0; else if (vertical()) p.x = start ? 0 : 1e9;
+        p.y = start ? 0 : 1e9;
+        clampScroll();
+        return true;
+    }
+    if (e.key == Key::pageUp || e.key == Key::pageDown) {                        // macOS: scrolls, the caret stays unless Option or Shift is down
+        Pane& p = pane();
+        const bool moves = !mac || (e.modifiers & (shift | option));
+        double d = e.key == Key::pageUp ? -0.9 : 0.9, x = p.x, y = p.y;
+        std::optional<Rect> caret;
+        if (moves) { area->endTyping(); reveal(); x = p.x; y = p.y; caret = typingRect(p); }
         if (vertical()) p.x -= d * p.rect.width * (layout->page(0).writing == Writing::verticalRl ? 1 : -1); else p.y += d * p.rect.height;
         clampScroll();
+        if (moves && caret) {                     // the caret keeps its place in the window; at an end of the text it goes there
+            std::int32_t to = e.key == Key::pageUp ? 0 : area->flat().length();
+            if (std::abs(p.x - x) + std::abs(p.y - y) > 1) {
+                Point q{caret->x + caret->width / 2, caret->y + caret->height / 2};
+                if (auto hit = hitAt(q, true)) to = hit->position;
+            }
+            area->select(e.modifiers & shift ? area->selection.anchor : to, to);
+            goal.reset();
+            reveal();
+        }
         return true;
     }
     static const std::unordered_map<int, std::int32_t> codes{{int(Key::left), 28}, {int(Key::right), 29}, {int(Key::up), 30}, {int(Key::down), 31}, {int(Key::enter), 13}, {int(Key::keypadEnter), 3}, {int(Key::tab), 9},
         {int(Key::backspace), 8}, {int(Key::del), 127}, {int(Key::home), 1}, {int(Key::end), 4}};
     auto code = codes.find(int(e.key));
     std::int32_t f = flags(e.modifiers);
-    post([this, e, f, c = code == codes.end() ? 0 : code->second](Host& h) {
+    post([this, e, f, mac, c = code == codes.end() ? 0 : code->second](Host& h) {
         if (fire(h, area, event::key, c, f, eventInfo("key", "text", area->selection.caret, f))) return;
         std::int32_t late = 0;
         {
             std::lock_guard g(area->mutex);
             arrange();
             Area& a = *area;
-            bool word = e.modifiers & (ui::command | option);
             auto edit = [&](const char* label, const std::function<void()>& fn, std::int32_t group = 0) { if (!a.locked()) a.change(label, fn, group); goal.reset(); };
             switch (e.key) {
                 case Key::left: case Key::right: case Key::up: case Key::down: case Key::home: case Key::end: a.endTyping(); moveCaret(e.key, e.modifiers); break;
                 case Key::backspace: case Key::del:
-                    if (!a.selection.picture.empty()) late = 6; else edit("undo.delete", [&] { a.backspace(e.key == Key::del, word); }, 2);
+                    if (!mac && e.key == Key::del && (e.modifiers & shift)) { if (!a.locked()) late = 3; break; }          // Windows: Shift + Delete cuts
+                    if (!a.selection.picture.empty()) late = 6; else edit("undo.delete", [&] {
+                        const bool forward = e.key == Key::del;
+                        std::int32_t at = a.selection.caret, to = at;
+                        if (e.modifiers & (mac ? option : ui::command)) to = a.wordStop(at, forward, mac);
+                        else if (mac && (e.modifiers & ui::command)) {                    // to the start or the end of the line
+                            Range line = lineAt(at, a.selection.lineEnd);
+                            to = forward ? line.last : line.first;
+                        }
+                        a.eraseTo(to != at ? to : nextCluster(a.flat(), at, !forward));
+                    }, 2);
                     break;
-                case Key::enter:
-                    if (e.modifiers & ui::command) late = 406;
+                case Key::enter: case Key::keypadEnter:
+                    if (e.modifiers & ui::command) late = (e.modifiers & shift) && a.section().columns > 1 ? 410 : 406;
                     else edit("undo.typing", [&] { a.insertText(e.modifiers & shift ? u"\n" : u"\r"); }, 1);
                     break;
-                case Key::keypadEnter: late = a.section().columns > 1 ? 410 : 406; break;
                 case Key::tab: {
                     auto cell = cellAt(a.document, a.selection.story, a.selection.caret);
                     if (!cell || (e.modifiers & option)) { if (e.modifiers & shift) break; edit("undo.typing", [&] { a.insertText(u"\t"); }, 1); break; }

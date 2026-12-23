@@ -191,7 +191,8 @@ We did not try this way. Test it with a few documents before you convert them al
 
 - In `wr on key`, `$6` is a Unicode code point, not a Macintosh character code. Compare with `Character code`.
 - Text from an input method (Japanese, Chinese, Korean) does not cause `wr on key`. Use also `wr on composition` or `wr on content change`.
-- Some keys differ from other macOS applications. See [The keyboard](../manual/03-editor.md#the-keyboard). This choice still waits for approval.
+- The keys that move the caret are those of the system, not those of the original. On macOS, Option moves by word and Command goes to the ends of the line; Home and End scroll. On Windows, Page Up and Page Down move the caret. See [The keyboard](../manual/03-editor.md#the-keyboard).
+- Enter on the numeric keypad starts a new paragraph. In the original it was a page break: use Command or Ctrl + Enter.
 
 ### Templates, record fields and trust
 

@@ -222,19 +222,27 @@ void Area::insert(Object o) {
     removeSelection();
     afterEdit(insertObject(document, selection.story, selection.caret, std::move(o), &l));
 }
-void Area::backspace(bool forward, bool word) {
+void Area::backspace(bool forward) { eraseTo(nextCluster(flat(), selection.caret, !forward)); }
+void Area::eraseTo(std::int32_t to) {
     if (!selection.empty()) return removeSelection();
-    std::int32_t at = selection.caret, to = nextCluster(flat(), at, !forward);
-    if (word) {
-        const Entry& e = flat().entries()[flat().indexAt(at)];
-        auto w = textBreaks().words(e.paragraph->text, languageTagOf(document.settings.language));
-        std::int32_t in = at - e.start, best = -1;
-        for (std::int32_t b : w) if (forward ? b > in && best < 0 : b < in) best = b;
-        if (best >= 0) to = e.start + best;
-    }
+    std::int32_t at = selection.caret;
     if (to == at) return;
     eraseRange(document, selection.story, {std::min(at, to), std::max(at, to)});
     afterEdit(std::min(at, to));
+}
+std::int32_t Area::wordStop(std::int32_t at, bool forward, bool ends) {
+    const Flat& f = flat();
+    const Entry& e = f.entries()[f.indexAt(at)];
+    std::int32_t n = e.paragraph->length(), in = at - e.start;
+    if (!forward && in == 0) return std::max(0, at - 1);
+    if (forward && in == n) return std::min(f.length(), at + 1);
+    auto letter = [&](std::int32_t i) { return i >= 0 && i < n && wordCharacter(e.paragraph->text[std::size_t(i)]); };
+    std::int32_t to = forward ? n : 0;
+    for (std::int32_t b : textBreaks().words(e.paragraph->text, languageTagOf(document.settings.language))) {
+        if (!forward) { if (b < in && letter(b)) to = b; }
+        else if (b > in && (ends ? letter(b - 1) : letter(b))) return e.start + b;
+    }
+    return e.start + to;
 }
 void Area::setCharacters(const std::function<void(Props&)>& fn) {
     auto apply = [&](Run& r) { Props p = *r.props; fn(p); r.props = share(std::move(p)); };

@@ -10,6 +10,8 @@ Case of
 				EXECUTE METHOD("gui_full_step")
 			: (Form.mode="vertical")
 				EXECUTE METHOD("gui_vertical_step")
+			: (Form.mode="window")
+				EXECUTE METHOD("gui_window_step")
 			: (Form.mode="system")  // the plug-in types
 				If (Form.step>=4) & (Form.step<=10)
 					gui_shot("gui_ime_system_"+String(Form.step))

@@ -20,46 +20,49 @@ Zoom goes from 25 to 800 percent, with the slider, a pinch, or Ctrl or Command a
 
 ## The keyboard
 
-> **Waiting for approval.** Some keys below follow the original 4D Write, not the habits of macOS. They may still change.
+The keys are those of the system.
 
-| Keys | |
+| | macOS | Windows |
+|:--|:--|:--|
+| By character or line | Arrows | Arrows |
+| By word | Option + ← → | Ctrl + ← → |
+| Start or end of the line | Command + ← → | Home, End |
+| By paragraph | Option + ↑ ↓ | Ctrl + ↑ ↓ |
+| Start or end of the text | Command + ↑ ↓ | Ctrl + Home, End |
+| Scroll to the start or end | Home, End. The caret stays | |
+| By screen | Option + Page Up, Page Down | Page Up, Page Down |
+| Scroll by screen | Page Up, Page Down. The caret stays | |
+| Delete a word | Option + Delete ⌫ or ⌦ | Ctrl + Backspace or Delete |
+| Delete to the start or end of the line | Command + Delete ⌫ or ⌦ | |
+| Copy, cut, paste | Command + C, X, V | Ctrl + C, X, V, or Ctrl + Insert, Shift + Delete, Shift + Insert |
+
+Shift with a key that moves the caret extends the selection. In vertical text the arrows follow the text: ↑ and ↓ move along the line.
+
+| On both | |
 |:--|:--|
-| Arrows | By character or line |
-| Ctrl or Command + ← → | By word |
-| Ctrl or Command + ↑ ↓ | By paragraph |
-| Home, End | Start or end of the line |
-| Ctrl or Command + Home, End | Start or end of the document |
-| Page up, Page down | Scroll. The caret stays |
-| Shift with any of these but the page keys | Extends the selection |
-| Ctrl or Command + Backspace, Delete | Delete a word |
+| Command or Ctrl + Enter | Page break |
+| Command or Ctrl + Shift + Enter | Column break in a text with columns |
 | Tab in a table | The next cell. After the last one, a new row |
-| Alt or Option + Tab in a table | A tab |
-| Enter of the numeric keypad | Page break, or column break in a text with columns |
+| Option or Alt + Tab in a table | A tab |
 | Escape in a header, footer or footnote | Back to the text |
 
-On macOS these differ from other applications:
-
-| Keys | Here | Usual on macOS |
+| Command | macOS | Windows |
 |:--|:--|:--|
-| Command + ← → | By word | Start or end of the line |
-| Command + ↑ ↓ | By paragraph | Start or end of the document |
-| Command + Backspace | Deletes a word | Deletes to the start of the line |
-| Home, End | Start or end of the line | Scroll to the start or end |
+| Undo | ⌘Z | Ctrl+Z |
+| Redo | ⇧⌘Z | Ctrl+Y |
+| Select all | ⌘A | Ctrl+A |
+| New, open, save, save as, print | ⌘N, ⌘O, ⌘S, ⇧⌘S, ⌘P | Ctrl+N, O, S, Shift+S, P |
+| Find, find next | ⌘F, ⌘G | Ctrl+F, Ctrl+G or F3 |
+| Replace | ⌥⌘F | Ctrl+H |
+| Bold, italic, underline | ⌘B, ⌘I, ⌘U | Ctrl+B, I, U |
+| Left, center, right | ⌘{, ⌘\|, ⌘} | Ctrl+L, E, R |
+| Justify | ⇧⌘J | Ctrl+J |
+| Link | ⌘K | Ctrl+K |
+| Show invisible characters | ⇧⌘8 | Ctrl+Shift+8 |
+| Full window | ⇧⌘M | Ctrl+Shift+M |
+| Apply a style sheet | ⇧⌘ and its key | Ctrl+Shift and its key |
 
-Option + ← → also moves by word, as usual on macOS.
-
-| Ctrl or Command and | |
-|:--|:--|
-| Z, Shift Z or Y | Undo, redo |
-| X, C, V, A | Cut, copy, paste, select all |
-| N, O, S, Shift S, P | New, open, save, save as, print |
-| F, G, Shift H | Find, find next, replace |
-| B, I, U | Bold, italic, underline |
-| Shift L, E, R, J | Left, center, right, justify |
-| K | Link |
-| Shift 8 | Show invisible characters |
-| Shift M | Full window |
-| Shift and the key of a style sheet | Apply it |
+The shortcuts of the original for alignment (Shift with L, E, R or J) and Replace (Shift with H) work too.
 
 Shortcuts of your own 4D menus may use the same keys. Check them in your application.
 
@@ -67,7 +70,7 @@ Shortcuts of your own 4D menus may use the same keys. Check them in your applica
 
 - Double-click selects a word and the space after it. Triple-click selects a paragraph.
 - Click in the left margin to select a line, double-click there for a paragraph.
-- Drag a selection to move it. In a table, drag the edge of a column to resize it.
+- Drag a selection to move it. Option on macOS, or Ctrl on Windows, copies it. In a table, drag the edge of a column to resize it.
 - Double-click a picture to open its panel. Ctrl or Command and a click reaches a picture behind the text.
 - Right-click opens a menu.
 

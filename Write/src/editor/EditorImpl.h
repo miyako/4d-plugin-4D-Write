@@ -195,7 +195,5 @@ struct EditorImpl {
     void spell(Host&);
 };
 std::int32_t flags(std::uint32_t modifiers);      // for events
-std::string shortcutText(std::int32_t command);
-std::int32_t shortcutCommand(char16_t, std::uint32_t modifiers);
 
 }  // namespace wr::ui

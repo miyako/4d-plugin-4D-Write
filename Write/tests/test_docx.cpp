@@ -447,6 +447,11 @@ TEST(docx_of_other_programs) {
     CHECK_EQ(words(d), std::string("Strict 漢&"));
     CHECK_NEAR(lookAt(d, 0).get(prop::left), 72, 1e-9);
 
+    // Pages: a color for an underline that is not there, and strike with dstrike off after it.
+    d = opened(package("<w:p><w:r><w:rPr><w:strike w:val=\"1\"/><w:dstrike w:val=\"0\"/><w:u w:color=\"ffffff\"/></w:rPr><w:t>Pages</w:t></w:r></w:p><w:p><w:r><w:rPr><w:u/><w:strike w:val=\"0\"/><w:dstrike w:val=\"0\"/></w:rPr><w:t>x</w:t></w:r></w:p>"), r);
+    CHECK(lookAt(d, 0).get(prop::underline) == 0 && lookAt(d, 0).get(prop::strike) == 1);
+    CHECK(lookAt(d, 1).get(prop::underline) == 1 && lookAt(d, 1).get(prop::strike) == 0);
+
     // Paragraphs that share a frame, and a style that takes the space between its paragraphs away.
     std::string frame = "<w:pBdr><w:top w:val=\"single\" w:sz=\"4\" w:space=\"1\" w:color=\"auto\"/><w:bottom w:val=\"single\" w:sz=\"4\" w:space=\"1\" w:color=\"auto\"/></w:pBdr>";
     d = opened(package(p("a", frame + "<w:spacing w:after=\"200\"/><w:contextualSpacing/>") + p("b", frame + "<w:spacing w:after=\"200\"/>")), r);

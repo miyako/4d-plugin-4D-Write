@@ -16,24 +16,28 @@ All 158 commands of 2004 and 15 new ones, the editor, printing, WriteKit, the tu
 | Typing, clicking, Backspace, undo and a shortcut in 4D, and a scripted Japanese composition | `python3 tools/run_gui_tests.py gui_form gui_ime` | pass |
 | The Japanese input method of macOS in 4D: typing, a switch to vertical text through the menu, converting, a click, Shift and the arrows | `python3 tools/run_gui_tests.py gui_ime_system` | pass |
 | Vertical text in 4D: the arrows with Shift, clicks, typing | `python3 tools/run_gui_tests.py gui_vertical` | pass |
+| The question to save when a `cs.Write.Window` closes: Cancel, Save, Don't Save | `python3 tools/run_gui_tests.py gui_window` | pass |
 | Records, full window and printing in 4D | `python3 tools/run_gui_tests.py gui_record gui_full gui_print` | pass |
 | Pipeline scripts | `python3 tools/run_pipeline_tests.py` | 240 tests pass |
 | The signed macOS package, unpacked, in tool4d | `python3 tools/package_local.py` | signature valid, 32 of 32 tutorial steps |
 
 The package is universal and signed, but **not notarized**: Gatekeeper rejects a downloaded copy. The Intel code passed the native tests in Rosetta on 23 December; it was not run on an Intel Mac.
 
-### Test macOS again
+The Windows work was merged on 24 December and all of this ran again on the merged code, except the tutorial in the window. A real drop from another program was not tried on macOS.
 
-The Windows work changed shared code after these checks:
+### Other programs
 
-| File | Change |
-|:--|:--|
-| `plugin/PluginArea.cpp` | **Drag and drop from other programs**: the area refused every drop, because `PA_GetDragPositions` gives 0, 0 except for `eAE_Drag`. It now reads the position from the event. macOS runs the same code, so try a drop there. Text comes from `com.4d.private.text.utf16` first, HTML also from `com.4d.private.text.html` |
-| `plugin/Adapter.h`, `plugin/PluginArea.cpp` | `positionAt()`, and `TextInput::rest()`, which on macOS ends the input as before |
-| `editor/Editor.cpp` | `press()` closes an open menu first: the menu could take the click and run another command. A label is read as what it shows, so that numbers in panels are read |
-| `formats/RtfRead.cpp` | A PostScript font name of TextEdit becomes its family also when the font is not installed |
-| `layout/Layout.cpp` | A missing `<iterator>` |
-| Tutorial | Lesson 6 takes a Japanese font that the computer has. `tutorial_form_check` waits until the area is ready |
+34 documents, among them those of the tutorial, went as DOCX through **Word 16.118** and **Pages 16.0** on macOS: opened, saved again as DOCX and read back.
+
+| | Word | Pages |
+|:--|:--|:--|
+| Text | The same, but for a date that Word updates | The same, but for contents and page numbers that Pages writes as text, and a page number that follows the longer document |
+| Pages | The same number in all 34 | One more in two: Pages puts some lines and tables further apart |
+| Look, drawn by this plug-in before and after | 33 the same or nearly so; `sample` differs a little on its three pages | Nine compared by eye. Vertical text only when the whole document has it; no line between columns; no space inside a frame |
+
+This found three faults, now corrected: Japanese font names as Pages writes them became Arial, a color without an underline became an underline, and strikethrough was lost.
+
+Not tried: how Word shows the pages, only how many there are; documents of customers; 4D Write Pro.
 
 ### Speed
 
@@ -50,6 +54,8 @@ The Windows work changed shared code after these checks:
 Memory is over the budget of `DESIGN.md`: about 94 MB for 10,000 paragraphs. `write_bench` ends with an error because of it.
 
 ## Windows
+
+> The results below are from before the merge of 24 December. Test again on Windows: the keys, which now follow the system, `gui_vertical`, `gui_window` and the changes to `HostWin.cpp`. See the [hand-off](WINDOWS-HANDOVER.md).
 
 24 December 2026. Windows 11 Home 10.0.26300 for ARM, in a virtual machine with two processors on Apple silicon, so
 the x64 plugin ran under emulation. 4D 21.2 (x64), Visual Studio 2022 with ClangCL, display at 200%.
@@ -105,19 +111,14 @@ the x64 plugin ran under emulation. 4D 21.2 (x64), Visual Studio 2022 with Clang
 - `writectl convert` writes the right file but ends with exit code 2170 when a document holds a PDF picture. The same
   library calls in another program end with 0. The cause is not known.
 
-## Decision for the owner
-
-**Keys on macOS.** The keys follow the original 4D Write. Command + arrows, Home and End differ from other Mac applications. [The table](manual/03-editor.md#the-keyboard) lists them.
-
 ## Not done
 
-- **Release**: the workflows are in place and were never run. Windows signing waits for [the policy entry](https://github.com/miyako/4d-windows-signing/pull/148). The Apple secrets of this repository are not set.
+- **Release**: the workflows are in place and were never run. Windows signing waits for [the policy entry](https://github.com/miyako/4d-windows-signing/pull/148). The Apple secrets of this repository are set, but were not tried.
 - **Original documents** cannot be read. The [migration guide](migration/README.md#old-documents) has the ways around it.
 - Automatic hyphenation, hanging punctuation, regular expressions in Find
 - Templates cannot be saved through area properties 10 and 11
 - No selection handles for touch, no tooltips, and the ruler does not move margins
 - Text cannot be dragged to other objects of a form
-- A window opened with `cs.Write.Window` closes without asking to save
 - A form prints an area up to 14,400 points high, always as horizontal pages, and without pictures placed on the page
 - PDF pictures are drawn by the system, not by PDFium as `DESIGN.md` says
 - Screen readers get the text only while the area has the keyboard, without its formatting
@@ -136,7 +137,8 @@ the x64 plugin ran under emulation. 4D 21.2 (x64), Visual Studio 2022 with Clang
 - Input methods other than the Japanese one of macOS
 - Menus and panels with the mouse in 4D
 - VoiceOver
-- Exported files in Word, Pages or LibreOffice
+- Exported files in LibreOffice, and in Word on Windows
+- A click with the mouse on the close box of a `cs.Write.Window`: `gui_window` runs what it does
 - Comparison with the plug-in of 2004, or with one of its documents: the manuals were the only source
 - The export methods of the migration guide in 4D 2004, and its way through 4D Write Pro
 - A real printer: prints went to PDF

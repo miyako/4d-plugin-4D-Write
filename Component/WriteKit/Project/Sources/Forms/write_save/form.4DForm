@@ -1,0 +1,79 @@
+{
+	"$4d": {
+		"version": "1",
+		"kind": "form"
+	},
+	"destination": "detailScreen",
+	"windowSizingX": "fixed",
+	"windowSizingY": "fixed",
+	"width": 440,
+	"height": 124,
+	"events": [
+		"onLoad",
+		"onClick"
+	],
+	"method": "method.4dm",
+	"pages": [
+		null,
+		{
+			"objects": {
+				"message": {
+					"type": "input",
+					"dataSource": "Form.message",
+					"dataSourceTypeHint": "text",
+					"enterable": false,
+					"focusable": false,
+					"left": 20,
+					"top": 20,
+					"width": 400,
+					"height": 48,
+					"borderStyle": "none",
+					"fill": "transparent",
+					"fontTheme": "main",
+					"wordwrap": "normal",
+					"multiline": "yes"
+				},
+				"save": {
+					"type": "button",
+					"left": 300,
+					"top": 84,
+					"width": 120,
+					"height": 24,
+					"focusable": true,
+					"events": [
+						"onClick"
+					],
+					"text": "Save",
+					"defaultButton": true
+				},
+				"cancel": {
+					"type": "button",
+					"left": 172,
+					"top": 84,
+					"width": 120,
+					"height": 24,
+					"focusable": true,
+					"events": [
+						"onClick"
+					],
+					"text": "Cancel",
+					"shortcutKey": "[Esc]"
+				},
+				"dont": {
+					"type": "button",
+					"left": 20,
+					"top": 84,
+					"width": 120,
+					"height": 24,
+					"focusable": true,
+					"events": [
+						"onClick"
+					],
+					"text": "Don’t Save",
+					"shortcutKey": "d",
+					"shortcutAccel": true
+				}
+			}
+		}
+	]
+}
