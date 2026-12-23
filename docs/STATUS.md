@@ -122,7 +122,7 @@ Build and Test workflow passed the native and 4D tests on one, without windows, 
 - Hyphenation of languages other than English, French, German, Spanish, Italian, Dutch and Portuguese
 - No selection handles for touch
 - Text cannot be dragged to other objects of a form
-- `Print form` in 4D 21.3 prints an area at its size in the form, although the area asks for the height of its text: the rest is cut (`PRN-6`). `PRINT RECORD` and `PRINT SELECTION` were not tried
+- `Print form` and `PRINT RECORD` in 4D 21.3 print an area at its size in the form, whatever height it asks for: the rest is cut (`PRN-6`). `PRINT SELECTION` was not tried
 - PDF pictures are drawn by the system, not by PDFium as `DESIGN.md` says
 - Screen readers get the text only while the area has the keyboard, without its formatting
 

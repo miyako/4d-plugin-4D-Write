@@ -1080,7 +1080,7 @@ A document holding expressions or method links is code. The rule below protects 
 - `PRN-3` Printing must use 4D’s current printer and honour file and PDF destinations.
 - `PRN-4` `WR Print settings to BLOB` writes versioned JSON: paper, orientation, scale, copies, collate, page range, colour, duplex, margins and driver hints. An unknown printer falls back to the default one with a warning.
 - `PRN-5` A print settings blob from the original plug-in returns error 1074, the documented code for an invalid blob. It holds driver data from systems that no longer exist.
-- `PRN-6` When 4D prints a form, the area grows to show its whole document, like a variable-frame text field. Area property 4 keeps it at a fixed size instead. Page setup, headers, footers and breaks from the document do not apply there. Vertical text keeps the height of the area and goes on in blocks of that height below. A picture on the page keeps its distance from the text that its page starts with.
+- `PRN-6` When 4D prints a form, the area asks for the height of its whole document, like a variable-frame text field. 4D 21.3 ignores that and cuts the rest. Area property 4 keeps it at a fixed size instead. Page setup, headers, footers and breaks from the document do not apply there. Vertical text keeps the height of the area and goes on in blocks of that height below. A picture on the page keeps its distance from the text that its page starts with.
 
 * `PRN-7` `WR PRINT (area; mode; nbCopies)` prints values (0) or references (1) with no dialog.
 * `PRN-8` `WR PRINT MERGE (area; table; display)` shows the print settings dialog only when `display` is 1.

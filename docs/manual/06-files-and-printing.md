@@ -115,7 +115,7 @@ Printing was tested to PDF, not on paper.
 
 The area is drawn at the size that it has in the form.
 
-**`Print form` does not let it grow.** The area tells 4D the height that its text needs, but 4D 21 prints it at its size in the form, and cuts what does not fit. Make the object high enough, or use `WR PRINT`. Whether the area grows with `PRINT RECORD` and `PRINT SELECTION` was not tried. `wr fixed print size` with 1 stops the area from asking for more height.
+**It does not grow with its text.** 4D 21 prints it at its size in the form, with `Print form` and with `PRINT RECORD`, and cuts what does not fit. Make the object high enough, or use `WR PRINT`. `PRINT SELECTION` was not tried. The area still tells `Print form` the height that it needs, in case a later 4D uses it; `wr fixed print size` with 1 stops that.
 
 - Headers, footers and page breaks are not printed there. Use `WR PRINT` for the document as it is.
 - A picture on a page keeps its distance from the text that its page starts with. One that is on every page is printed once, at the top.

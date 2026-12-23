@@ -209,7 +209,7 @@ We did not try this way. Test it with a few documents before you convert them al
 ### Printing
 
 - A PDF file can be the destination on macOS and, new, on Windows (not tested there): `WR SET PRINT OPTION` with `wr destination option` 3.
-- Forms with an area print at the size that the area has in the form. `Print form` in 4D 21 does not let it grow, so make it high enough for its text. On Windows it can come out blank; see [Print a form](../manual/06-files-and-printing.md#print-a-form).
+- Forms with an area print at the size that the area has in the form. 4D 21 does not let it grow, so make it high enough for its text. On Windows it can come out blank; see [Print a form](../manual/06-files-and-printing.md#print-a-form).
 - Old BLOBs with print settings give error 1074.
 
 ### Layout

@@ -43,6 +43,7 @@ struct View final : TextInputClient {
     std::string title;                            // that the window has
     std::weak_ptr<View> over;                     // the other area that dragged text is above
     FormPages printed;                            // the whole document at the width of the object
+    decltype(Area::version) printedVersion{};     // of the document that was laid out
 
     ~View() override { if (input) input->end(); }
     void send(ui::Input e) { editor->handle(e); }
@@ -248,9 +249,13 @@ void update(PA_PluginParameters p, View& v) {
 }
 // 4D prints a form with a new instance of its areas. The area grows to its whole document (PRN-6), without the pages of that document.
 void preparePrint(View& v, double width, double height) {
-    if (v.printed.layout) return;
     Document d;
-    { std::lock_guard g(v.area->mutex); d = v.area->document; }
+    {
+        std::lock_guard g(v.area->mutex);
+        if (v.printed.layout && v.printedVersion == v.area->version) return;           // the form method can still change it
+        v.printedVersion = v.area->version;
+        d = v.area->document;
+    }
     computeDocument(host(), v.area, d, [&] { std::lock_guard g(v.area->mutex); return mayRun(*v.area); }());
     v.printed = formPages(d, width, height);
 }
@@ -285,7 +290,7 @@ bool printEvent(PA_PluginParameters p, const ViewPtr& v, PA_AreaEvent e) {
     switch (e) {
         case eAE_Deinit: return false;
         case eAE_LoadRecord: loadRecord(*v); return true;
-        case eAE_TestPrintSize: return true;
+        case eAE_TestPrintSize: return true;                                     // from PRINT RECORD, before the form method; 4D 21.3 ignores an answer
         case eAE_GetPrintSize: {
             Rect r = rectOf(p);
             double h = r.height;
