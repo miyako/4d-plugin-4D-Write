@@ -64,7 +64,7 @@ Function _closing() : Boolean
 Function _text($name : Text) : Text
 	var $value : Integer
 	var $text; $language : Text
-	var $all : Object
+	var $all; $texts : Object
 	$all:={}
 	$all.en:={ask: "Save the changes to this document?"; save: "Save"; dont: "Don’t Save"; cancel: "Cancel"}
 	$all.ja:={ask: "この書類の変更を保存しますか?"; save: "保存"; dont: "保存しない"; cancel: "キャンセル"}
@@ -73,4 +73,5 @@ Function _text($name : Text) : Text
 	$all.es:={ask: "¿Guardar los cambios de este documento?"; save: "Guardar"; dont: "No guardar"; cancel: "Cancelar"}
 	WR GET AREA PROPERTY(This.area.ref; wr interface language; $value; $text)
 	$language:=($value>0) & ($value<6) ? ["en"; "ja"; "fr"; "de"; "es"][$value-1] : Substring(Get database localization(Current localization; *); 1; 2)
-	return ($all[$language]=Null ? $all.en : $all[$language])[$name]
+	$texts:=$all[$language]=Null ? $all.en : $all[$language]
+	return String($texts[$name])

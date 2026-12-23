@@ -177,6 +177,26 @@ TEST(ui_keys_mac) {
     CHECK_EQ(ui::shortcutText(210), std::string("\u2325\u2318F"));
     ui::convention() = ui::Convention::windows;
 }
+// Page Down and Page Up go on where a page holds little text: the caret has nowhere to land in the empty part of it.
+TEST(ui_page_keys_empty_page) {
+    Screen s(700, 300);
+    for (ui::Convention c : {ui::Convention::windows, ui::Convention::mac}) {
+        ui::convention() = c;
+        std::uint32_t m = c == ui::Convention::mac ? std::uint32_t(ui::option) : 0u;
+        for (int i = 0; i < 3; ++i) { s.type("One line"); s.key(Key::enter, ui::command); }
+        s.type("The end");
+        s.area->select(0, 0);
+        std::int32_t n = s.area->flat().length(), at = 0;
+        for (int i = 0; i < 40 && at < n; ++i) { s.key(Key::pageDown, m); CHECK(s.area->selection.caret > at); if (s.area->selection.caret <= at) break; at = s.area->selection.caret; }
+        CHECK_EQ(at, n);
+        for (int i = 0; i < 40 && at > 0; ++i) { s.key(Key::pageUp, m); CHECK(s.area->selection.caret < at); if (s.area->selection.caret >= at) break; at = s.area->selection.caret; }
+        CHECK_EQ(at, 0);
+        s.key(Key::pageDown, m | ui::shift); s.key(Key::pageDown, m | ui::shift);
+        CHECK_EQ(s.area->selection.anchor, 0);
+        s.area->select(0, 0);
+    }
+    ui::convention() = ui::Convention::windows;
+}
 TEST(ui_page_keys) {
     Screen s;
     for (int i = 0; i < 120; ++i) { s.type("line"); s.key(Key::enter); }
