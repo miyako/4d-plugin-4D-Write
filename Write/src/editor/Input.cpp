@@ -649,7 +649,10 @@ bool EditorImpl::key(const Input& e) {
                 Point q{caret->x + caret->width / 2, caret->y + caret->height / 2};
                 if (auto hit = hitAt(q, true)) to = hit->position;
             }
-            area->select(e.modifiers & shift ? area->selection.anchor : to, to);
+            const bool up = e.key == Key::pageUp;
+            const std::int32_t from = area->selection.caret;
+            if (up ? to < from : to > from) area->select(e.modifiers & shift ? area->selection.anchor : to, to);
+            else moveCaret(up ? Key::up : Key::down, (e.modifiers & shift) | logical);      // nothing but empty page there: the next line, or the key would stay here for ever
             goal.reset();
             reveal();
         }

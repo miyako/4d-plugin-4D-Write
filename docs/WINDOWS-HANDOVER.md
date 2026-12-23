@@ -86,7 +86,7 @@ python tools/run_gui_tests.py --engine "C:\Program Files\4D\<version>\4D\4D.exe"
 
 | Command | Expected |
 |:--|:--|
-| `ctest` | `write_tests` (98), `fuzz`, `sources`, `contract`, `dialogs`, `test_methods`, `cli`, `link_closure` |
+| `ctest` | `write_tests` (103), `fuzz`, `sources`, `contract`, `dialogs`, `test_methods`, `cli`, `link_closure` |
 | `run_4d_tests.py test_component_compile` | `PASS`: WriteKit compiles. Run it first: a compiled project cannot load WriteKit before that |
 | `run_4d_tests.py` | One `ok` line for each of 9 tests, then `PASS` |
 | `run_4d_tests.py test_compile`, then `--compiled` | `PASS` both times. Warnings 533.4 (a parameter left out) are normal |
@@ -193,9 +193,10 @@ the composition is caught.
 ### Keyboard
 
 The keys follow the system since 24 December 2026: `ui::convention()` in `editor/Editor.h`, the table in
-`docs/manual/03-editor.md`. **New on Windows, not yet tried there:** Page Up/Down move the caret, Ctrl+↓ goes to the start of
+`docs/manual/03-editor.md`. Tried on Windows with real key presses on 24 December: Page Up/Down move the caret, Ctrl+↓ goes to the start of
 the next paragraph, Ctrl+Y, L, E, R, J and H, F3, Ctrl+Insert, Shift+Insert, Shift+Delete, and Enter on the keypad as Enter.
-Also new: `gui_window`, the question to save when a `cs.Write.Window` closes (it clicks the close box). Check that 4D's menu shortcuts do not take Ctrl+B, I, U, Z, Y before the area sees them.
+4D's menu shortcuts take none of these, nor Ctrl+B, I, U, Z.
+`gui_window` answers the question to save when a `cs.Write.Window` closes, but runs the method of the close box; a real click on it was tried by hand.
 
 ### Clipboard and drag and drop
 
