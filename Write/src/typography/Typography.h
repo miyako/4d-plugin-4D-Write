@@ -72,6 +72,11 @@ struct ShapeOptions {
 std::string shownText(const Document&, const Object&, const ShapeOptions&);          // "" for pictures and invisible code
 ShapedPtr shape(const Document&, const Paragraph&, const ShapeOptions&);
 ShapedPtr shapeText(const std::u16string&, const Look&, bool vertical = false);       // one look: ruby, bullets, headings of the editor
+// Automatic tate-chu-yoko takes 2 to 4 half-width digits that are not part of a longer half-width word, such as
+// "12.5" or "10:30". The length of the number that starts at `at`, or 0.
+std::size_t shortNumber(std::u16string_view, std::size_t at);
+// Some short number in these blocks stands across the line only because of that: formats that lack it report it.
+bool usesAutomaticTate(const Document&, const Blocks&);
 // Where a word may be divided: how many characters come before. Lower case; empty without patterns for the language.
 std::vector<std::int32_t> hyphenPoints(std::u16string_view word, const std::string& language);
 double hyphenWidth(const Shaped&, std::int32_t look, ShapedPtr* glyphs = nullptr);

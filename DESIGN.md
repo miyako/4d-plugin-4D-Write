@@ -658,7 +658,7 @@ Vertical text must be laid out as vertical text. Rotating a horizontal page is n
 | Kinsoku | Follow JIS X 4051. Strict mode (document property 103) also keeps small kana, the prolonged sound mark and iteration marks off the start of a line. Hanging punctuation is optional. |
 | Glyph forms | Use the OpenType `vert` feature, with `vrt2` as fallback. |
 | Latin text | Rotate it 90°, unless text property 111 asks for upright. |
-| Tate-chu-yoko | Set one or two digits upright automatically when text property 112 is automatic. Allow longer runs explicitly. |
+| Tate-chu-yoko | Text property 112 is automatic unless something sets it: two to four half-width digits that are not part of a longer half-width word (not “12.5” or “10:30”) stand across the column. On takes any half-width run; off takes none. |
 | Ruby | Right of the column in vertical text, above the line in horizontal text. Widen line spacing when it would collide. |
 | Bouten | Sesame, dot and circle marks through text property 110. |
 | Line grid | Pitch from document property 104. Ruby and bouten sit outside the grid. |
@@ -671,7 +671,7 @@ Vertical text must be laid out as vertical text. Rotating a horizontal page is n
 | Vertical, right to left | `w:textDirection` `tbRl` | `writing-mode: vertical-rl` | Section text-flow control | Positioned glyphs, logical reading order in tags |
 | Vertical, left to right | `w:textDirection` `tbLrV` | `writing-mode: vertical-lr` | Report as degraded | As above |
 | Ruby | `w:ruby` | `<ruby>` | `EQ` field, as Word writes it | Drawn, tagged as ruby |
-| Tate-chu-yoko | `w:eastAsianLayout` with `w:vert` | `text-combine-upright` | Report as degraded | Drawn |
+| Tate-chu-yoko | `w:eastAsianLayout` with `w:vert`; automatic is reported as degraded | `text-combine-upright`; automatic is not written | Report as degraded | Drawn |
 | Bouten | `w:em` | `text-emphasis` | Matching accent control | Drawn |
 | Line grid | `w:docGrid` | Report as degraded | Section grid control | Drawn |
 

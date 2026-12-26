@@ -85,6 +85,8 @@ $doc.close()
 ```
 <!-- END sample -->
 
+In vertical text, a number of two to four half-width digits, such as the 12 of “12月”, stands upright across the line (縦中横). Numbers such as “12.5” or “10:30” lie sideways with the Latin text. To change this for some text, set `wr tate chu yoko` to 0 (off), 1 (on, for any half-width characters) or 2 (automatic, the default), or choose it in the Character panel.
+
 ## Tables
 
 A table has rows and cells. Each cell holds paragraphs. `WR INSERT TABLE` makes one at the caret; `WR SET TABLE PROPERTY` changes the cells that are selected. The classes are easier:

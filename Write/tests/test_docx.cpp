@@ -53,6 +53,20 @@ TEST(docx_round_trip) {
     compare(d, l.document);
 }
 
+TEST(docx_tate_chu_yoko) {                           // automatic is not said; on and off are
+    for (int value : {0, 1, 2}) {
+        Document d = Document::blank();
+        Run run;
+        if (value != 2) run.props = share(Props().set(prop::tateChuYoko, value));
+        insertFragment(d, {}, 0, fragmentOfText(u"第12号", run, nullptr));
+        mutableSection(d, 0).writing = Writing::verticalRl;
+        Report w, r;
+        Loaded l = readDocx(writeDocx(d, {}, w), {}, r);
+        CHECK_EQ(Flat(l.document, {}).entries()[0].paragraph->runs[0].props->get(prop::tateChuYoko), value);
+        CHECK_EQ(w.clean(), value != 2);                 // Word has no automatic
+    }
+}
+
 namespace {
 struct Dice { std::uint32_t s; std::uint32_t operator()(std::uint32_t n) { s = s * 1664525u + 1013904223u; return (s >> 8) % n; } bool one(std::uint32_t n) { return (*this)(n) == 0; } double real(double a, double b) { return a + (b - a) * (*this)(1000) / 999.0; } };
 Props someProps(Dice& x, const Document& d, bool ofParagraph) {

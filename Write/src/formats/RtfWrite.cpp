@@ -5,6 +5,7 @@
 #include "core/Text.h"
 #include "layout/Layout.h"
 #include "render/Render.h"
+#include "typography/Typography.h"
 #include <algorithm>
 #include <chrono>
 #include <cmath>
@@ -281,7 +282,7 @@ private:
         if (p.get(prop::colorAlpha) != 1) lose(all, "textTransparency");
         if (p.get(prop::ligatures) == 0) lose(all, "ligatures");
         if (p.get(prop::orientation) != 0) lose(all, "textOrientation");
-        if (p.get(prop::tateChuYoko) != 0) lose(all, "tateChuYoko");
+        if (p.has(prop::tateChuYoko)) lose(all, "tateChuYoko");
         if (p.get(prop::user) != 0) lose(all, "userProperty");
         return s;
     }
@@ -690,6 +691,7 @@ private:
         o += numbers[std::clamp(s.numberFormat, 0, 5)];
         if (s.grid > 0) o += word("sectspecifyl\\sectlinegrid", twips(s.grid));
         if (s.writing != Writing::horizontal) { o += "\\vertsect\\stextflow1"; if (s.writing == Writing::verticalLr) r.add(Report::degraded, "verticalLeftToRight"); }
+        if (s.writing != Writing::horizontal && usesAutomaticTate(d, s.stories[frameText])) r.add(Report::degraded, "tateChuYoko");
         if (s.balance && s.columns > 1) r.add(Report::degraded, "balancedColumns");
         auto near = [](double a, double b) { return std::fabs(a - b) < 0.05; };
         if (!near(p.headerBottom, std::max(p.headerTop, p.top - 8)) || !near(p.footerTop, std::max(p.footerBottom, p.bottom - 8))) r.add(Report::degraded, "headerHeight");
