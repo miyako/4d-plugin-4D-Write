@@ -320,6 +320,29 @@ std::string shownText(const Document&, const Object& o, const ShapeOptions& s) {
     }
 }
 
+static bool digit(char16_t c) { return c >= '0' && c <= '9'; }
+std::size_t shortNumber(std::u16string_view t, std::size_t at) {
+    auto joins = [&](std::size_t i) { return t[i] > 0x20 && t[i] < 0x7F; };
+    if (at >= t.size() || (at && joins(at - 1))) return 0;
+    std::size_t j = at;
+    while (j < t.size() && digit(t[j])) ++j;
+    return j - at >= 2 && j - at <= 4 && (j == t.size() || !joins(j)) ? j - at : 0;
+}
+bool usesAutomaticTate(const Document& d, const Blocks& blocks) {
+    Props base = d.settings.defaults;
+    for (const Entry& e : Flat(blocks).entries()) {
+        const Paragraph& p = *e.paragraph;
+        std::size_t at = 0;
+        for (const Run& r : p.runs) {
+            Props look = base;
+            look.merge(*p.props).merge(*r.props);
+            if (look.get(prop::tateChuYoko) == 2) for (std::size_t i = at; i < at + std::size_t(r.length); ++i) if (shortNumber(p.text, i)) return true;
+            at += std::size_t(r.length);
+        }
+    }
+    return false;
+}
+
 static ShapedPtr shapeUnits(std::shared_ptr<Shaped> out, std::vector<Unit> u, bool vertical, bool rtl, bool strict, char16_t decimal) {
     std::lock_guard g(textMutex());
     out->rtl = rtl;
@@ -349,10 +372,11 @@ static ShapedPtr shapeUnits(std::shared_ptr<Shaped> out, std::vector<Unit> u, bo
             endUnit.push_back(++i);
             continue;
         }
-        if (vertical && k.tate) {                 // up to four half-width digits or letters, set across the line
-            std::size_t j = i;
-            while (j < u.size() && u[j].kind == Cluster::text && u[j].look == u[i].look && u[j].c > 0x20 && u[j].c < 0x7F && (k.tate == 1 || (u[j].c >= '0' && u[j].c <= '9'))) ++j;
-            if (j > i && (k.tate == 1 || (j - i >= 2 && j - i <= 4))) {
+        // On: the half-width run as it is. Automatic: a short number, unless the text is turned sideways on purpose.
+        if (vertical && (k.tate == 1 || (k.tate == 2 && k.orientation != 2))) {
+            std::size_t j = i, end = k.tate == 1 ? u.size() : i + shortNumber(all, i);
+            while (j < end && u[j].kind == Cluster::text && u[j].look == u[i].look && u[j].c > 0x20 && u[j].c < 0x7F) ++j;
+            if (j > i && (k.tate == 1 || j == end)) {
                 std::u16string t;
                 for (std::size_t q = i; q < j; ++q) t += u[q].c;
                 Look across = k;
@@ -380,6 +404,8 @@ static ShapedPtr shapeUnits(std::shared_ptr<Shaped> out, std::vector<Unit> u, bo
             if (j > i && !joiner) {
                 if (vertical && up != (k.orientation == 1 || (k.orientation == 0 && standsUpright(c)))) break;
                 if (!neutral && slot != (ideographic(c) ? 1 : complexScript(c) ? 2 : 0)) break;
+                // A number after spaces starts its own span, unless it goes on a half-width text ("Windows 11").
+                if (k.tate == 2 && vertical && all[j - 1] == u' ' && shortNumber(all, j)) { std::size_t q = all.find_last_not_of(u' ', j - 1); if (q == all.npos || all[q] > 0x7E) break; }
                 if (k.caps == 2 && (u[j].kind != u[i].kind)) break;
             }
             j += c > 0xFFFF ? 2 : 1;

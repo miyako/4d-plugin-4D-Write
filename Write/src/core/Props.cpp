@@ -34,6 +34,7 @@ double fallback(int id) {
     switch (id) {
         case size: return 12;
         case lineSpacing: case kerning: case ligatures: case widow: case colorAlpha: return 1;
+        case tateChuYoko: return 2;                  // automatic: short numbers stand across a vertical line
         default: return 0;
     }
 }

@@ -243,6 +243,10 @@ TEST(html_blocks) {
     CHECK(v.l.document.sections[0]->writing == Writing::verticalRl); CHECK_EQ(v.prop(0, prop::left), 7); CHECK_EQ(v.prop(0, prop::spaceBefore), 5); CHECK_EQ(v.look(0, 3).get(prop::tateChuYoko), 1);
     sameText(v.text(), std::string("\xE7\xB8\xA6\xE6\xBC\xA2\xE5\xAD\x97" "12")); CHECK(v.p(0).runs.size() == 4 && v.p(0).runs[1].ruby && v.p(0).runs[1].ruby->text == u"kan" && v.p(0).runs[2].ruby->text == u"ji");
 }
+TEST(html_tate_chu_yoko) {                           // nothing said: automatic, as in a new document
+    In a("<p>12</p>"), b("<p style='text-combine-upright:none'>12</p>"), c("<p style='text-combine-upright:digits'>12</p>");
+    CHECK_EQ(a.look(0, 0).get(prop::tateChuYoko), 2); CHECK_EQ(b.look(0, 0).get(prop::tateChuYoko), 0); CHECK_EQ(c.look(0, 0).get(prop::tateChuYoko), 2);
+}
 TEST(html_is_cleaned) {
     int asked = 0;
     ReadOptions o;

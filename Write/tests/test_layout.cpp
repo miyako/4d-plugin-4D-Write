@@ -2,6 +2,7 @@
 #include "core/Text.h"
 #include "layout/FormPrint.h"
 #include "render/Render.h"
+#include "typography/Typography.h"
 #include <chrono>
 #include <cstdlib>
 #include <fstream>
@@ -97,6 +98,25 @@ TEST(layout_vertical) {
     CHECK(a.rect.x > 400);
     auto h = l->hit(0, {b.rect.x + b.rect.width / 2, b.rect.y + 1});
     CHECK_EQ(h.position, 5);
+}
+// What stands across a vertical line in a paragraph, with "|" between: by default the short numbers.
+static std::string across(const std::string& text, const Run& look = {}) {
+    Document d = Document::blank();
+    type(d, 0, text, look);
+    ShapeOptions o;
+    o.vertical = true;
+    ShapedPtr s = shape(d, *Flat(d, {}).entries()[0].paragraph, o);
+    std::string out;
+    for (const Cluster& c : s->clusters) if (c.tate) out += (out.empty() ? "" : "|") + toUtf8(s->insides[std::size_t(c.run)]->text);
+    return out;
+}
+TEST(layout_tate_chu_yoko_is_automatic) {
+    CHECK_EQ(across("第12号、平成2026年"), std::string("12|2026"));
+    CHECK_EQ(across("12月 第 34 号"), std::string("12|34"));
+    for (const char* t : {"第1号", "12345番", "12.5倍", "10:30に", "1,000円", "A12型", "12pt", "Windows 11"}) CHECK_EQ(across(t), std::string());
+    CHECK_EQ(across("第12号", styled({{prop::tateChuYoko, 0}})), std::string());
+    CHECK_EQ(across("第12号", styled({{prop::orientation, 2}})), std::string());
+    CHECK_EQ(across("第A4判", styled({{prop::tateChuYoko, 1}})), std::string("A4"));
 }
 TEST(layout_ruby_uses_empty_space) {                 // a reading widens the line only when it would collide
     auto height = [](double spacing, bool reading) {

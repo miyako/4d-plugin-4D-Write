@@ -3,6 +3,7 @@
 #include "Zip.h"
 #include "core/Edit.h"
 #include "render/Render.h"
+#include "typography/Typography.h"
 #include <algorithm>
 #include <cmath>
 #include <cstdio>
@@ -280,14 +281,14 @@ private:
         std::string language = write.text(prop::languageTag);
         if (language.empty() && write.has(prop::language) && !all.has(prop::languageTag)) language = languageTagOf(std::int32_t(write.get(prop::language)));
         if (!language.empty()) s += "<w:lang w:val=\"" + xmlEscape(language) + '"' + (cjk(language) ? " w:eastAsia=\"" + xmlEscape(language) + '"' : "") + "/>";
-        if (write.get(prop::tateChuYoko) == 1) s += "<w:eastAsianLayout w:id=\"" + std::to_string(++tate) + "\" w:vert=\"1\"/>";
+        if (write.has(prop::tateChuYoko) && write.get(prop::tateChuYoko) != 2) s += "<w:eastAsianLayout w:id=\"" + std::to_string(++tate) + "\" w:vert=\"" + (write.get(prop::tateChuYoko) == 1 ? "1" : "0") + "\"/>";
         if (write.has(prop::ligatures)) s += std::string("<w14:ligatures w14:val=\"") + (write.get(prop::ligatures) != 0 ? "standard" : "none") + "\"/>";
         if (count) {
             lost("strikethroughColor", all.get(prop::strike) != 0 && all.get(prop::strikeColor) >= 0);
             lost("shadowColor", all.get(prop::shadow) != 0 && all.get(prop::shadowColor) >= 0);
             lost("transparency", all.get(prop::colorAlpha) < 1);
             lost("textOrientation", all.get(prop::orientation) != 0);
-            lost("tateChuYoko", all.get(prop::tateChuYoko) == 2);
+            lost("tateChuYoko", all.has(prop::tateChuYoko) && all.get(prop::tateChuYoko) == 2);
             lost("underline", all.get(prop::underline) == 4);
         }
         return s.empty() ? s : "<w:rPr>" + s + "</w:rPr>";
@@ -734,6 +735,7 @@ private:
         if (s.numberFormat || start) x += "<w:pgNumType" + (s.numberFormat ? attribute("w:fmt", kPageNumbers[std::clamp(s.numberFormat, 0, 5)]) : "") + (start ? attribute("w:start", std::to_string(*start)) : "") + "/>";
         x += "<w:cols" + (s.columns > 1 ? attribute("w:num", std::to_string(std::min(s.columns, 45))) + (s.separator ? " w:sep=\"1\"" : "") : "") + attribute("w:space", tw(s.columnSpace)) + "/>";
         if (p.differentFirst) x += "<w:titlePg/>";
+        lost("tateChuYoko", s.writing != Writing::horizontal && usesAutomaticTate(d, s.stories[frameText]));
         if (s.writing != Writing::horizontal) x += tag("textDirection", s.writing == Writing::verticalRl ? "tbRl" : "tbLrV");
         x += s.grid > 0 ? "<w:docGrid w:type=\"lines\" w:linePitch=\"" + tw(s.grid) + "\"/>" : "<w:docGrid w:linePitch=\"360\"/>";
         lost("firstPageMargins", p.differentFirst && (p.firstTop != p.top || p.firstBottom != p.bottom || p.firstHeaderTop != p.headerTop || p.firstFooterBottom != p.footerBottom));

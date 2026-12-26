@@ -45,7 +45,7 @@ struct Computed {
     double size = 12, spacing = 0, alpha = 1, lineValue = 0, textIndent = 0, borderAttribute = 0, cellPadding = kNone, tabSize = 0;
     std::int32_t color = -1, shadowColor = -1;
     int align = 4, line = 0;                      // align: 0 to 3 as in the model, 4 start, 5 end; line: 0 normal, 1 factor, 2 length, 3 exact, 4 at least
-    int emphasis = 0, orientation = 0, tate = 0, outline = 0, white = 0;       // white: 0 normal, 1 pre, 2 nowrap, 3 pre-wrap, 4 pre-line
+    int emphasis = 0, orientation = 0, tate = -1, outline = 0, white = 0;       // white: 0 normal, 1 pre, 2 nowrap, 3 pre-wrap, 4 pre-line
     bool bold = false, italic = false, capitals = false, smallCaps = false, shadow = false, kerning = true, ligatures = true, rtl = false, widows = true, hidden = false, sized = false, hyphens = false, strict = false, hanging = false;
     Writing writing = Writing::horizontal;
     // not inherited in CSS, but what is inside shows them
@@ -451,7 +451,7 @@ void Reader::apply(Computed& c, const Computed& parent, const Declaration& d, co
     else if (is("text-shadow")) { c.shadow = reset ? from.shadow : v != "none"; c.shadowColor = -1; if (c.shadow) for (const std::string& w : words(words(v, ',').empty() ? v : words(v, ',')[0])) if (color(w, k) && !k.current) c.shadowColor = k.rgb; }
     else if (is("text-emphasis") || is("text-emphasis-style")) c.emphasis = reset ? from.emphasis : v == "none" ? 0 : v.find("sesame") != std::string::npos ? 1 : v.find("circle") != std::string::npos ? 3 : 2;
     else if (is("text-orientation")) c.orientation = v == "upright" ? 1 : v.compare(0, 8, "sideways") == 0 ? 2 : 0;
-    else if (is("text-combine-upright") || is("text-combine")) c.tate = v == "all" || v == "horizontal" ? 1 : v.compare(0, 6, "digits") == 0 ? 2 : 0;
+    else if (is("text-combine-upright") || is("text-combine")) c.tate = reset ? from.tate : v == "all" || v == "horizontal" ? 1 : v.compare(0, 6, "digits") == 0 ? 2 : 0;
     else if (is("vertical-align")) {
         if (v == "super" || v == "sub") c.script = v == "super" ? 1 : 2; else if (v == "baseline") c.script = parent.script;
         c.vertical = v == "middle" ? 1 : v == "bottom" ? 2 : v == "inherit" ? parent.vertical : 0;
@@ -597,7 +597,7 @@ Props Reader::characters(const Computed& c) {
     put(prop::script, c.script); put(prop::caps, c.capitals ? 1 : c.smallCaps ? 2 : 0);
     put(prop::backColor, c.back); put(prop::highlight, c.highlight);
     put(prop::spacing, fine(c.spacing)); put(prop::kerning, c.kerning); put(prop::ligatures, c.ligatures);
-    put(prop::emphasis, c.emphasis); put(prop::orientation, c.orientation); put(prop::tateChuYoko, c.tate);
+    put(prop::emphasis, c.emphasis); put(prop::orientation, c.orientation); if (c.tate >= 0) put(prop::tateChuYoko, c.tate);
     if (!c.lang.empty() && !sameName(c.lang, lang_) && c.lang.size() < 36) p.set(prop::languageTag, c.lang);
     if (!c.style.empty()) p.set(prop::style, c.style);
     return p;

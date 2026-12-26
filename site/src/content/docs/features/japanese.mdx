@@ -11,16 +11,14 @@ A document or a single section can run from top to bottom. People edit it like a
 
 - **Ruby** beside the characters, or above them in horizontal text
 - **Emphasis marks**
-- **Upright digits** in a vertical line
+- **Upright numbers**: two to four digits stand across a vertical line by themselves (縦中横)
 - **Line breaks** that keep punctuation where it belongs
 - **Hanging punctuation**: a comma or full stop may stand outside a full line
 - **A line grid** for the page
 
 ```4d
 $doc.section.writingMode("vertical-rl")
-$p:=$doc.paragraph("読書会を")
-$p.run("12").set(wr tate chu yoko; 1)
-$p.text("月に開きます。")
+$doc.paragraph("読書会を12月に開きます。")
 ```
 
 <Figure name="vertical" />
